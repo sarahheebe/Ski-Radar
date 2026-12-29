@@ -1,0 +1,5 @@
+https://overpass-api.de/api/interpreter 729 elements 2026-12-29T18:44:36Z
+saved /tmp/out/osm_ski.json 1021773
+https://overpass-api.de/api/interpreter 1214 elements 2026-12-29T18:44:36Z
+saved /tmp/out/osm_base.json 1606800
+exit 0
