@@ -4,14 +4,16 @@
 // lying on it. Drawing a frame then only has to look those pictures up, which is what keeps moving around smooth.
 const head = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
-uniform vec3 uSun, uSunCol, uSky, uHaze, uHazeSun, uEye; uniform float uNight, uFogD, uGrey; uniform vec4 uMap;
+uniform vec3 uSun, uSunCol, uSky, uHaze, uHazeSun, uEye; uniform vec3 uTint; uniform float uNight, uFogD, uGrey, uGold; uniform vec4 uMap;
+/* what the sun touches turns gold when it stands low */
+vec3 gild(vec3 c, float lit) { return c * mix(vec3(1.), uTint, smoothstep(.03, .42, lit)); }
 /* bright snow keeps its shape instead of burning out */
 vec3 film(vec3 c) { vec3 x = max(c - .78, 0.); return min(c, .78) + x / (1. + 2.3 * x); }
 /* the calm grey mountain behind the all-runs view */
 vec3 calm(vec3 c) { float l = dot(c, vec3(.3, .55, .15)); return mix(c, mix(vec3(.60 + .33 * l), vec3(.075 + .34 * l), uNight), uGrey * .92); }
 `;
 const haze = /* glsl */`
-vec3 haze(vec3 c, vec3 p, float k) { vec3 v = p - uEye; float d = length(v), a = (1. - exp(-pow(d * uFogD, 1.35))) * k, s = max(dot(v / d, uSun), 0.); s *= s; s *= s * s; return mix(c, mix(uHaze, uHazeSun, s), a); }
+vec3 haze(vec3 c, vec3 p, float k) { vec3 v = p - uEye; float d = length(v), a = (1. - exp(-pow(d * uFogD, 1.35))) * k, s = max(dot(v / d, uSun), 0.); float w = s * s * uGold; s *= s; s *= s * s; return mix(c, mix(uHaze, uHazeSun, max(s, w * .8)), min(a * (1. + 1.7 * w * k), .94)); }
 `;
 const noise = /* glsl */`
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -47,7 +49,7 @@ void main() {
 }`;
 
 // ---- painted when the sun moves: every spot looks toward the sun and asks whether ground or trees stand in the way
-// red: sunshine on the slope, green: how much sky it sees, alpha: in the sun or not
+// red: sunshine on the slope, green: how much sky it sees, blue: how squarely it faces the glow around the sun, alpha: in the sun or not
 export const lightF = head + noise + /* glsl */`
 in vec2 vUv; out vec4 o; uniform sampler2D tR, tW, tT, tN; uniform vec3 uDir; uniform vec4 uWide; uniform float uTan; uniform int uSteps;
 float gh(vec2 p) { vec2 q = (p - uMap.xy) / uMap.zw; if (q.x > .001 && q.y > .001 && q.x < .999 && q.y < .999) return texture(tR, q).r; return texture(tW, (p - uWide.xy) / uWide.zw).r; }
@@ -55,7 +57,7 @@ void main() {
   vec2 p = uMap.xy + vUv * uMap.zw; float h0 = gh(p) + 1.5, d = 7., lit = 1.;
   for (int i = 0; i < uSteps; i++) { vec2 q = p + uDir.xz * d; float g = gh(q), need = h0 + d * uTan, soft = .6 + d * .012, t = d < 220. ? texture(tT, (q - uMap.xy) / uMap.zw).r * 102. : 0.; lit = min(lit, clamp((need - g) / soft + .5, 0., 1.)); if (t > 2.) lit = min(lit, .34 + .66 * clamp((need - g - t) / (1.5 + soft) + .5, 0., 1.)); if (lit < .01 || need > 900.) break; d = d * 1.1 + 3.; }
   vec4 n4 = texture(tN, vUv); vec2 nn = n4.rg * 2. - 1.; vec3 N = normalize(vec3(nn.x, sqrt(max(.04, 1. - dot(nn, nn))), nn.y));
-  o = vec4(vec3(max(dot(N, uSun), 0.) * lit, (.46 + .54 * n4.b) * (.8 + .2 * N.y), 0.) + (hash(gl_FragCoord.xy) - .5) / 255., lit);
+  o = vec4(vec3(max(dot(N, uSun), 0.) * lit, (.46 + .54 * n4.b) * (.8 + .2 * N.y), max(dot(N, normalize(vec3(uDir.x, .22, uDir.z))), 0.) * (.35 + .65 * lit) * (.4 + .6 * n4.b)) + (hash(gl_FragCoord.xy) - .5) / 255., lit);
 }`;
 
 // ---- the ground. Detail melts into the next coarser grid before it is swapped, so nothing pops
@@ -67,17 +69,17 @@ void main() {
   vP = vec3(p.x, h - aG.z * (10. + 6. * uStep), p.y); gl_Position = uVP * vec4(vP, 1.);
 }`;
 export const groundF = head + haze + noise + air + /* glsl */`
-in vec3 vP; out vec4 o; uniform sampler2D tAlb, tLight;
-void main() { vec2 uv = (vP.xz - uMap.xy) / uMap.zw; vec4 l = texture(tLight, uv); vec3 c = film(texture(tAlb, uv).rgb * (uSunCol * l.r * gap(vP) + uSky * l.g)); float d = distance(uEye, vP); if (d < 800.) c *= 1. + (noise(vP.xz * .3) + noise(vP.xz * 1.1) - 1.) * .10 * (1. - smoothstep(200., 800., d)); o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
+in vec3 vP; out vec4 o; uniform sampler2D tAlb, tLight; uniform vec3 uWarm;
+void main() { vec2 uv = (vP.xz - uMap.xy) / uMap.zw; vec4 l = texture(tLight, uv); float g = l.r * gap(vP); vec3 c = gild(film(texture(tAlb, uv).rgb * (uSunCol * g + uSky * l.g + uWarm * l.b)), g + l.b * .12); float d = distance(uEye, vP); if (d < 800.) c *= 1. + (noise(vP.xz * .3) + noise(vP.xz * 1.1) - 1.) * .10 * (1. - smoothstep(200., 800., d)); o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
 
 export const farV = head + /* glsl */`layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uVP; out vec3 vP, vN; void main() { vP = aP; vN = aN; gl_Position = uVP * vec4(aP, 1.); }`;
-export const farF = head + haze + noise + air + /* glsl */`in vec3 vP, vN; out vec4 o; uniform float uLake;
+export const farF = head + haze + noise + air + /* glsl */`in vec3 vP, vN; out vec4 o; uniform float uLake; uniform vec3 uWarm;
 void main() { vec3 N = normalize(vN); float q = noise(vP.xz * .0021) * .42 + noise(vP.xz * .0074) * .30 + noise(vP.xz * .023) * .28, w = smoothstep(.44, .60, q - N.z * .55 + (1. - N.y) * .35 - .02) * (1. - smoothstep(2900., 3200., vP.y)) * smoothstep(1950., 2150., vP.y);
-  vec3 a = mix(vec3(.915, .945, .985), vec3(.44, .55, .61), w * .82); a = mix(a, vec3(.55, .59, .65), smoothstep(.30, .5, 1. - N.y) * .5); float g = gap(vP); vec3 c = film(a * (uSunCol * max(dot(N, uSun), 0.) * g + uSky * .92)); float lake = (1. - smoothstep(3., 6., abs(vP.y - uLake))) * smoothstep(.9975, .9995, N.y); c = mix(c, film(vec3(.46, .61, .76) * (uSunCol * max(uSun.y, 0.) * g + uSky * .885)), lake); o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
+  vec3 a = mix(vec3(.915, .945, .985), vec3(.44, .55, .61), w * .82); a = mix(a, vec3(.55, .59, .65), smoothstep(.30, .5, 1. - N.y) * .5); float g = gap(vP); float t = max(dot(N, uSun), 0.) * g; vec3 c = gild(film(a * (uSunCol * t + uSky * .92 + uWarm * max(dot(N, normalize(vec3(uSun.x, .22, uSun.z))), 0.))), t); float lake = (1. - smoothstep(3., 6., abs(vP.y - uLake))) * smoothstep(.9975, .9995, N.y); c = mix(c, film(vec3(.46, .61, .76) * (uSunCol * max(uSun.y, 0.) * g + uSky * .885)), lake); o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
 
 // ---- trees, near the eye only; they grow out of the painted forest as you come closer
 export const treeV = head + heights + air + /* glsl */`
-layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec4 aT; uniform mat4 uVP; uniform sampler2D tMask, tLight; uniform vec2 uTreeR; out vec3 vP, vC;
+layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec4 aT; uniform mat4 uVP; uniform sampler2D tMask, tLight; uniform vec2 uTreeR; uniform vec3 uWarm; out vec3 vP, vC;
 float ground(vec2 p) { vec2 q = (p - uMap.xy) / uMap.zw * (uHN - 1.); ivec2 i = ivec2(floor(q)); vec2 f = q - vec2(i); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1, 1)), f.x), f.y); }
 void main() {
   vec2 rel = aT.xy * .2, uv = rel / uMap.zw, p = uMap.xy + rel; float asp = step(32768., aT.w), seed = (aT.w - asp * 32768.) / 32768.; vec4 m = texture(tMask, uv);
@@ -85,7 +87,7 @@ void main() {
   if (k < .02) { gl_Position = vec4(2., 2., 2., 1.); vP = vC = vec3(0.); return; }
   float h = aT.z / 256. * .5 * (.86 + .28 * seed), r = mix(.17 * h + .75, .15 * h + .55, asp) * 1.2, a = seed * 40.; mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a)); vec3 q = aV, N = aN; q.xz = R * q.xz; N.xz = R * N.xz; q.xz *= r * mix(1., mix(.55, 1.15, smoothstep(0., .45, aV.y)), asp); q.y = q.y * h - .4; q *= k; vP = vec3(p.x + q.x, g + q.y, p.y + q.z);
   float lit = max(texture(tLight, uv).a, texture(tLight, uv + uSun.xz * h * 1.2 / uMap.zw).a * smoothstep(.3, 1., aV.y)) * gap(vP); vec3 c = mix(mix(vec3(.235, .355, .405), vec3(.315, .44, .485), seed), mix(vec3(.54, .58, .65), vec3(.62, .64, .70), seed), asp);
-  c = mix(c, vec3(.88, .92, .97), smoothstep(.35, 1.05, aV.y + N.y * .35 - .1) * mix(.42, .28, asp) + max(N.y, 0.) * .12); vC = film(c * (uSunCol * max(dot(N, uSun) * .75 + .25, 0.) * lit + uSky * (.55 + .45 * aV.y))); gl_Position = uVP * vec4(vP, 1.);
+  c = mix(c, vec3(.88, .92, .97), smoothstep(.35, 1.05, aV.y + N.y * .35 - .1) * mix(.42, .28, asp) + max(N.y, 0.) * .12); vC = gild(film(c * (uSunCol * max(dot(N, uSun) * .75 + .25, 0.) * lit + uSky * (.55 + .45 * aV.y) + uWarm * 1.3 * max(dot(N, normalize(vec3(uSun.x, .2, uSun.z))), 0.) * (.4 + .6 * lit))), lit * .5); gl_Position = uVP * vec4(vP, 1.);
 }`;
 export const plainF = head + haze + /* glsl */`in vec3 vP, vC; out vec4 o; void main() { o = vec4(calm(haze(vC, vP, 1.)), 1.); }`;
 
@@ -157,7 +159,7 @@ void main() {
   /* the moon, lit from where the sun really is */
   float m = dot(d, uMoonT); if (uMoon > .01 && m > .9998) { vec3 q = (d - uMoonT * m) / .00475; float r = dot(q, q); if (r < 1.) { vec3 n = normalize(q - uMoonT * sqrt(1. - r)); c = mix(c, vec3(.96, .96, .92), smoothstep(-.04, .14, dot(n, uSunT)) * uMoon * smoothstep(1., .86, r)); } }
   if (uCl.z > .02 && d.y > .003) { vec2 q = (uEye.xz + d.xz / d.y * max(800., 4700. - uEye.y) + uCl.xy) / 15000.; float n = texture(tCloud, q).r + (texture(tCloud, q * 3.7 + .31).r - .5) * .13, th = 1. - uCl.z * 1.04, w = smoothstep(th - .04, th + .22, n), f = smoothstep(.003, .09, d.y); vec3 k = mix(mix(uPuff, uHazeSun, pow(s, 7.) * .8), uBelly, smoothstep(.15, 1., w)); c = mix(c, mix(uHaze, k, f), w * mix(.55, .96, f)); clear = 1. - w; }
-  c += uDisc * (smoothstep(.999984, .999991, s) * 2.6 * clear + (pow(s, 1400.) * .85 + pow(s, 60.) * .15) * (.12 + .88 * clear)); o = vec4(calm(mix(c, uHaze, uVeil)), 1.);
+  c += uDisc * (smoothstep(.999984, .999991, s) * 2.6 * clear + (pow(s, 1400.) * .85 + pow(s, 60.) * .15) * (.12 + .88 * clear)) + uHazeSun * uGold * pow(s, 9.) * .30; o = vec4(calm(mix(c, uHaze, uVeil)), 1.);
 }`;
 
 // ---- snow and rain in the air: a box of flakes in front of the eye that stays put in the world while you look around

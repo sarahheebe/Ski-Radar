@@ -41,7 +41,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
   const touchState = () => { const [a, b] = [...P.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, l: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, g: Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, a: a.slice(), b: b.slice() }; };
   function start(e) {
     canvas.setPointerCapture?.(e.pointerId); P.set(e.pointerId, local(e)); fly = aim = null; vx = vz = spin = lean = zoom = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); const [x, y] = local(e); stop = 0;
-    if (P.size === 1) { const again = lastTap && e.button === 0 && e.timeStamp - lastTap.at < 420 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26; mode = again || (e.pointerType !== 'touch' && (e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey)) ? 'orbit' : 'pan'; grab = hit(x, y); tap = { x, y, t: performance.now(), mode, twice: !!again }; stamp = performance.now(); at = [x, y]; lastTap = null; if (again) onHold?.([x, y]); }
+    if (P.size === 1) { const again = lastTap && e.button === 0 && e.timeStamp - lastTap.at < 420 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26; mode = again || (e.pointerType !== 'touch' && (e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey)) ? 'orbit' : 'pan'; grab = hit(x, y); tap = { x, y, t: e.timeStamp, mode, twice: !!again }; stamp = performance.now(); at = [x, y]; lastTap = null; if (again) onHold?.([x, y]); }
     else if (P.size === 2) { release(); mode = 'two'; two = touchState(); two.from = touchState(); two.kind = null; grab = hit(two.x, two.y); tap = null; }
   }
   function move(e) {
@@ -58,7 +58,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
     }
     settle(); moving = true; api.wake?.();
   }
-  function end(e) { if (!P.has(e.pointerId)) return null; release(); P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && performance.now() - t.t < 600; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
+  function end(e) { if (!P.has(e.pointerId)) return null; release(); P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && e.timeStamp - t.t < 700; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); fly = aim = null; vx = vz = 0; if (pitch < c.pol) c.pol = pitch; const u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1, k = clamp(e.deltaY * u, -260, 260) * (e.ctrlKey ? 0.0095 : 0.0017); const [x, y] = local(e); if (!anchor || Math.hypot(anchor.x - x, anchor.y - y) > 14 || performance.now() - anchor.t > 500) anchor = { g: hit(x, y), x, y }; anchor.t = performance.now(); zoom = clamp(zoom + k, -1.6, 1.6); if (e.shiftKey && e.deltaX) c.az += e.deltaX * 0.05; onStart?.(); api.wake?.(); }, { passive: false });
 

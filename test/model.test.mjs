@@ -2,6 +2,9 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { newState, step, regrid, top, PARAMS } from '../lib/model/snow.js';
 import { simulate, groom, unpack, STATE } from '../lib/model/ice.js';
 import { buildWeather, unstick, NAMES } from '../lib/model/weather.js';
+import { hoursOf } from '../lib/sources.js';
+import * as day from '../src/day.js';
+import { riseSet } from '../lib/model/sun.js';
 import { sunAt } from '../lib/model/sun.js'; import { table } from './days.mjs';
 import zones from '../lib/data/zones.js'; import runs from '../lib/data/runs.js';
 import { refresh, HOURS } from '../lib/refresh.js'; import { open, at, word, turns } from '../src/ice.js'; import { readRuns } from '../src/world.js';
@@ -28,6 +31,11 @@ test('a frozen thermometer is thrown out', () => assert.deepEqual(unstick([[1, 5
 test('the sun stands where the almanac says', () => { const s = sunAt(Date.UTC(2026, 11, 21, 19, 24)); assert.ok(Math.abs(s.el - 25.95) < 0.3 && Math.abs(s.az - 180) < 2, JSON.stringify(s)); });
 
 test('every run has a place on the map and every stretch belongs to one run', () => { const js = JSON.parse(fs.readFileSync(new URL('../public/data/runs.json', import.meta.url))), R = readRuns(js); assert.equal(R.length, 234); assert.equal(new Set(R.map((r) => r.id)).size, 234); let k = 0; for (const r of R) { assert.equal(r.first, k); k += r.count; assert.ok(r.lines.length || r.poly, r.name); assert.equal(r.lines.reduce((a, l) => a + l.nz, 0) || r.count, r.count); assert.ok(r.top > r.bottom && r.bottom > 1900 && r.top < 2950, r.name); assert.ok(r.lines.every((l) => l.p.every((p) => p[2] > 1.5 && p[2] < 70)), r.name); } assert.equal(k, zones.length); assert.ok(zones.every((z, i) => runs[z.r].z[0] <= i && i < runs[z.r].z[0] + runs[z.r].z[1])); });
+
+test('sunrise and sunset match the almanac to the minute', () => { const { rise, set } = riseSet(Date.UTC(2026, 11, 29, 19)); assert.ok(Math.abs(rise - Date.UTC(2026, 11, 29, 14, 49, 8)) < 30e3, new Date(rise).toISOString()); assert.ok(Math.abs(set - Date.UTC(2026, 11, 30, 0, 7, 8)) < 30e3, new Date(set).toISOString()); });
+test('lift hours are read the way the resort writes them', () => { const w = (f) => Object.fromEntries(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d, i) => [d, f(i)])); assert.deepEqual(hoursOf(w(() => ({ Open: '8:00 AM', Close: '4:30 PM' }))), [[480, 990]]); assert.equal(hoursOf(w(() => ({ Open: '--', Close: '--' }))), null); const d = hoursOf(w((i) => ({ Open: i === 6 ? '8:30 AM' : '9:00 AM', Close: '12:00 PM' }))); assert.deepEqual(d[6], [510, 720]); assert.deepEqual(d[0], [540, 720]);
+  const noon = Date.UTC(2026, 11, 29, 19), l = { n: 'A', s: 1, h: [[480, 990]] }, late = { n: 'B', s: 2, h: [[540, 945]] }, shut = { n: 'C', s: 0, h: [[420, 1080]] }; assert.equal(day.midnight(noon), Date.UTC(2026, 11, 29, 7)); assert.equal(day.turning(l, noon), true); assert.equal(day.turning(l, noon + 6 * H), false); const s = day.span({ l, late, shut }, noon); assert.equal(s.first.n, 'A'); assert.equal(s.last.t, Date.UTC(2026, 11, 29, 23, 30)); assert.equal(day.doing(l, noon), 'Open until 4:30 PM'); assert.equal(day.doing(shut, noon), 'Closed');
+  const spring = Date.UTC(2027, 2, 14, 19); assert.equal(day.hoursOn(l, spring)[0], Date.UTC(2027, 2, 14, 14), 'the hour is right on the day the clocks change'); });
 
 test('a whole refresh, with every service answering and with only the forecast', async () => {
   const now = Date.now(), from = Math.floor(now / 864e5) * 864e5 - 22 * 864e5, real = globalThis.fetch, feed = { MountainAreas: [{ Trails: runs.map((r, i) => ({ Name: r.n, StatusEnglish: i % 3 ? 'open' : 'closed', Grooming: i % 2 ? 'Second Shift' : 'No', SnowMaking: i % 9 ? 'No' : 'Yes' })), Lifts: [{ Name: 'Sterling Express', StatusEnglish: 'open' }] }], CurrentConditions: { Base: { TemperatureF: '28', WindStrengthMph: 2 }, MidMountain: { TemperatureF: '27', WindStrengthMph: 4 }, Summit: { TemperatureF: '20', WindStrengthMph: 12 } }, SnowReport: { SeasonTotalIn: '66', MidMountainArea: { Last24HoursIn: '2', Last7DaysIn: '5', BaseIn: '26' } } };
