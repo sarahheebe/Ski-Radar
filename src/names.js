@@ -3,7 +3,11 @@
 import { texture, shape } from './gl.js';
 
 const STYLE = {   // font, light ink, light halo, dark ink, dark halo
-  run: ['600 {} "Public Sans"', 11.5, '#0a1f4d', '#fffffff2', '#f1f6ff', '#0a1428ee'], shut: ['600 {} "Public Sans"', 10.5, '#5d6c8a', '#ffffffd9', '#9aa9c6', '#0a1428d9'], pick: ['700 {} "Public Sans"', 15, '#0b2f86', '#ffffff', '#ffffff', '#0a1428'], hover: ['700 {} "Public Sans"', 13, '#0a1f4d', '#ffffff', '#ffffff', '#0a1428'],
+  run: ['600 {} "Public Sans"', 11.5, '#0a1f4d', '#fffffff2', '#f1f6ff', '#0a1428ee'], shut: ['600 {} "Public Sans"', 10.5, '#5d6c8a', '#ffffffd9', '#9aa9c6', '#0a1428d9'],
+  // a run you point at or choose wears the colour of its difficulty: green, blue or black
+  pick0: ['700 {} "Public Sans"', 15.5, '#0c7a43', '#ffffff', '#6ee7a6', '#0a1428'], pick1: ['700 {} "Public Sans"', 15.5, '#1a5fd0', '#ffffff', '#8fbfff', '#0a1428'], pick3: ['700 {} "Public Sans"', 15.5, '#0a0f1c', '#ffffff', '#ffffff', '#000000'],
+  hover0: ['700 {} "Public Sans"', 13, '#0c7a43', '#ffffff', '#6ee7a6', '#0a1428'], hover1: ['700 {} "Public Sans"', 13, '#1a5fd0', '#ffffff', '#8fbfff', '#0a1428'], hover3: ['700 {} "Public Sans"', 13, '#0a0f1c', '#ffffff', '#ffffff', '#000000'],
+  liftPick: ['700 {} "Public Sans"', 14.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'],
   peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: ['700 {} "Public Sans"', 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], lift: ['600 {} "Public Sans"', 11, '#11553f', '#ffffffe6', '#a5e0ca', '#0a1428d9'],
 };
 
@@ -13,16 +17,15 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam }) {
   function reset(k, d) { dpr = k; dark = d; slots = new Map(); sx = sy = sh = 0; if (tex) gl.deleteTexture(tex); tex = texture(gl, 'rgba8', SIZE, SIZE, null); }
   /** The picture of one name: where it is in the shared picture, and its size on screen. */
   function word(text, kind) {
-    const key = kind + '|' + text; let s = slots.get(key); if (s) return s; const [font, px, li, lh, di, dh] = STYLE[kind], p = px * dpr, f = font.replace('{}', p + 'px') + ', system-ui, sans-serif'; g.font = f; const tri = kind === 'peak' ? 9 * dpr : 0, w = Math.ceil(g.measureText(text).width + p * 0.7), h = Math.ceil(p * 1.55 + tri);
+    const key = kind + '|' + text; let s = slots.get(key); if (s) return s; const [font, px, li, lh, di, dh] = STYLE[kind], p = px * dpr, f = font.replace('{}', p + 'px') + ', system-ui, sans-serif'; g.font = f; const w = Math.ceil(g.measureText(text).width + p * 0.7), h = Math.ceil(p * 1.55);
     if (sx + w > SIZE) { sx = 0; sy += sh + 1; sh = 0; } if (sy + h > SIZE) { slots = new Map(); sx = sy = sh = 0; } box.width = w; box.height = h; g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p * 0.34; g.strokeStyle = dark ? dh : lh; g.fillStyle = dark ? di : li; g.strokeText(text, w / 2, p * 0.79); g.fillText(text, w / 2, p * 0.79);
-    if (tri) { const y = p * 1.55; g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 - 4 * dpr, y + 6.5 * dpr); g.lineTo(w / 2 + 4 * dpr, y + 6.5 * dpr); g.closePath(); g.lineWidth = 2.5 * dpr; g.stroke(); g.fill(); }
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, sx, sy, gl.RGBA, gl.UNSIGNED_BYTE, box); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     s = { uv: [sx / SIZE, sy / SIZE, (sx + w) / SIZE, (sy + h) / SIZE], w: w / dpr, h: h / dpr, tw: (w - p * 0.5) / dpr }; slots.set(key, s); sx += w + 1; sh = Math.max(sh, h); return s;
   }
 
   // every run can carry its name at one of five places along its way
   const lift3 = (x, y, k = 7) => [x, W.at(x, y) + k, y], spots = runs.map((r) => { if (r.poly) return [{ m: lift3(...r.axis[1]), a: lift3(...r.axis[0]), b: lift3(...r.axis[2]) }]; const L = r.lines.slice().sort((a, b) => b.len - a.len)[0], at = (s) => { let k = 1; while (k < L.s.length - 1 && L.s[k] < s) k++; const f = (s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1), a = L.p[k - 1], b = L.p[k]; return lift3(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); }; return [0.5, 0.34, 0.66, 0.2, 0.82].map((q) => { const h = Math.min(L.len * 0.16, 130); return { m: at(q * L.len), a: at(Math.max(0, q * L.len - h)), b: at(Math.min(L.len, q * L.len + h)) }; }); });
-  const items = []; places.peaks.forEach(([n, x, y]) => items.push({ kind: 'peak', text: n, p: lift3(x, y, 30), dy: 12, flat: true })); places.lodges.forEach(([n, x, y]) => items.push({ kind: 'lodge', text: n, p: lift3(x, y, 22), dy: 0, flat: true })); lifts.forEach((l) => items.push({ kind: 'lift', text: l.n, p: l.mid, dy: 10, flat: true, lift: l }));
+  const items = []; places.peaks.forEach(([n, x, y]) => items.push({ kind: 'peak', text: n, p: lift3(x, y, 30), dy: 5, flat: true })); places.lodges.forEach(([n, x, y]) => items.push({ kind: 'lodge', text: n, p: lift3(x, y, 22), dy: 0, flat: true })); lifts.forEach((l) => items.push({ kind: 'lift', text: l.n, p: l.mid, dy: 10, flat: true, lift: l }));
   runs.forEach((r) => items.push({ kind: 'run', text: r.name, run: r.idx, spots: spots[r.idx], at: 0, len: r.len })); for (const i of items) Object.assign(i, { on: false, a: 0, turn: 0 });
 
   const hidden = (q) => { const [ex, ey, ez] = cam.eye; for (let k = 1; k < 18; k++) { const f = (k / 18) ** 0.8, x = ex + (q[0] - ex) * f, z = ez + (q[2] - ez) * f; if (f < 0.982 && W.at(x, z) > ey + (q[1] - ey) * f + 10) return true; } return false; };
@@ -32,14 +35,14 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam }) {
   const CELL = 5; let grid = new Uint8Array(0), gw = 0, gh = 0;
   function free(x, y, w, h, ang, put) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / 5)), ny = Math.max(2, Math.ceil(h / 5)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put) return false; continue; } const k = Y * gw + X; if (put) grid[k] = 1; else if (grid[k]) return false; } return true; }
   /** Decides which names show. Runs a few times a second while moving; what is already there keeps its place if it can. */
-  function choose({ sel, hov, shown, open, all }) {
+  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false }) {
     const [w, h] = cam.size, n = cam.now, d = cam.c.d; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); let again = false;
     const inside = (p) => p[0] > n.l + 8 && p[0] < w - n.r - 8 && p[1] > n.t + 8 && p[1] < h - n.b - 8, L = [], reach = all ? 1e9 : d < 6400 ? 4600 : 0;
     for (const i of items) {
       i.want = false; if (i.run !== undefined) {
-        const r = runs[i.run], up = !open || open[i.run]; i.kind = i.run === sel ? 'pick' : i.run === hov ? 'hover' : up ? 'run' : 'shut'; if (i.run !== sel && i.run !== hov && !all && ((shown && !shown[i.run]) || !reach)) continue; const m = i.spots[0].m, e = cam.eye, far = Math.hypot(e[0] - m[0], e[1] - m[1], e[2] - m[2]); if (i.run !== sel && i.run !== hov && far > (up ? reach : all ? reach : 1900)) continue;
+        const r = runs[i.run], up = !open || open[i.run]; i.kind = i.run === sel ? 'pick' + [0, 1, 1, 3, 3][r.diff] : i.run === hov ? 'hover' + [0, 1, 1, 3, 3][r.diff] : up ? 'run' : 'shut'; if (quiet || (area && r.area !== area && i.run !== sel && i.run !== hov)) continue; if (i.run !== sel && i.run !== hov && !all && ((shown && !shown[i.run]) || !reach)) continue; const m = i.spots[0].m, e = cam.eye, far = Math.hypot(e[0] - m[0], e[1] - m[1], e[2] - m[2]); if (i.run !== sel && i.run !== hov && far > (up ? reach : all ? reach : 1900)) continue;
         L.push([i.run === sel ? -3e9 : i.run === hov ? -2e9 : (all ? 1 : far / 1000) / Math.sqrt(300 + r.len) * (up ? 1 : 2.2) * (i.on ? 0.55 : 1), i]);
-      } else { if (i.kind === 'peak' && d < 1200) continue; if (i.kind === 'lift' && (d > 3800 || all)) continue; L.push([i.kind === 'lodge' ? -1e6 : i.kind === 'peak' ? (all ? 1e6 : -1e5) : 5, i]); }
+      } else { if (i.lift) { const p = i.lift.row === lift || i.lift.row === hovLift; i.kind = p ? 'liftPick' : 'lift'; if (!p && (d > 3800 || all || quiet)) continue; L.push([p ? -4e9 : 5, i]); continue; } if (quiet || (i.kind === 'peak' && d < 1200)) continue; L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
     }
     L.sort((a, b) => a[0] - b[0]);
     for (const [, i] of L) {
@@ -58,7 +61,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam }) {
     }
     if (n) { gl.bindBuffer(gl.ARRAY_BUFFER, vao.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, live, 0, n * 13); prog.set({ tNames: tex }, U); gl.bindVertexArray(vao.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } return fading;
   }
-  /** The run whose name is under the pointer, or -1. */
-  function under(x, y) { for (const i of items) { if (i.run === undefined || i.a < 0.5) continue; const p = cam.project(i.spots[i.at].m); if (!p) continue; const s = word(i.text, i.kind), dx = x - p[0], dy = y - (p[1] - i.dy), c = Math.cos(i.turn), k = -Math.sin(i.turn); if (Math.abs(dx * c + dy * k) < s.tw / 2 + 2 && Math.abs(-dx * k + dy * c) < s.h * 0.42) return i.run; } return -1; }
+  /** What the name under the pointer belongs to: a run, a lift, or nothing. */
+  function under(x, y) { for (const i of items) { if ((i.run === undefined && !i.lift) || i.a < 0.5) continue; const p = cam.project(i.lift ? i.p : i.spots[i.at].m); if (!p) continue; const s = word(i.text, i.kind), dx = x - p[0], dy = y - (p[1] - i.dy), c = Math.cos(i.turn), k = -Math.sin(i.turn); if (Math.abs(dx * c + dy * k) < s.tw / 2 + 2 && Math.abs(-dx * k + dy * c) < s.h * 0.42) return i.lift ? { lift: i.lift.row } : { run: i.run }; } return null; }
   return { reset, choose, draw, under, count: () => items.filter((i) => i.on && i.run !== undefined).length };
 }

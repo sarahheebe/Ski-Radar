@@ -22,7 +22,7 @@
 <!--HEAD-->
 <script>try{var t=localStorage.getItem('sr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body>
+<body data-tab="runs">
 <div id="stage" class="stage"><canvas id="map" tabindex="0" aria-label="3D map of Deer Valley. Every run on it is also in the list."></canvas><div id="flat" hidden></div><div id="hold" class="hold" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m18.5 15 5.500-5.500 5.500 5.500M18.500 33l5.500 5.500 5.500-5.500M15 18.500 9.500 24l5.500 5.500M33 18.500l5.500 5.500-5.500 5.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
 <div id="wait" class="wait" role="status"><canvas id="fog" class="fog" aria-hidden="true"></canvas><canvas id="dust" class="dust" aria-hidden="true"></canvas><span>Building the mountain</span></div>
 <script>(function(){var c=document.getElementById('dust'),f=document.getElementById('fog');try{var d=document.documentElement,t=d.dataset.theme,m=function(q){return matchMedia(q).matches},w=new Worker('__DUST__'),o=c.transferControlToOffscreen(),b=innerWidth<700?320:460,g=f.transferControlToOffscreen(),z=Math.max(4,innerWidth/300),y=t?t==='dark':m('(prefers-color-scheme: dark)');w.postMessage({canvas:o,fog:g,fw:Math.ceil(innerWidth/z),fh:Math.ceil(innerHeight/z),page:y?[11,19,34]:[223,234,251],w:b,h:Math.round(b*.714),k:Math.min(2,devicePixelRatio||1),dark:y,still:m('(prefers-reduced-motion: reduce)')},[o,g]);window.__dust=w;document.getElementById('wait').classList.add('mist')}catch(e){c.remove();f.remove()}})()</script>
@@ -35,13 +35,15 @@
     <button class="ic" id="more" aria-label="Settings" aria-expanded="false" aria-controls="menu"><svg><use href="#i-gear"/></svg></button>
   </header>
   <div id="sidebody" class="sidebody">
-    <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
     <div id="wx" class="wx"></div>
-    <div class="chips" role="group" aria-label="Filter runs">
+    <div class="tabs" role="tablist" aria-label="Look for"><button role="tab" data-tab="runs" aria-selected="true" aria-controls="list">Runs</button><button role="tab" data-tab="lifts" aria-selected="false" aria-controls="list">Lifts</button></div>
+    <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <div class="chips forruns" role="group" aria-label="Filter runs">
       <button class="chip" data-f="open" aria-pressed="true">Open</button><button class="chip" data-f="groomed" aria-pressed="false">Groomed</button>
       <button class="chip sq" data-d="0" aria-pressed="false" aria-label="Green runs"><svg><use href="#d-0"/></svg></button><button class="chip sq" data-d="1" aria-pressed="false" aria-label="Blue runs"><svg><use href="#d-1"/></svg></button><button class="chip sq" data-d="3" aria-pressed="false" aria-label="Black runs"><svg><use href="#d-3"/></svg></button><button class="chip sq" data-f="fav" aria-pressed="false" aria-label="My runs"><svg><use href="#i-star"/></svg></button>
     </div>
-    <div class="lhead"><span id="count"></span><label class="sort"><span class="sr">Sort by</span><select id="sort"><option value="least">Least ice</option><option value="most">Most ice</option><option value="name">A to Z</option><option value="mountain">Mountain</option></select></label></div>
+    <label class="cap forruns"><span>Ice up to <b id="capv">10</b></span><input id="cap" type="range" min="0" max="10" step="1" value="10" aria-label="Most ice to show, 0 to 10"></label>
+    <div class="lhead"><button id="area" class="area" hidden aria-label="Show every mountain again"><span></span><svg><use href="#i-close"/></svg></button><span id="count"></span><label class="sort forruns"><span class="sr">Order</span><select id="sort"><option value="mountain">By mountain</option><option value="least">Least ice</option><option value="most">Most ice</option><option value="name">A to Z</option></select></label></div>
     <div id="list" class="list" role="list" tabindex="-1"></div>
   </div>
 </aside>
@@ -50,20 +52,21 @@
 
 <div id="time" class="glass time">
   <button id="now" class="nowb">Now</button>
-  <div class="slot"><div class="say"><output id="when" for="t"></output><span id="cond" class="cond"></span><span id="day" class="day"></span></div><div class="track"><canvas id="heat" aria-hidden="true"></canvas><input id="t" type="range" min="0" max="60" step="0.25" value="12" aria-label="Time"></div></div>
+  <div class="slot"><div class="say"><output id="when" for="t"></output><span id="cond" class="cond"></span><span id="day" class="day"></span></div><div class="track"><canvas id="heat" aria-hidden="true"></canvas><div id="marks" class="marks"></div><input id="t" type="range" min="0" max="60" step="0.25" value="12" aria-label="Time"></div></div>
 </div>
 
 <div class="tools">
   <div class="glass scale" id="scale" hidden></div>
-  <button class="glass legend" id="legend" aria-label="Ice scale, 0 is grippy, 10 is solid ice" aria-expanded="false" aria-controls="scale"><span>Ice</span><b>0</b><i class="ramp"></i><b>10</b><span id="slush" hidden><i class="wet"></i>Slushy</span></button>
+  <div class="mini"><button class="glass dial" id="dial" aria-label="Turn north up"><svg viewBox="0 0 44 44"><g id="rose"><circle cx="22" cy="22" r="15.500" class="ring"/><polyline id="path" class="arc" points=""/><path d="m22 1.600 3.400 4.900h-6.800Z" class="n"/><circle id="dot" r="4.200" cx="22" cy="22" class="dot"/></g></svg></button><button class="glass homeb" id="home" aria-label="Whole resort"><svg><use href="#i-home"/></svg></button><button class="glass legend" id="legend" aria-label="Ice scale, 0 is grippy, 10 is solid ice" aria-expanded="false" aria-controls="scale"><span>Ice</span><b>0</b><i class="ramp"></i><b>10</b><span id="slush" hidden><i class="wet"></i>Slushy</span></button></div>
   <div class="glass ctl" role="group" aria-label="View">
-    <div class="acts"><button id="all" class="allb" aria-pressed="false">All runs</button><button class="ic dial" id="dial" aria-label="Turn north up"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16.500" class="ring"/><g id="rose"><polyline id="path" class="arc" points=""/><g id="north"><path d="m22 .8 3.300 5.200h-6.600Z" class="n"/></g><circle id="dot" r="4.200" cx="22" cy="22" class="dot"/></g></svg></button><button class="ic" id="home" aria-label="Whole mountain"><svg><use href="#i-home"/></svg></button></div>
+    <div class="acts"><button id="all" class="allb" aria-pressed="false">All runs</button><button id="mts" class="allb" aria-pressed="false">Choose a mountain</button></div>
     <div class="sl"><button id="top">Top</button><div id="tilt" class="slide" role="slider" tabindex="0" aria-label="Tilt, from above to the side" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="edge">Side</button></div>
     <div class="sl zo"><button id="away" aria-label="Farther"><svg><use href="#i-minus"/></svg></button><div id="zoom" class="slide" role="slider" tabindex="0" aria-label="Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="near" aria-label="Closer"><svg><use href="#i-plus"/></svg></button></div>
     <div class="sl tu"><span><svg aria-hidden="true"><use href="#i-left"/></svg></span><div id="spin" class="slide mid" role="slider" tabindex="0" aria-label="Turn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div><span><svg aria-hidden="true"><use href="#i-right"/></svg></span></div>
   </div>
 </div>
 
+<div id="mounts" class="mounts" hidden></div>
 <div id="menu" class="glass menu" hidden></div>
 <div id="toast" class="glass toast" role="status" hidden></div>
 
@@ -89,6 +92,8 @@
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 18 9.5 8l3 4.4L15 9l5.5 9Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="M7.2 8.2A7 7 0 1 1 5.3 14M7 4v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="M16.8 8.2A7 7 0 1 0 18.7 14M17 4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-lift" viewBox="0 0 24 24"><path d="M3.500 6.800 20.500 3.600M12 5.200v4.300" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/><path d="M6.500 9.500h11v5.200a3.300 3.300 0 0 1-3.300 3.300H9.800a3.300 3.300 0 0 1-3.300-3.300Z" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M6.500 13.200h11" stroke="currentColor" stroke-width="1.900"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 9.500 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-groom" viewBox="0 0 24 24"><path d="M5 18V8.5M9.7 18V6M14.3 18V6M19 18V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="d-0" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#1d9a58"/></symbol>
 <symbol id="d-1" viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.4" fill="#2273dd"/></symbol>
