@@ -1,0 +1,67 @@
+saved /tmp/out/snotel_meta.json 240281
+814:UT:SNTL Thaynes Canyon 40.6235 -111.53322 9260.0 [('BATT', 'HOURLY'), ('DIAG', 'HOURLY'), ('PREC', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+684:UT:SNTL Parleys Summit 40.76184 -111.62917 7590.0 [('BATT', 'HOURLY'), ('PREC', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+366:UT:SNTL Brighton 40.59936 -111.58167 8790.0 [('BATT', 'HOURLY'), ('PREC', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+820:UT:SNTL Timpanogos Divide 40.42817 -111.61633 8180.0 [('BATT', 'HOURLY'), ('DIAG', 'HOURLY'), ('PREC', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+330:UT:SNTL Beaver Divide 40.61233 -111.09782 8230.0 [('BATT', 'HOURLY'), ('DIAG', 'HOURLY'), ('PREC', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+628:UT:SNTL Mill-D North 40.65883 -111.63683 8940.0 [('BATT', 'HOURLY'), ('PREC', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+766:UT:SNTL Snowbird 40.56914 -111.65852 9170.0 [('BATT', 'HOURLY'), ('PREC', 'HOURLY'), ('PRES', 'HOURLY'), ('RDC', 'HOURLY'), ('SAL', 'HOURLY'), ('SMS', 'HOURLY'), ('SNWD', 'HOURLY'), ('STO', 'HOURLY'), ('TOBS', 'HOURLY'), ('WTEQ', 'HOURLY')]
+saved /tmp/out/snotel_hourly.json 4963679
+{'814:UT:SNTL': {'PREC': 7563, 'SNWD': 7416, 'TOBS': 7563, 'WTEQ': 6354}, '684:UT:SNTL': {'PREC': 7563, 'SNWD': 6824, 'TOBS': 7563, 'WTEQ': 4604}, '366:UT:SNTL': {'PREC': 7563, 'SNWD': 7394, 'TOBS': 7563, 'WTEQ': 7327}, '820:UT:SNTL': {'PREC': 7563, 'SNWD': 7408, 'TOBS': 7563, 'WTEQ': 5310}, '330:UT:SNTL': {'PREC': 7563, 'SNWD': 5992, 'TOBS': 7563, 'WTEQ': 6895}, '628:UT:SNTL': {'PREC': 7562, 'SNWD': 7490, 'TOBS': 7563, 'WTEQ': 4508}, '766:UT:SNTL': {'PREC': 7562, 'SNWD': 7021, 'TOBS': 7561, 'WTEQ': 7291}}
+saved /tmp/out/nws_stations.json 2172
+('UT224', 'SR-224 at Meadows Drive', [-111.52115, 40.6757], 2041.2456, 'MesoWest', '')
+('KHCR', 'Heber Valley Airport', [-111.43295, 40.47742], 1705.9656, 'OTHER-MTR', '')
+('KSVR', 'South Valley Regional Airport', [-111.99016, 40.6196], 1400.8608, 'NonFedAWOS', '')
+('KSLC', 'Salt Lake City, Salt Lake City International Airport', [-111.96503, 40.77069], 1288.0848, 'ASOS', '')
+('KPVU', 'Provo Municipal Airport', [-111.7253, 40.2239], 1370.076, 'ASOS-HFM', '')
+('KTVY', 'Bolinder Field-Tooele Valley Airport', [-112.35362, 40.61269], 1307.8968, 'NonFedAWOS', '')
+('KOGD', 'Ogden-Hinckley Airport', [-112.01681, 41.19406], 1353.312, 'ASOS', '')
+('KEVW', 'Evanston-Uinta County Airport - Burns Field', [-111.03056, 41.27306], 2182.9776, 'ASOS-HFM', '')
+('KU69', 'DUCHESNE', [-110.38099, 40.1919], 1775.7648, 'NonFedAWOS', '')
+('KU14', 'Nephi Municipal Airport', [-111.8722, 39.7386], 1530.7056, 'NonFedAWOS', '')
+('KBMC', 'Brigham City Regional Airport', [-112.0601, 41.5464], 1289.304, 'OTHER-MTR', '')
+('K74V', 'ROOSEVELT', [-110.05, 40.28], 1576.1208, 'NonFedAWOS', '')
+('KPUC', 'Price - Carbon County Regional Airport', [-110.75548, 39.60886], 1771.8024, 'ASOS-HFM', '')
+('KLGU', 'Logan-Cache Airport', [-111.85187, 41.78652], 1355.1408, 'ASOS', '')
+('K41U', 'Manti-Ephraim Airport', [-111.61273, 39.33133], 1676.4, 'NonFedAWOS', '')
+('KDTA', 'Delta, Delta Municipal Airport', [-112.50967, 39.38333], 1449.324, '', '')
+('KFOM', 'Fillmore', [-112.36314, 38.95814], 1519.428, 'NonFedAWOS', '')
+('KENV', 'Wendover Airport', [-114.03583, 40.72056], 1291.1328, 'OTHER-MTR', '')
+('KRIF', 'Richfield Municipal Airport', [-112.10158, 38.73411], 1620.9264, 'NonFedAWOS', '')
+('KHVE', 'Hanksville', [-110.704038, 38.418037], 1354.5312, 'OTHER-MTR', '')
+('CRN', 'CAPITOL REEF NP', [-111.2619, 38.2898], 1676.4, '', '')
+('KMLF', 'Milford Municipal Airport', [-113.01089, 38.42252], 1534.3632, 'ASOS', '')
+('KU52', 'BEAVER MUNICIPAL AIRPORT', [-112.6753497, 38.23071], 1786.128, 'NonFedAWOS', '')
+('KBCE', 'Bryce Canyon Airport', [-112.14897, 37.70128], 2311.908, 'ASOS-HFM', '')
+('KCDC', 'Cedar City Municipal Airport', [-113.09695, 37.70675], 1701.0888, 'ASOS-HFM', '')
+('KKNB', 'KANAB MUNICIPAL AIRPORT', [-112.53, 37.01], 1482.852, 'NonFedAWOS', '')
+('KSGU', 'St George Regional Airport', [-113.50561, 37.0451], 875.3856, 'OTHER-MTR', '')
+UT224 30 {'timestamp': '2026-12-29T18:20:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KHCR 30 {'timestamp': '2026-12-29T17:55:00+00:00', 'temperature': 2.3, 'dewpoint': -10.7, 'windSpeed': 0, 'windGust': None, 'relativeHumidity': 37.646978095226, 'textDescription': ''}
+KSVR 30 {'timestamp': '2026-12-29T18:15:00+00:00', 'temperature': 7, 'dewpoint': -9, 'windSpeed': 27.792, 'windGust': None, 'relativeHumidity': 30.999788313937, 'textDescription': ''}
+KSLC 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': 8, 'dewpoint': -11, 'windSpeed': 24.084, 'windGust': None, 'relativeHumidity': 24.729148732705, 'textDescription': 'Clear'}
+KPVU 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': 8, 'dewpoint': -9, 'windSpeed': None, 'windGust': None, 'relativeHumidity': 28.954856612574, 'textDescription': 'Clear'}
+KTVY 30 {'timestamp': '2026-12-29T18:15:00+00:00', 'temperature': None, 'dewpoint': -11, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KOGD 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': 6, 'dewpoint': -10, 'windSpeed': 18.504, 'windGust': None, 'relativeHumidity': 30.699048928521, 'textDescription': 'Clear'}
+KEVW 30 {'timestamp': '2026-12-29T17:53:00+00:00', 'temperature': -2.8, 'dewpoint': -13.3, 'windSpeed': 7.56, 'windGust': None, 'relativeHumidity': 44.267534727864, 'textDescription': ''}
+KU69 30 {'timestamp': '2026-12-29T18:35:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KU14 30 {'timestamp': '2026-12-29T18:15:00+00:00', 'temperature': 4, 'dewpoint': -6, 'windSpeed': 24.084, 'windGust': None, 'relativeHumidity': 48.118372270448, 'textDescription': ''}
+KBMC 30 {'timestamp': '2026-12-29T17:55:00+00:00', 'temperature': 2, 'dewpoint': -3, 'windSpeed': 3.6, 'windGust': None, 'relativeHumidity': 69.480096758187, 'textDescription': ''}
+K74V 30 {'timestamp': '2026-12-29T18:35:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KPUC 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': -1, 'dewpoint': -9, 'windSpeed': 0, 'windGust': None, 'relativeHumidity': 54.610161358391, 'textDescription': 'Clear'}
+KLGU 30 {'timestamp': '2026-12-29T17:51:00+00:00', 'temperature': -3.9, 'dewpoint': -7.2, 'windSpeed': 0, 'windGust': None, 'relativeHumidity': 77.830217355872, 'textDescription': ''}
+K41U 30 {'timestamp': '2026-12-29T18:35:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KDTA 0 None
+KFOM 30 {'timestamp': '2026-12-29T18:15:00+00:00', 'temperature': 6, 'dewpoint': -8, 'windSpeed': 9.252, 'windGust': None, 'relativeHumidity': 35.896568818295, 'textDescription': ''}
+KENV 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': 1, 'dewpoint': -4, 'windSpeed': 0, 'windGust': None, 'relativeHumidity': 69.270470217067, 'textDescription': 'Clear'}
+KRIF 30 {'timestamp': '2026-12-29T18:34:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KHVE 30 {'timestamp': '2026-12-29T17:55:00+00:00', 'temperature': -2, 'dewpoint': -10, 'windSpeed': 5.4, 'windGust': None, 'relativeHumidity': 54.331466017503, 'textDescription': ''}
+CRN 21 {'timestamp': '2026-12-29T18:15:00+00:00', 'temperature': 2.4, 'dewpoint': -7.37, 'windSpeed': 2.196, 'windGust': None, 'relativeHumidity': 48.504088091864, 'textDescription': ''}
+KMLF 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': 5, 'dewpoint': -8, 'windSpeed': 20.376, 'windGust': None, 'relativeHumidity': 38.474160435014, 'textDescription': 'Clear'}
+KU52 30 {'timestamp': '2026-12-29T18:35:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KBCE 30 {'timestamp': '2026-12-29T17:53:00+00:00', 'temperature': 0, 'dewpoint': -12.2, 'windSpeed': 18.36, 'windGust': None, 'relativeHumidity': 39.396652183036, 'textDescription': ''}
+KCDC 30 {'timestamp': '2026-12-29T17:53:00+00:00', 'temperature': 6.1, 'dewpoint': -9.4, 'windSpeed': 18.36, 'windGust': None, 'relativeHumidity': 31.961496949591, 'textDescription': ''}
+KKNB 30 {'timestamp': '2026-12-29T18:35:00+00:00', 'temperature': None, 'dewpoint': None, 'windSpeed': None, 'windGust': None, 'relativeHumidity': None, 'textDescription': ''}
+KSGU 30 {'timestamp': '2026-12-29T18:10:00+00:00', 'temperature': 9, 'dewpoint': -6, 'windSpeed': 7.416, 'windGust': None, 'relativeHumidity': 34.113000687805, 'textDescription': 'Clear'}
+saved /tmp/out/nws_obs.json 127659
+exit 0
