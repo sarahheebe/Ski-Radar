@@ -37,7 +37,7 @@ jobs:
       - run: pip install -q -r tools/data/requirements.txt
       - name: Collect
         run: |
-          cd tools/data && OUT=/tmp/out python -u ${{ matrix.job }}.py 2>&1 | tee /tmp/log.txt; echo "exit ${PIPESTATUS[0]}" | tee -a /tmp/log.txt
+          cd tools/data && mkdir -p /tmp/out && if [ -f ${{ matrix.job }}.mjs ]; then RUN="node ${{ matrix.job }}.mjs"; else RUN="python -u ${{ matrix.job }}.py"; fi && OUT=/tmp/out $RUN 2>&1 | tee /tmp/log.txt; echo "exit ${PIPESTATUS[0]}" | tee -a /tmp/log.txt
       - name: Put the results on their own branch
         if: always()
         run: |
