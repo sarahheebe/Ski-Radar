@@ -21,7 +21,8 @@
 </head>
 <body>
 <div id="stage" class="stage"><canvas id="map" tabindex="0" aria-label="3D map of Deer Valley. Every run on it is also in the list."></canvas><div id="flat" hidden></div><div id="hold" class="hold" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m18.5 15 5.500-5.500 5.500 5.500M18.500 33l5.500 5.500 5.500-5.500M15 18.500 9.500 24l5.500 5.500M33 18.500l5.500 5.500-5.500 5.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
-<div id="wait" class="wait" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg><span>Building the mountain</span></div>
+<div id="wait" class="wait" role="status"><canvas id="dust" aria-hidden="true"></canvas><span>Building the mountain</span></div>
+<script>(function(){var c=document.getElementById('dust');try{var d=document.documentElement,t=d.dataset.theme,m=function(q){return matchMedia(q).matches},w=new Worker('__DUST__'),o=c.transferControlToOffscreen(),b=innerWidth<700?320:460;w.postMessage({canvas:o,w:b,h:Math.round(b*.714),k:Math.min(2,devicePixelRatio||1),dark:t?t==='dark':m('(prefers-color-scheme: dark)'),still:m('(prefers-reduced-motion: reduce)')},[o]);window.__dust=w}catch(e){c.remove()}})()</script>
 
 <aside id="side" class="glass side" aria-label="Runs">
   <div class="grab" id="grab" aria-hidden="true"><i></i></div>
@@ -37,7 +38,7 @@
       <button class="chip" data-f="open" aria-pressed="true">Open</button><button class="chip" data-f="groomed" aria-pressed="false">Groomed</button>
       <button class="chip sq" data-d="0" aria-pressed="false" aria-label="Green runs"><svg><use href="#d-0"/></svg></button><button class="chip sq" data-d="1" aria-pressed="false" aria-label="Blue runs"><svg><use href="#d-1"/></svg></button><button class="chip sq" data-d="3" aria-pressed="false" aria-label="Black runs"><svg><use href="#d-3"/></svg></button><button class="chip sq" data-f="fav" aria-pressed="false" aria-label="My runs"><svg><use href="#i-star"/></svg></button>
     </div>
-    <div class="lhead"><span id="count"></span><label class="sort"><span class="sr">Sort by</span><select id="sort"><option value="least">Least ice</option><option value="most">Most ice</option><option value="name">A to Z</option></select></label></div>
+    <div class="lhead"><span id="count"></span><label class="sort"><span class="sr">Sort by</span><select id="sort"><option value="least">Least ice</option><option value="most">Most ice</option><option value="name">A to Z</option><option value="mountain">Mountain</option></select></label></div>
     <div id="list" class="list" role="list" tabindex="-1"></div>
   </div>
 </aside>
@@ -50,7 +51,7 @@
 </div>
 
 <div class="tools">
-  <div class="glass legend" id="legend" aria-label="Colors"><span>Grippy</span><i class="ramp"></i><span>Icy</span><i class="wet"></i><span>Slushy</span></div>
+  <div class="glass legend" id="legend" aria-label="Colors"><span>Grippy</span><i class="ramp"></i><span>Icy</span><span id="slush" hidden><i class="wet"></i>Slushy</span></div>
   <div class="glass view" role="group" aria-label="View">
     <button id="all" class="allb" aria-pressed="false">All runs</button>
     <div class="lean"><button id="top">Top</button><div id="tilt" class="slide" role="slider" tabindex="0" aria-label="Tilt, from above to the side" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="edge">Side</button></div>

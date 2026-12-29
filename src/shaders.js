@@ -108,7 +108,7 @@ export const maskF = head + /* glsl */`in float vW; out vec4 o; void main() { o 
 
 // ---- buildings
 export const solidV = head + /* glsl */`layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; uniform mat4 uVP; uniform sampler2D tLight; out vec3 vP, vN, vC; out float vS; void main() { vP = aP; vN = aN; vC = aC; vS = texture(tLight, (aP.xz - uMap.xy) / uMap.zw).a; gl_Position = uVP * vec4(aP, 1.); }`;
-export const solidF = head + haze + /* glsl */`in vec3 vP, vN, vC; in float vS; out vec4 o; void main() { vec3 N = normalize(vN), c = vC * (uSunCol * max(dot(N, uSun), 0.) * vS + uSky); float w = step(abs(N.y), .5) * step(.45, fract(vP.y * .31)) * step(.4, fract((vP.x + vP.z) * .19)); c += vec3(1., .72, .38) * w * uNight * .75; o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
+export const solidF = head + haze + /* glsl */`in vec3 vP, vN, vC; in float vS; out vec4 o; uniform float uGlow; void main() { vec3 N = normalize(vN), c = vC * (uSunCol * max(dot(N, uSun), 0.) * vS + uSky); float w = step(abs(N.y), .5) * step(.45, fract(vP.y * .31)) * step(.4, fract((vP.x + vP.z) * .19)); c += vec3(1., .72, .38) * w * uGlow * .75; o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
 
 // ---- lifts. From far away they are drawn larger than life, or nobody would see them; close up they shrink to their true size.
 // uL: size of chairs, how much the cable is raised, distance from the middle to either side, thickness of steel
