@@ -1,0 +1,3300 @@
+{
+"runs": [
+{
+"Name": "Birdseye",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3190,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Black Forest",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5569,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Mountain"
+},
+{
+"Name": "Blue Ledge",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3205,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Edgar's Alley",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3199,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Emerald",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3206,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Evergreen",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3207,
+"Moguls": "Top",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Finis",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3208,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Fortune Teller",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3209,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Free Thinker",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3210,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Gilt Edge",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3186,
+"Moguls": "Bottom",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Grizzly",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3211,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Homeward Bound (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3187,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Homeward Bound (Mid)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6173,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Homeward Bound (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6174,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Kebob",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5573,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Mountain"
+},
+{
+"Name": "Keno",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3191,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Legal Tender",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3192,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Little Reb",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3193,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Mayflower Bowl",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5559,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Mayflower Chutes",
+"Difficulty": "Extremely Difficult",
+"TrailIcon": "DoubleBlackDiamond",
+"Id": 5571,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "McHenry (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5843,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "McHenry (Mid)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6182,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "McHenry (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6180,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Miners Delight",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5837,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Morning Star",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3212,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Nabob",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3194,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Narrow Gauge",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3213,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Northern Light (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5881,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Northern Light (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6183,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "North Star",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3195,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Orient Express",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3214,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Ottobahn",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3196,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Paradise",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3215,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Peerless",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3216,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Mountain"
+},
+{
+"Name": "Perseverance",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 3200,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Perseverance Bowl",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5558,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Rattler",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3217,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Reward",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3218,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Ruins Of Pompeii",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3219,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Seldom Seen",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6164,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Son of Rattler",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5572,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Mountain"
+},
+{
+"Name": "Star",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3197,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Stein's Way",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3203,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Sultan Connection",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3189,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Sunset",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3198,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Sunset Glade",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5574,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Mountain"
+},
+{
+"Name": "Thunderer",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3220,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Trainer",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3230,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Triangle Trees",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5570,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Mountain"
+},
+{
+"Name": "Tycoon",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 3201,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "Wizard",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 3202,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Mountain"
+},
+{
+"Name": "All Right",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5852,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Corner Stone",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5849,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Dart",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5855,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Daylight",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5854,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Lady of the Lake",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5850,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Lake Shore",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5851,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Little Giant",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5844,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Lone Tree",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5848,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Lucky Find",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6152,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Mayflower Link",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5846,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Overlooked",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5839,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Prospect",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5856,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Road to Sultan",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5847,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Short Line",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5845,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Waterloo",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5842,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Yaup",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5841,
+"Moguls": "No",
+"Glades": "No",
+"area": "Keetley Point"
+},
+{
+"Name": "Argus",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3264,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Centennial",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5567,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Lady Morgan"
+},
+{
+"Name": "Dakota",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3263,
+"Moguls": "No",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Hillside",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3265,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Magnet (Lower)",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3266,
+"Moguls": "No",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Magnet (Upper)",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6179,
+"Moguls": "No",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Margus",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5566,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Lady Morgan"
+},
+{
+"Name": "Pearl",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3259,
+"Moguls": "No",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Walker",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3260,
+"Moguls": "No",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Webster",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3261,
+"Moguls": "No",
+"Glades": "No",
+"area": "Lady Morgan"
+},
+{
+"Name": "Bandana",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3223,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Banner",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3224,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Bluebell",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3232,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Boulder Bumps",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3234,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Custer",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3258,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "DT's Trees",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5583,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Four Ply",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5577,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Gemini",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3235,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Guardsman Glade",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5575,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Gumby Glade",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5576,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Hawkeye",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3236,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Hidden Treasure",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3237,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Lily (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6176,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Lily (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3225,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Lost Boulder",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3238,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Lucky Jack",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3226,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Lucky Star",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3239,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Mountain Daisy",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3227,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Ontario Bowl",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5560,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Ontario (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3229,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Ontario (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6184,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Peeler",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 3242,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Sidewinder",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3240,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Silver Buck (Lower)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5876,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Silver Buck (Upper)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6185,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Square Deal",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3244,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Star Gazer",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3241,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Three Ply",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3245,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Trump",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3231,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Woodside",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 3262,
+"Moguls": "No",
+"Glades": "No",
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Age of Reason (Lower)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6166,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Age of Reason (Mid)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6114,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Age of Reason (Upper)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6167,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Bet Your Boots",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6125,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Carbenite (Lower)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 5883,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Carbenite (Upper)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6113,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Cataract",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6126,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Catch All (Lower)",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6123,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Catch All (Upper)",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6169,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Clipper (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6170,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Clipper (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6107,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Crown Prince",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6171,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Deep Enuf",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6127,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Dream",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6105,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Dream Meadow",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6106,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Exchange",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6108,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Fallon",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6116,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Free Will",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 6121,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Golden Age",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6109,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Green Monster (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5853,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Green Monster (Mid)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6110,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Green Monster (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 5884,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Hellcat",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6128,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Humbug",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6117,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "June Bug",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6175,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Nemesis",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6129,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Nondescript",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6124,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Ophelia",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6130,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Papa Joe",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6131,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Pay Rock",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6111,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Persistance",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6119,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Pinto",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6120,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Redemption",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 6122,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Reliance",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6112,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Straddle Bug",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6115,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Trilby",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6118,
+"Moguls": "No",
+"Glades": "No",
+"area": "Park Peak"
+},
+{
+"Name": "Ampheon",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6160,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Dispute",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6162,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Divide",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6161,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Minnow",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6154,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Nettie",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6155,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Niagara",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6158,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Olive Branch",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6157,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Pioche Access",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6159,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Pirate King",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6153,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Uno",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6156,
+"Moguls": "No",
+"Glades": "No",
+"area": "Pioche Point"
+},
+{
+"Name": "Anchor Trees",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5578,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Empire"
+},
+{
+"Name": "Buckeye",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3250,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Conviction",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3251,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Daly Bowl",
+"Difficulty": "Extremely Difficult",
+"TrailIcon": "DoubleBlackDiamond",
+"Id": 5562,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Daly Chutes",
+"Difficulty": "Extremely Difficult",
+"TrailIcon": "DoubleBlackDiamond",
+"Id": 5564,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Domingo",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3252,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Empire Bowl",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5563,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Lady Morgan Bowl",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5561,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Empire"
+},
+{
+"Name": "Nugget",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3246,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Ore Cart",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3247,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Orion",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 3249,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Quincy Knoll",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5582,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Solace",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3255,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Supreme (Lower)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3248,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "Supreme (Upper)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6181,
+"Moguls": "No",
+"Glades": "No",
+"area": "Empire"
+},
+{
+"Name": "X-Files",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5579,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Empire"
+},
+{
+"Name": "Zebra Trees",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5568,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Empire"
+},
+{
+"Name": "Cascade",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 1071,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Crescent",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 1069,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Deer Hollow (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6172,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Deer Hollow (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1062,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Deertrail",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6165,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Dynamic",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 1070,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Fairview",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 1065,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Gnat's Eye",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1063,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Jordanelle",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 1068,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Mountaineer",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 1066,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Silver Hill",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 1067,
+"Moguls": "No",
+"Glades": "No",
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Caledonia",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6137,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Evening Star",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6145,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Glencoe",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6148,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Good Luck",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6142,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Joker",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6146,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Klondyke",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6138,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Magnolia",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6133,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Matchless",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6141,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Mountain Monarch",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6140,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Pinafore",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6139,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Primrose",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6143,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Rebellion",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6150,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Spitfire",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6149,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Sure Thing",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6135,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Torpedo",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6144,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "To the Max",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6136,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Tug of War (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6134,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Tug of War (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6186,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "U Bet",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6132,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Welcome Stranger",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6147,
+"Moguls": "No",
+"Glades": "No",
+"area": "Big Dutch Peak"
+},
+{
+"Name": "Big Stick (Lower)",
+"Difficulty": "Advanced Intermediate",
+"TrailIcon": "BlueBlueSquare",
+"Id": 3181,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Big Stick (Upper)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6168,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Champion",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3182,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Dew Drop",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3171,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Kimberly",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3172,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Know You Don't",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3183,
+"Moguls": "Yes",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Last Chance",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3173,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Little Bell",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1072,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Little Kate",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3174,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Little Stick (Lower)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6178,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Little Stick (Mid)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6177,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Little Stick (Upper)",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3175,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Lucky Bill",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3184,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Lucky Bud",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5581,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Navigator",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1073,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Rising Star",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3176,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Roamer",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3177,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Rosebud",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1074,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Silver Dollar",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1075,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Silver Link",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3178,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Solid Muldoon",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3179,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Success",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1076,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Sunrise",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 3180,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "White Owl",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 3185,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Wide West",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 1077,
+"Moguls": "No",
+"Glades": "No",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Yes You Do",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 5580,
+"Moguls": "No",
+"Glades": "Yes",
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Conflict",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6432,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+},
+{
+"Name": "Eclipse",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6430,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+},
+{
+"Name": "Euclid",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6427,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+},
+{
+"Name": "Hill Yeah (Lower)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6429,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+},
+{
+"Name": "Hill Yeah (Upper)",
+"Difficulty": "Easy",
+"TrailIcon": "GreenCircle",
+"Id": 6428,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+},
+{
+"Name": "Olympia",
+"Difficulty": "Expert",
+"TrailIcon": "BlackDiamond",
+"Id": 6433,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+},
+{
+"Name": "Roaring Lion",
+"Difficulty": "Intermediate",
+"TrailIcon": "BlueSquare",
+"Id": 6431,
+"Moguls": "No",
+"Glades": "No",
+"area": "Hail Peak"
+}
+],
+"lifts": [
+{
+"Name": "Mayflower",
+"LiftType": "Triple Chair",
+"Id": 139,
+"Hours": {
+"Sunday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+},
+"Monday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+},
+"Tuesday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+},
+"Wednesday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+},
+"Thursday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+},
+"Friday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+},
+"Saturday": {
+"Open": "9:15 AM",
+"Close": "3:00 PM"
+}
+},
+"area": "Bald Mountain"
+},
+{
+"Name": "Sterling Express",
+"LiftType": "High-Speed Quad",
+"Id": 140,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Bald Mountain"
+},
+{
+"Name": "Sultan Express",
+"LiftType": "High-Speed Quad",
+"Id": 142,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Bald Mountain"
+},
+{
+"Name": "Wasatch Express",
+"LiftType": "High-Speed Quad",
+"Id": 141,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Bald Mountain"
+},
+{
+"Name": "Aurora",
+"LiftType": "Quad Chair",
+"Id": 937,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Keetley Point"
+},
+{
+"Name": "Galena Express",
+"LiftType": "High-Speed Quad",
+"Id": 1001,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Keetley Point"
+},
+{
+"Name": "Hoodoo Express",
+"LiftType": "High-Speed Quad",
+"Id": 936,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Keetley Point"
+},
+{
+"Name": "Keetley Express",
+"LiftType": "High-Speed 6 Chair",
+"Id": 938,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Keetley Point"
+},
+{
+"Name": "Lady Morgan Express",
+"LiftType": "High-Speed Quad",
+"Id": 151,
+"Hours": {
+"Sunday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+},
+"Monday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+},
+"Tuesday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+},
+"Wednesday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+},
+"Thursday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+},
+"Friday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+},
+"Saturday": {
+"Open": "9:00 AM",
+"Close": "3:00 PM"
+}
+},
+"area": "Lady Morgan"
+},
+{
+"Name": "Judge",
+"LiftType": "Triple Chair",
+"Id": 143,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Northside Express",
+"LiftType": "High-Speed Quad",
+"Id": 144,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Quincy Express",
+"LiftType": "High-Speed Quad",
+"Id": 145,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Red Cloud",
+"LiftType": "Triple Chair",
+"Id": 146,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Ruby Express",
+"LiftType": "High-Speed Quad",
+"Id": 147,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Silver Strike Express",
+"LiftType": "High-Speed Quad",
+"Id": 148,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "Viking",
+"LiftType": "Triple Chair",
+"Id": 149,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Flagstaff Mountain"
+},
+{
+"Name": "East Village Gondola",
+"LiftType": "Gondola",
+"Id": 980,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Park Peak"
+},
+{
+"Name": "East Village Gondola Mid Station",
+"LiftType": "Gondola",
+"Id": 979,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Park Peak"
+},
+{
+"Name": "Pinyon Express",
+"LiftType": "High-Speed 6 Chair",
+"Id": 983,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Park Peak"
+},
+{
+"Name": "Revelator Express",
+"LiftType": "High-Speed Quad",
+"Id": 982,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Park Peak"
+},
+{
+"Name": "Vulcan Express",
+"LiftType": "High-Speed Quad",
+"Id": 981,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Park Peak"
+},
+{
+"Name": "Neptune Express",
+"LiftType": "High-Speed Quad",
+"Id": 985,
+"Hours": {
+"Sunday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Pioche Point"
+},
+{
+"Name": "Pioche Express",
+"LiftType": "High-Speed Quad",
+"Id": 984,
+"Hours": {
+"Sunday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "9:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Pioche Point"
+},
+{
+"Name": "Empire Express",
+"LiftType": "High-Speed Quad",
+"Id": 150,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "3:00 PM"
+}
+},
+"area": "Empire"
+},
+{
+"Name": "Jordanelle Express Gondola",
+"LiftType": "Gondola",
+"Id": 135,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Mountaineer Express",
+"LiftType": "High-Speed Quad",
+"Id": 134,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Little Baldy Peak"
+},
+{
+"Name": "Burns Express",
+"LiftType": "Quad Chair",
+"Id": 131,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Carpenter Express",
+"LiftType": "High-Speed Quad",
+"Id": 132,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Crown Point",
+"LiftType": "Triple Chair",
+"Id": 133,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Homestake Express",
+"LiftType": "High-Speed Quad",
+"Id": 136,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:15 PM"
+}
+},
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Silver Lake Express",
+"LiftType": "High-Speed Quad",
+"Id": 137,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:30 PM"
+}
+},
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Snowflake",
+"LiftType": "Double",
+"Id": 138,
+"Hours": {
+"Sunday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Monday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Tuesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Wednesday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Thursday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Friday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+},
+"Saturday": {
+"Open": "8:00 AM",
+"Close": "4:00 PM"
+}
+},
+"area": "Bald Eagle Mountain"
+},
+{
+"Name": "Hail Peak Express",
+"LiftType": "High-Speed Quad",
+"Id": 1052,
+"Hours": {
+"Sunday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Monday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Tuesday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Wednesday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Thursday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Friday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+},
+"Saturday": {
+"Open": "9:00 AM",
+"Close": "3:45 PM"
+}
+},
+"area": "Hail Peak"
+}
+]
+}
