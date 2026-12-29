@@ -1,10 +1,8 @@
 """Past weather for testing: forecasts as they were issued, and sunshine measured by the GOES-19 satellite (Open-Meteo)."""
 import json, urllib.parse
 from common import fetch, save_json
+from weather_points import PTS, START, END
 
-PTS = {"base": (40.6379, -111.4789, 2195), "mid": (40.6205, -111.4895, 2469), "summit": (40.6128, -111.4790, 2865), "east": (40.6190, -111.4400, 2015),
-       "empire": (40.6135, -111.5150, 2900), "thaynes": (40.6235, -111.5332, 2822)}
-START, END = "2025-11-01", "2026-12-28"
 HOURLY = ["temperature_2m", "relative_humidity_2m", "dew_point_2m", "precipitation", "rain", "snowfall", "weather_code", "surface_pressure", "cloud_cover",
           "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "shortwave_radiation", "direct_radiation", "diffuse_radiation",
           "wind_speed_10m", "wind_gusts_10m", "wind_direction_10m", "freezing_level_height", "snow_depth"]
@@ -28,14 +26,13 @@ for m in ["best_match", "gfs_hrrr", "ncep_nbm_conus", "ecmwf_ifs", "gfs_seamless
 save_json("om_hist.json", out)
 
 sat = {}
-for m in [None, "satellite_radiation_seamless", "noaa_goes19", "noaa_goes_east", "goes19"]:
+for m in ["noaa_goes19"]:
     try:
         p = dict(latitude=LL["latitude"], longitude=LL["longitude"], start_date=START, end_date=END, hourly="shortwave_radiation,direct_radiation,diffuse_radiation,direct_normal_irradiance,terrestrial_radiation")
         if m: p["models"] = m
         d = om("satellite-api.open-meteo.com", "/v1/archive", **p)
         sat[str(m)] = d
         print("satellite", m, {k: sum(x is not None for x in v) for k, v in d[0]["hourly"].items() if k != "time"}, flush=True)
-        if m is None: break
     except Exception as e:
         print("satellite", m, "failed", e, flush=True)
 save_json("om_sat.json", sat)
