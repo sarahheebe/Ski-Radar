@@ -1,6 +1,4 @@
 // What the numbers mean: words, colours and times for the chance of ice.
-import { withReports } from '../lib/reports.js';
-
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), RAMP = {
   light: [[0, '#cdeaff'], [0.12, '#a6d6ff'], [0.3, '#5fabff'], [0.5, '#2c70ec'], [0.75, '#1d3cc0'], [1, '#221793']],
   dark: [[0, '#c4eaff'], [0.12, '#90d0ff'], [0.3, '#4c9cff'], [0.5, '#4169ff'], [0.75, '#6146ff'], [1, '#9340ff']],
@@ -14,13 +12,10 @@ export const ramp = (look) => `linear-gradient(90deg,${RAMP[look].map(([a, c]) =
 /** Opens the packed answer: chance of ice and kind of snow for each stretch and hour, and for each run. */
 export function open(d, runs) {
   const n = d.n, Z = d.ice.length / n, P = new Float32Array(Z * n), C = new Uint8Array(Z * n); for (let i = 0; i < P.length; i++) { const v = d.ice.charCodeAt(i) - 35; P[i] = (Math.floor(v / 5) / 17) ** 2; C[i] = v % 5; }
-  const D = { ...d, P, C, status: runs.map((r, i) => (d.runs ? +d.runs[i][0] : 1)), groomed: runs.map((r, i) => (d.runs ? +d.runs[i][1] : 0)), reports: runs.map(() => []), rp: new Float32Array(runs.length * n), rc: new Uint8Array(runs.length * n), raw: new Float32Array(runs.length * n) };
-  runs.forEach((r, i) => { for (let h = 0; h < n; h++) { let s = 0, m = 0; const c = [0, 0, 0, 0, 0]; for (let k = r.first; k < r.first + r.count; k++) { const p = P[k * n + h]; s += p; if (p > m) m = p; c[C[k * n + h]]++; } D.raw[i * n + h] = (s / r.count + m) / 2; c[3] = 0; let b = 1; for (const q of [1, 2, 0, 4]) if (c[q] > c[b]) b = q; D.rc[i * n + h] = b; } });
-  D.rp.set(D.raw); return D;
+  const D = { ...d, P, C, status: runs.map((r, i) => (d.runs ? +d.runs[i][0] : 1)), groomed: runs.map((r, i) => (d.runs ? +d.runs[i][1] : 0)), rp: new Float32Array(runs.length * n), rc: new Uint8Array(runs.length * n) };
+  runs.forEach((r, i) => { for (let h = 0; h < n; h++) { let s = 0, m = 0; const c = [0, 0, 0, 0, 0]; for (let k = r.first; k < r.first + r.count; k++) { const p = P[k * n + h]; s += p; if (p > m) m = p; c[C[k * n + h]]++; } D.rp[i * n + h] = (s / r.count + m) / 2; c[3] = 0; let b = 1; for (const q of [1, 2, 0, 4]) if (c[q] > c[b]) b = q; D.rc[i * n + h] = b; } });
+  return D;
 }
-/** Lets what skiers said today shift the hours around it. */
-export function hear(D, list) { D.reports.forEach((r) => (r.length = 0)); for (const r of list) D.reports[r[0]]?.push(r); D.reports.forEach((rs, i) => { for (let h = 0; h < D.n; h++) D.rp[i * D.n + h] = rs.length ? withReports(D.raw[i * D.n + h], rs, D.t0 + h * 3600e3) : D.raw[i * D.n + h]; }); }
-
 export const isOpen = (s) => s >= 1 && s <= 3;
 export function at(D, i, h) { const a = Math.max(0, Math.min(D.n - 1, Math.floor(h))), b = Math.min(D.n - 1, a + 1), f = h - a, o = i * D.n; return { p: D.rp[o + a] * (1 - f) + D.rp[o + b] * f, c: D.rc[o + (f < 0.5 ? a : b)], why: D.why[i][f < 0.5 ? a : b] }; }
 export const word = (p, c) => (p >= 0.5 ? 'Icy' : p >= 0.27 ? 'Some ice' : ['Powder', 'Soft', 'Firm', 'Firm', 'Slushy'][c]);

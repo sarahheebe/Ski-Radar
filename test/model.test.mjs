@@ -3,7 +3,6 @@ import { newState, step, regrid, top, PARAMS } from '../lib/model/snow.js';
 import { simulate, groom, unpack, STATE } from '../lib/model/ice.js';
 import { buildWeather, unstick, NAMES } from '../lib/model/weather.js';
 import { sunAt } from '../lib/model/sun.js';
-import { addReport, withReports, grade } from '../lib/reports.js';
 import zones from '../lib/data/zones.js'; import runs from '../lib/data/runs.js';
 import { refresh, HOURS } from '../lib/refresh.js'; import { open, at, word, turns } from '../src/ice.js'; import { readRuns } from '../src/world.js';
 
@@ -27,11 +26,6 @@ test('a saved state carries on exactly where it stopped', () => { const wx = bui
 test('a frozen thermometer is thrown out', () => assert.deepEqual(unstick([[1, 5], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 4]]).map((r) => r[0]), [1, 8]));
 test('the sun stands where the almanac says', () => { const s = sunAt(Date.UTC(2026, 11, 21, 19, 24)); assert.ok(Math.abs(s.el - 25.95) < 0.3 && Math.abs(s.az - 180) < 2, JSON.stringify(s)); });
 
-test('reports: counted once, nudged gently, graded both ways', () => {
-  const b = { list: [], score: null }, seen = {}, now = Date.now(); assert.ok(addReport(b, { run: 3, kind: 'icy', now, p: 0.2, seen }).ok); assert.equal(addReport(b, { run: 3, kind: 'soft', now: now + 60e3, p: 0.2, seen }).error, 'again'); assert.equal(addReport(b, { run: 4, kind: 'nope', now, seen }).error, 'kind');
-  const one = withReports(0.2, [[3, 'icy', now]], now), three = withReports(0.2, Array(3).fill([3, 'icy', now]), now); assert.ok(one > 0.35 && one < 0.7 && three > 0.9); assert.equal(withReports(0.2, [[3, 'icy', now - 12 * H]], now), 0.2); assert.ok(withReports(0.7, [[3, 'soft', now]], now) < 0.5);
-  assert.deepEqual(b.score, { hit: 0, miss: 1, wrong: 0, clear: 0 }); assert.equal(grade(b.score).caught, null); const g = grade({ hit: 9, miss: 3, wrong: 1, clear: 20 }); assert.equal(g.caught, 0.75); assert.equal(g.right, 0.9);
-});
 test('every run has a place on the map and every stretch belongs to one run', () => { const js = JSON.parse(fs.readFileSync(new URL('../public/data/runs.json', import.meta.url))), R = readRuns(js); assert.equal(R.length, 234); assert.equal(new Set(R.map((r) => r.id)).size, 234); let k = 0; for (const r of R) { assert.equal(r.first, k); k += r.count; assert.ok(r.lines.length || r.poly, r.name); assert.equal(r.lines.reduce((a, l) => a + l.nz, 0) || r.count, r.count); assert.ok(r.top > r.bottom && r.bottom > 1900 && r.top < 2950, r.name); assert.ok(r.lines.every((l) => l.p.every((p) => p[2] > 1.5 && p[2] < 70)), r.name); } assert.equal(k, zones.length); assert.ok(zones.every((z, i) => runs[z.r].z[0] <= i && i < runs[z.r].z[0] + runs[z.r].z[1])); });
 
 test('a whole refresh, with every service answering and with only the forecast', async () => {

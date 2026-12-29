@@ -8,7 +8,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (
 export function createScene({ canvas, labels, W, paint: P, runs, places, small, still, onPick, onHover, onMove }) {
   const gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
   gl.outputColorSpace = LinearSRGBColorSpace; gl.toneMapping = NoToneMapping; gl.autoClear = false;
-  const scene = new Scene(), cam = new PerspectiveCamera(38, 1, 8, 60000), U = {}, size = new Vector2(1, 1), low = small; let dpr = Math.min(devicePixelRatio || 1, low ? 1.8 : 2), detail = low ? 0.34 : 1;
+  const scene = new Scene(), cam = new PerspectiveCamera(38, 1, 8, 60000), U = {}, size = new Vector2(1, 1), low = small; let dpr = Math.min(devicePixelRatio || 1, 1.4), detail = low ? 0.3 : 0.5;
   const u = (k, v) => (U[k] = { value: v }), use = (...k) => Object.fromEntries(k.map((q) => [q, U[q]]));
   const mw = (W.nx - 1) * W.st, mh = (W.ny - 1) * W.st;
   u('uMap', new Vector4(W.x0, W.y0, mw, mh)); u('uSun', new Vector3(0, 1, 0)); u('uSunCol', new Vector3(1, 1, 1)); u('uSky', new Vector3(0.4, 0.5, 0.7)); u('uHaze', new Vector3(0.8, 0.88, 0.97)); u('uHazeSun', new Vector3(1, 0.95, 0.9)); u('uTop', new Vector3(0.3, 0.5, 0.85)); u('uEye', new Vector3()); u('uNight', 0); u('uFogD', 1 / 34000); u('uCloud', 0); u('uStars', 0); u('uHN', new Vector2(W.nx, W.ny)); u('uPN', new Vector2(P.nx, P.ny)); u('uSel', new Vector2(-9, -9)); u('uHov', new Vector2(-9, -9)); u('uFocus', 0); u('uT', 0); u('uRunsOn', 1); u('uGrow', low ? 1.55 : 1.22); u('uRes', new Vector2(1, 1)); u('uW', 1.5); u('uInk', new Vector3(0.1, 0.16, 0.3)); u('uPt', 1);
@@ -119,7 +119,7 @@ export function createScene({ canvas, labels, W, paint: P, runs, places, small, 
   }
 
   // ---- drawing, only when something changed
-  let raf = 0, last = 0, t0 = performance.now(), slow = 0, frames = 0, lift = true, alive = true; const fr = new Frustum(), pm = new Matrix4();
+  let raf = 0, last = 0, t0 = performance.now(), slow = 0, frames = 0, lift = false, alive = true; const fr = new Frustum(), pm = new Matrix4();
   function invalidate() { dirty = true; if (!raf && alive) raf = requestAnimationFrame(frame); }
   function frame(t) {
     raf = 0; if (!alive) return; const dt = Math.min(60, t - last); last = t; let more = false;

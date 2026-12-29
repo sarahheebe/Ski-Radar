@@ -8,7 +8,7 @@ export async function GET() {
   const mem = await loadMemory();
   try {
     const out = await refresh({ zones, runs, mem, store });
-    const book = await store.get('reports'); if (book) mem.book = book;
+    delete mem.book;
     await Promise.all([saveMemory(mem), store.set('last', out, 2 * 86400)]);
     return Response.json(out, { headers: { 'Cache-Control': 'public, max-age=60', 'CDN-Cache-Control': 'public, max-age=1200, stale-while-revalidate=172800, stale-if-error=172800' } });
   } catch (e) {
