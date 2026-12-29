@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ski Radar: how icy is every run at Deer Valley</title>
+<meta name="description" content="How icy every Deer Valley run is right now, on a 3D mountain. Free, no sign-up.">
+<meta name="theme-color" content="#dfeafb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1322" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Ski Radar">
+<meta property="og:description" content="How icy is every Deer Valley run, right now.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/publicsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/a/style-RYPJK7HT.css">
+<link rel="preload" href="/a/runs-542b58d3c1.json" as="fetch" crossorigin>
+<link rel="preload" href="/api/now" as="fetch" crossorigin>
+<script>try{var t=localStorage.getItem('sr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div id="stage" class="stage"><canvas id="map" tabindex="0" aria-label="3D map of Deer Valley. Every run on it is also in the list."></canvas><canvas id="names" aria-hidden="true"></canvas><div id="flat" hidden></div></div>
+<div id="wait" class="wait" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg><span>Building the mountain</span></div>
+
+<aside id="side" class="glass side" aria-label="Runs">
+  <div class="grab" id="grab" aria-hidden="true"><i></i></div>
+  <header class="top">
+    <button class="ic" id="toggle" aria-label="Show or hide the list" aria-expanded="true" aria-controls="sidebody"><svg><use href="#i-side"/></svg></button>
+    <h1>Ski Radar</h1>
+    <button class="ic" id="more" aria-label="Settings and about" aria-expanded="false" aria-controls="menu"><svg><use href="#i-more"/></svg></button>
+  </header>
+  <div id="sidebody" class="sidebody">
+    <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <div id="wx" class="wx"></div>
+    <div class="chips" role="group" aria-label="Filter runs">
+      <button class="chip" data-f="open" aria-pressed="true">Open</button><button class="chip" data-f="groomed" aria-pressed="false">Groomed</button>
+      <button class="chip sq" data-d="0" aria-pressed="false" aria-label="Green runs"><svg><use href="#d-0"/></svg></button><button class="chip sq" data-d="1" aria-pressed="false" aria-label="Blue runs"><svg><use href="#d-1"/></svg></button><button class="chip sq" data-d="3" aria-pressed="false" aria-label="Black runs"><svg><use href="#d-3"/></svg></button><button class="chip sq" data-f="fav" aria-pressed="false" aria-label="My runs"><svg><use href="#i-star"/></svg></button>
+    </div>
+    <div class="lhead"><span id="count"></span><label class="sort"><span class="sr">Sort by</span><select id="sort"><option value="least">Least ice</option><option value="most">Most ice</option><option value="name">A to Z</option></select></label></div>
+    <div id="list" class="list" role="list" tabindex="-1"></div>
+  </div>
+</aside>
+
+<section id="card" class="glass card" aria-live="off" hidden></section>
+
+<div id="time" class="glass time">
+  <button id="now" class="nowb">Now</button>
+  <div class="slot"><output id="when" for="t"></output><div class="track"><canvas id="heat" aria-hidden="true"></canvas><input id="t" type="range" min="0" max="60" step="0.25" value="12" aria-label="Time"></div></div>
+</div>
+
+<div class="tools">
+  <div class="glass legend" id="legend" aria-label="Colors"><span>Grippy</span><i class="ramp"></i><span>Icy</span><i class="wet"></i><span>Slushy</span></div>
+  <div class="glass pad" role="group" aria-label="Map controls">
+    <button class="ic" id="zin" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button><button class="ic" id="zout" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button><button class="ic" id="left" aria-label="Turn left"><svg><use href="#i-left"/></svg></button><button class="ic" id="right" aria-label="Turn right"><svg><use href="#i-right"/></svg></button><button class="ic" id="tilt" aria-label="Look straight down or from the side"><svg><use href="#i-tilt"/></svg></button><button class="ic" id="home" aria-label="Whole mountain"><svg><use href="#i-home"/></svg></button>
+  </div>
+</div>
+
+<div id="menu" class="glass menu" hidden></div>
+<div id="toast" class="glass toast" role="status" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/><path d="M10 44 25 22l7 9 6-8 16 21a28 28 0 0 1-44 0Z" fill="currentColor"/><path class="sweep" d="M32 32 32 4A28 28 0 0 1 56.2 18Z" fill="currentColor" opacity=".45"/></symbol>
+<symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 5v14" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18.5" cy="12" r="1.9" fill="currentColor"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.6 15.6 4.4 4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8Z" fill="var(--sf,none)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4.8M8.2 8.2 12 4.4l3.8 3.8M6 12.5v5.2A1.8 1.8 0 0 0 7.8 19.5h8.4a1.8 1.8 0 0 0 1.8-1.8v-5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 18 9.5 8l3 4.4L15 9l5.5 9Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+<symbol id="i-tilt" viewBox="0 0 24 24"><path d="m12 5 8 4.2-8 4.2-8-4.2Zm-8 9.6 8 4.2 8-4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M7.2 8.2A7 7 0 1 1 5.3 14M7 4v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M16.8 8.2A7 7 0 1 0 18.7 14M17 4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-groom" viewBox="0 0 24 24"><path d="M5 18V8.5M9.7 18V6M14.3 18V6M19 18V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="d-0" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#1d9a58"/></symbol>
+<symbol id="d-1" viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.4" fill="#2273dd"/></symbol>
+<symbol id="d-2" viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.4" fill="#2273dd"/><path d="m8 4 4 4-4 4-4-4Z" fill="#0f1e3d"/></symbol>
+<symbol id="d-3" viewBox="0 0 16 16"><path d="m8 1.2 6.8 6.8L8 14.8 1.2 8Z" fill="var(--blk,#0f1e3d)"/></symbol>
+<symbol id="d-4" viewBox="0 0 22 16"><path d="m6.4 2.4 5.6 5.6-5.6 5.6L.8 8ZM15.6 2.4 21.2 8l-5.6 5.6L10 8Z" fill="var(--blk,#0f1e3d)"/></symbol>
+</defs></svg>
+<script type="module" src="/a/main-MJLBV6IU.js"></script>
+</body>
+</html>
