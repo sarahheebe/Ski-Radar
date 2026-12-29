@@ -1,0 +1,53 @@
+https://hs.pangaea.de/Projects/ESM-SnowMIP/ESM-SnowMIP_all.zip 61124989
+met_gswp3c_cdp_1980_2010.nc 12639475
+met_gswp3c_oas_1980_2010.nc 12639475
+met_gswp3c_obs_1980_2010.nc 12639475
+met_gswp3c_ojp_1980_2010.nc 12639475
+met_gswp3c_rme_1980_2010.nc 12639475
+met_gswp3c_sap_1980_2010.nc 12639475
+met_gswp3c_snb_1980_2010.nc 12639475
+met_gswp3c_sod_1980_2010.nc 12639475
+met_gswp3c_swa_1980_2010.nc 12639475
+met_gswp3c_wfj_1980_2010.nc 12639475
+met_insitu_cdp_1994_2014.nc 9834739
+met_insitu_oas_1997_2010.nc 7870963
+met_insitu_obs_1997_2010.nc 7870963
+met_insitu_ojp_1997_2010.nc 7870963
+met_insitu_rme_1988_2008.nc 9834739
+met_insitu_sap_2005_2015.nc 7029235
+met_insitu_snb_2005_2015.nc 7032072
+met_insitu_sod_2007_2014.nc 6188275
+met_insitu_swa_2005_2015.nc 7032072
+met_insitu_wfj_1996_2016.nc 9834739
+obs_insitu_cdp_1994_2014.nc 18742171
+obs_insitu_oas_1997_2010.nc 14114979
+obs_insitu_obs_1997_2010.nc 15023443
+obs_insitu_ojp_1997_2010.nc 14565539
+obs_insitu_rme_1988_2008.nc 16615211
+obs_insitu_sap_2005_2015.nc 5968611
+obs_insitu_snb_2005_2015.nc 6204635
+obs_insitu_sod_2007_2014.nc 8812371
+obs_insitu_swa_2005_2015.nc 6204635
+obs_insitu_wfj_1996_2016.nc 17320627
+snb met_insitu_snb_2005_2015.nc 2005-10-01 01:00:00 1:00:00 87648 | 2005-10-01 01:00:00 87648 {'m_LWdown': 87648, 'm_Psurf': 87648, 'm_Qair': 87648, 'm_Rainf': 87648, 'm_Snowf': 87648, 'm_SWdown': 87648, 'm_Tair': 87648, 'm_Wind': 87648, 'o_time0': '2005-10-01 01:00:00', 'o_time_units': 'hours since 2005-10-01 01:00:00.0', 'o_time': 87648, 'o_albs': 3451, 'o_snd_auto': 2466, 'o_snd_man': 109, 'o_snw_man': 107, 'o_ts': 2445}
+snb met {}
+snb obs {}
+swa met_insitu_swa_2005_2015.nc 2005-10-01 01:00:00 1:00:00 87648 | 2005-10-01 01:00:00 87648 {'m_LWdown': 87648, 'm_Psurf': 87648, 'm_Qair': 87648, 'm_Rainf': 87648, 'm_Snowf': 87648, 'm_SWdown': 87648, 'm_Tair': 87648, 'm_Wind': 87648, 'o_time0': '2005-10-01 01:00:00', 'o_time_units': 'hours since 2005-10-01 01:00:00.0', 'o_time': 87648, 'o_albs': 2953, 'o_snd_auto': 2458, 'o_snd_man': 147, 'o_snw_man': 147, 'o_ts': 2370}
+swa met {}
+swa obs {}
+rme met_insitu_rme_1988_2008.nc 1988-10-01 01:00:00 1:00:00 175320 | 1988-10-01 01:00:00 175320 {'m_LWdown': 175320, 'm_Psurf': 175320, 'm_Qair': 175320, 'm_Rainf': 175320, 'm_Snowf': 175320, 'm_SWdown': 175320, 'm_Tair': 175320, 'm_Wind': 175320, 'o_time0': '1988-10-01 01:00:00', 'o_time_units': 'hours since 1988-10-01 01:00:00.0', 'o_time': 175320, 'o_snd_auto': 104952, 'o_snd_man': 273, 'o_snw_auto': 175320, 'o_snw_man': 273, 'o_ts': 0}
+rme met 
+rme obs 
+wfj met_insitu_wfj_1996_2016.nc 1996-09-01 01:00:00 1:00:00 175320 | 1996-09-01 01:00:00 175320 {'m_LWdown': 175320, 'm_Psurf': 175320, 'm_Qair': 175320, 'm_Rainf': 175320, 'm_Snowf': 175320, 'm_SWdown': 175320, 'm_Tair': 175320, 'm_Wind': 175320, 'o_time0': '1996-09-01 01:00:00', 'o_time_units': 'hours since 1996-09-01 01:00:00.0', 'o_time': 175320, 'o_albs': 6372, 'o_rlus': 174736, 'o_snd_auto': 140646, 'o_snd_man': 11350, 'o_snw_man': 344, 'o_ts': 147576}
+wfj met 
+wfj obs 
+cdp met_insitu_cdp_1994_2014.nc 1994-10-01 01:00:00 1:00:00 175320 | 1994-10-01 01:00:00 175320 {'m_LWdown': 175320, 'm_Psurf': 175320, 'm_Qair': 175320, 'm_Rainf': 175320, 'm_Snowf': 175320, 'm_SWdown': 175320, 'm_Tair': 175320, 'm_Wind': 175320, 'o_time0': '1994-10-01 01:00:00', 'o_time_units': 'hours since 1994-10-01 01:00:00.0', 'o_time': 175320, 'o_albs': 5544, 'o_snd_auto': 5265, 'o_snd_man': 348, 'o_snw_auto': 3029, 'o_snw_man': 343, 'o_ts': 158673}
+cdp met 
+cdp obs 
+sap met_insitu_sap_2005_2015.nc 2005-10-01 01:00:00 1:00:00 87648 | 2005-10-01 01:00:00 87648 {'m_LWdown': 87648, 'm_Psurf': 87648, 'm_Qair': 87648, 'm_Rainf': 87648, 'm_Snowf': 87648, 'm_SWdown': 87648, 'm_Tair': 87648, 'm_Wind': 87648, 'o_time0': '2005-10-01 01:00:00', 'o_time_units': 'hours since 2005-10-01 01:00:00.0', 'o_time': 87648, 'o_albs': 1081, 'o_snd_auto': 43478, 'o_snd_man': 293, 'o_snw_man': 281, 'o_ts': 26883}
+sap met 
+sap obs 
+sod met_insitu_sod_2007_2014.nc 2007-10-01 01:00:00 1:00:00 61368 | 2007-10-01 01:00:00 61368 {'m_LWdown': 61368, 'm_Psurf': 61368, 'm_Qair': 61368, 'm_Rainf': 61368, 'm_Snowf': 61368, 'm_SWdown': 61368, 'm_Tair': 61368, 'm_Wind': 61368, 'o_time0': '2007-10-01 01:00:00', 'o_time_units': 'hours since 2007-10-01 01:00:00.0', 'o_time': 61368, 'o_snd_auto': 36650, 'o_snd_man': 247, 'o_snw_auto': 1040, 'o_snw_man': 249}
+sod met 
+sod obs 
+exit 0
