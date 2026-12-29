@@ -22,6 +22,5 @@ for e in OSM:
 BY=collections.defaultdict(list)
 for w in WAYS: BY[w['key']].append(w)
 OFF=[]
-for a in json.load(open('/home/claude/research/srs/data/deervalley/terrain/2026-12-29.json'))['GroomingAreas']:
-    for t in a['Trails']: OFF.append(dict(area=a['Name'],name=t['Name'],diff=t['Difficulty'],moguls=t['Moguls'],glades=t['Glades']))
+for t in json.load(open('/home/claude/data/feed/feed.json'))['runs']: OFF.append(dict(area=t['area'],name=t['Name'],diff=t['Difficulty'],moguls=t.get('Moguls'),glades=t.get('Glades')))   # made by tools/data/feed.py from the resort's public feed
 base=lambda n:re.sub(r'\s*\((Upper|Lower|Mid)\)','',n)

@@ -19,6 +19,15 @@ export function chairShapes() {
   return { full: full.out(), lite: lite.out(), cabin: cabin.out() };
 }
 
+/** A skier in a tuck, a metre and three quarters tall, looking along +x. */
+export function skierShape() {
+  const k = kit(false), jacket = [1, 0.33, 0.12], trousers = [0.1, 0.13, 0.22], skin = [0.93, 0.76, 0.64], helmet = [0.97, 0.98, 1], ski = [0.98, 0.79, 0.16], pole = [0.16, 0.19, 0.27];
+  /* a bar from one point to another, square in section */
+  const bar = (a, b, r, col) => { const d = a.map((v, i) => b[i] - v), l = Math.hypot(...d), f = d.map((v) => v / l), u0 = Math.abs(f[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], c = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], n = (p) => { const m = Math.hypot(...p); return p.map((v) => v / m); }, s = n(c(f, u0)), u = c(s, f), at = (e, i, j) => e.map((v, q) => v + (s[q] * i + u[q] * j) * r); for (const [N, i0, j0, i1, j1] of [[s, 1, -1, 1, 1], [s.map((v) => -v), -1, 1, -1, -1], [u, 1, 1, -1, 1], [u.map((v) => -v), -1, -1, 1, -1]]) k.quad(at(a, i0, j0), at(b, i0, j0), at(b, i1, j1), at(a, i1, j1), N, col); k.quad(at(a, -1, -1), at(a, 1, -1), at(a, 1, 1), at(a, -1, 1), f.map((v) => -v), col); k.quad(at(b, -1, -1), at(b, 1, -1), at(b, 1, 1), at(b, -1, 1), f, col); };
+  for (const z of [-0.17, 0.17]) { k.box(0.06, 0.03, z, 0.92, 0.028, 0.055, ski); bar([0.95, 0.04, z], [1.13, 0.15, z], 0.045, ski); k.box(0.02, 0.17, z, 0.17, 0.12, 0.075, pole); bar([0.02, 0.24, z], [0.27, 0.58, z * 1.15], 0.088, trousers); bar([0.27, 0.58, z * 1.15], [-0.1, 0.88, z * 0.75], 0.105, trousers); }
+  bar([-0.12, 0.84, 0], [0.26, 1.34, 0], 0.2, jacket); for (const z of [-1, 1]) { bar([0.2, 1.3, z * 0.23], [0.34, 1.02, z * 0.4], 0.07, jacket); bar([0.34, 1.02, z * 0.4], [0.62, 1.07, z * 0.36], 0.062, jacket); bar([0.64, 1.09, z * 0.37], [-0.42, 0.42, z * 0.52], 0.022, pole); }
+  k.box(0.4, 1.53, 0, 0.13, 0.15, 0.13, helmet); k.box(0.52, 1.52, 0, 0.035, 0.055, 0.11, pole); k.box(0.5, 1.43, 0, 0.05, 0.05, 0.075, skin); return k.out();
+}
 export function towerShape() { const k = kit(false), st = [0.08, 0.33, 0.25], dk = [0.06, 0.24, 0.19]; for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, b = ((i + 1) / 6) * 6.2832, m = (a + b) / 2, p = (g, r, w) => [Math.cos(g) * r, 0, Math.sin(g) * r, w, 0]; k.quad(p(a, 0.62, 0), p(b, 0.62, 0), p(b, 0.42, 1), p(a, 0.42, 1), [Math.cos(m), 0, Math.sin(m)], st); } k.box(0, 0.42, 0, 0.28, 0.27, 0.3, st, 0, [1, 1], [-1, 1]); for (const s of [-1, 1]) k.box(0, 0.12, 0, 1.7, 0.2, 0.24, dk, 0, [1, 1], [s, s]); return k.out(); }
 export function stationShape() {
   const k = kit(false), roof = [0.07, 0.34, 0.255], band = [0.9, 0.93, 0.95], dk = [0.06, 0.2, 0.165], ring = [[-4.6, -1.3], [-4.9, 0.4], [-4.1, 1.9], [-2.2, 2.7], [2.2, 2.7], [4.1, 1.9], [4.9, 0.4], [4.6, -1.3]], X = [[-7, 0.55], [-5.6, 0.9], [-3, 1], [8, 1], [10.6, 0.88], [12, 0.5]];

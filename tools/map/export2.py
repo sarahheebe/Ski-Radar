@@ -42,7 +42,7 @@ def splitline(v,pts):
     c=loc(v['c']); ks=[int(np.argmin(np.hypot(*(c-np.array(q)).T))) for q in pts]; ks=[0]+ks+[len(c)-1]; return [dict(c=v['c'][a:b+1],w=v['w'][a:b+1]) for a,b in zip(ks,ks[1:])]
 ents=[]
 for n,r in R.items():
-    L=[F[(n,i)] for i in range(len(r['lines'])) if (n,i) in F]; parts=r['parts']; base_=dict(area=r['area'],d=DIFF[r['diff']],mog=r['moguls'],gl=r['glades'],run=n)
+    L=[F[(n,i)] for i in range(len(r['lines'])) if (n,i) in F]; parts=r['parts']; rate={o['name']:DIFF[o['diff']] for o in OFF if o['name'] in parts}; base_=dict(area=r['area'],d=DIFF[r['diff']],mog=r['moguls'],gl=r['glades'],run=n)
     if n in AREAS or n=='Ontario Bowl':
         poly=np.array(AREAS[n],float) if n in AREAS else loc(np.array(r['lines'][1].coords))
         ents.append(dict(base_,name=n,poly=poly,lines=[],loose=True)); continue
@@ -53,7 +53,7 @@ for n,r in R.items():
     elif n=='Little Stick': g=[[q] for q in splitline(L[0],SPLIT[n])]+[[L[1]]]
     else: g=[[q] for q in splitline(L[0],SPLIT[n])]
     assert len(g)==len(order),(n,len(g),order)
-    for p,q in zip(order,g): ents.append(dict(base_,name=p,lines=q,loose=False))
+    for p,q in zip(order,g): ents.append(dict(base_,name=p,d=rate[p],lines=q,loose=False))
 print('entries',len(ents))
 def compass(gx,gy): return (math.degrees(math.atan2(-gx,-gy))+360)%360     # which way the slope faces
 zones=[]; out=[]; areas=[]

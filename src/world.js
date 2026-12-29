@@ -47,6 +47,10 @@ export function readRuns(json) {
   });
 }
 
+/** The spot `s` metres down a line: where, how wide to either side, and which way it runs there. */
+export function along(L, s) { let k = 1; while (k < L.s.length - 1 && L.s[k] < s) k++; const f = Math.max(0, Math.min(1, (s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1))), a = L.p[k - 1], b = L.p[k], g = Math.max(0, k - 3), h = Math.min(L.p.length - 1, k + 2), dx = L.p[h][0] - L.p[g][0], dy = L.p[h][1] - L.p[g][1], l = Math.hypot(dx, dy) || 1; return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, w: a[2] + (b[2] - a[2]) * f, dx: dx / l, dy: dy / l }; }
+export const mainLine = (r) => (r.lines.length ? r.lines.slice().sort((a, b) => b.len - a.len)[0] : null);
+
 /** Finds the run at a spot, or the nearest within `reach` metres. Sorts every piece of every run into 100 m squares first. */
 export function finder(runs) {
   const C = 100, grid = new Map(), add = (x0, y0, x1, y1, e) => { for (let y = Math.floor((y0 - 60) / C); y <= Math.floor((y1 + 60) / C); y++) for (let x = Math.floor((x0 - 60) / C); x <= Math.floor((x1 + 60) / C); x++) { const k = y * 4096 + x; let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(e); } };

@@ -48,8 +48,7 @@ for e in base:
         for P in polygonize(unary_union(W_)):
             if P.area>900 and any(inside(L(a)) for a in P.exterior.coords): WA.append([v for a in list(P.simplify(5).exterior.coords)[:-1] for v in L(a)]); print('lake',e['tags'].get('name'),round(P.area/1e6,2),'km2')
 lifts=[]; live={}
-for a in json.load(open('/home/claude/research/srs/data/deervalley/terrain/2026-12-29.json'))['GroomingAreas']:
-    for l in a.get('Lifts',[]): live[norm(l['Name'])]=(l['Name'],l['LiftType'])
+for l in json.load(open('/home/claude/data/feed/feed.json'))['lifts']: live[norm(l['Name'])]=(l['Name'],l['LiftType'])
 for e in OSM:
     if e['type']!='way' or 'aerialway' not in e['tags'] or len(e['geometry'])<2: continue
     n=e['tags'].get('name'); k=norm(n or ''); k={'eastvillagegondolai':'eastvillagegondola','eastvillagegondolaii':'eastvillagegondolamidstation'}.get(k,k)

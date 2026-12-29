@@ -139,6 +139,10 @@ void main() {
   vec3 c = aC.rgb; if (who > .5 && c.r > .98) c = .52 + .42 * cos(6.2832 * (fract(sin(k * 3.7 + who * 9.1) * 951.1) + vec3(0., .33, .67))); vC = lamp(c, N); gl_Position = uVP * vec4(vP, 1.);
 }`;
 
+// ---- the skier who shows where on a run you are
+export const manV = head + steel + /* glsl */`layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; uniform mat4 uVP; uniform vec4 uMan; uniform vec3 uAlong, uUpward, uAcross; uniform float uBias; out vec3 vP, vC;
+void main() { vP = uMan.xyz + (uAlong * aV.x + uUpward * aV.y + uAcross * aV.z) * uMan.w; vec3 N = uAlong * aN.x + uUpward * aN.y + uAcross * aN.z; float far = distance(uEye, vP); vec4 q = uVP * vec4(vP, 1.), B = uVP * vec4(vP + (uEye - vP) / far * min(uBias * 1.5 + uMan.w * 2., far * .4), 1.); q.z = B.z / B.w * q.w; vC = lamp(aC, N) + aC * .12; gl_Position = q; }`;
+
 // ---- names: little pictures of words, always facing the reader
 export const nameV = head + /* glsl */`layout(location=0) in vec2 aQ; layout(location=1) in vec4 aP; layout(location=2) in vec4 aB; layout(location=3) in vec4 aU; layout(location=4) in float aR; uniform mat4 uVP; uniform vec2 uRes; uniform float uSnap; out vec2 vUv; out float vA;
 void main() { vec4 c = uVP * vec4(aP.xyz, 1.); vec2 s = c.xy / c.w * uRes * .5 + aB.xy; s = mix(s, floor(s - aB.zw * .5 + .5) + aB.zw * .5, uSnap * step(abs(aR), .001)); vec2 e = (aQ - .5) * aB.zw; float k = cos(aR), n = sin(aR); s += vec2(e.x * k - e.y * n, e.x * n + e.y * k); gl_Position = c.w < 1. ? vec4(2., 2., 2., 1.) : vec4(s / (uRes * .5), 0., 1.); vUv = mix(aU.xy, aU.zw, vec2(aQ.x, 1. - aQ.y)); vA = aP.w; }`;
