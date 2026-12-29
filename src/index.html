@@ -27,7 +27,7 @@
 <div id="wait" class="wait" role="status"><canvas id="fog" class="fog" aria-hidden="true"></canvas><canvas id="dust" class="dust" aria-hidden="true"></canvas><span>Building the mountain</span></div>
 <script>(function(){var c=document.getElementById('dust'),f=document.getElementById('fog');try{var d=document.documentElement,t=d.dataset.theme,m=function(q){return matchMedia(q).matches},w=new Worker('__DUST__'),o=c.transferControlToOffscreen(),b=innerWidth<700?320:460,g=f.transferControlToOffscreen(),z=Math.max(4,innerWidth/300),y=t?t==='dark':m('(prefers-color-scheme: dark)');w.postMessage({canvas:o,fog:g,fw:Math.ceil(innerWidth/z),fh:Math.ceil(innerHeight/z),page:y?[11,19,34]:[223,234,251],w:b,h:Math.round(b*.714),k:Math.min(2,devicePixelRatio||1),dark:y,still:m('(prefers-reduced-motion: reduce)')},[o,g]);window.__dust=w;document.getElementById('wait').classList.add('mist')}catch(e){c.remove();f.remove()}})()</script>
 
-<aside id="side" class="glass side" aria-label="Runs">
+<aside id="side" class="glass side" aria-label="Runs, lifts, places and directions">
   <div class="grab" id="grab" aria-hidden="true"><i></i></div>
   <header class="top">
     <button class="ic" id="toggle" aria-label="Show or hide the list" aria-expanded="true" aria-controls="sidebody"><svg><use href="#i-side"/></svg></button>
