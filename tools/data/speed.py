@@ -18,6 +18,7 @@ with sync_playwright() as p:
             for k in ('drag', 'zoom', 'turn'): r['far ' + k] = g.evaluate(MOVE, k); g.wait_for_timeout(500)
             g.evaluate("__sr.M.cam.go({x:2350,z:3300,d:1300,pol:62,az:10},0)"); g.wait_for_timeout(900)
             for k in ('drag', 'zoom', 'turn'): r['near ' + k] = g.evaluate(MOVE, k); g.wait_for_timeout(500)
+            r['snowing'] = g.evaluate("(()=>{const S=__sr.S,w=S.D.wx,i=w.snow.indexOf(Math.max(...w.snow));__sr.setHour(i);return [document.getElementById('when').textContent,w.snow[i],document.getElementById('cond').textContent]})()"); g.wait_for_timeout(900); r['snow drag'] = g.evaluate(MOVE, 'drag'); g.screenshot(path=f'{OUT}/{name}-6.png'); g.evaluate("document.getElementById('now').click()"); g.wait_for_timeout(500)
             g.screenshot(path=f'{OUT}/{name}-1.png'); g.evaluate("document.getElementById('all').click()"); g.wait_for_timeout(1500); r['all drag'] = g.evaluate(MOVE, 'drag'); g.screenshot(path=f'{OUT}/{name}-2.png'); g.evaluate("document.getElementById('all').click()"); g.wait_for_timeout(1200); way(g, r); r['ride'] = g.evaluate(RIDE); g.screenshot(path=f'{OUT}/{name}-4.png'); g.locator('[data-tab=spots]').click(); g.wait_for_timeout(1500); g.locator('.row.sp').nth(6).click(); g.wait_for_timeout(1800); g.screenshot(path=f'{OUT}/{name}-5.png'); r['end'] = g.evaluate('__sr.M.info()'); r['logs'] = logs[:12]; res[name] = r; b.close()
         except Exception as e: res[name] = dict(error=str(e)[:900])
         print(name, json.dumps(res[name])[:3500], flush=True)
