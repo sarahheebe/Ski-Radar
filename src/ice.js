@@ -1,10 +1,10 @@
 // What the numbers mean: words, colours and times for the chance of ice.
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), RAMP = {
-  light: [[0, '#cdeaff'], [0.12, '#a6d6ff'], [0.3, '#5fabff'], [0.5, '#2c70ec'], [0.75, '#1d3cc0'], [1, '#221793']],
-  dark: [[0, '#c4eaff'], [0.12, '#90d0ff'], [0.3, '#4c9cff'], [0.5, '#4169ff'], [0.75, '#6146ff'], [1, '#9340ff']],
+  light: [[0, '#6fd3e4'], [0.12, '#6fbdee'], [0.3, '#7c9ff2'], [0.5, '#9184ec'], [0.75, '#b06cdc'], [1, '#c957bd']],
+  dark: [[0, '#7fe6ee'], [0.12, '#76c6fb'], [0.3, '#83a6ff'], [0.5, '#a08fff'], [0.75, '#c984f8'], [1, '#ee86dc']],
 };
 for (const k in RAMP) RAMP[k] = RAMP[k].map(([a, b]) => [a, hex(b)]);
-const WET = hex('#ffb04d'), POW = [246, 251, 255], blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const WET = hex('#ffc27a'), POW = hex('#b9f0f4'), blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export function tint(p, cls, look = 'light') { const R = RAMP[look]; let k = 1; while (k < R.length - 1 && R[k][0] < p) k++; const a = R[k - 1], b = R[k], t = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0]))); let c = blend(a[1], b[1], t); if (cls === 4) c = blend(c, WET, 0.88 * (1 - p)); else if (cls === 0 && p < 0.3) c = blend(c, POW, 0.62); return c; }
 export const css = (c) => `rgb(${c.map((v) => Math.round(v)).join(' ')})`;
 export const ramp = (look) => `linear-gradient(90deg,${RAMP[look].map(([a, c]) => `${css(c)} ${a * 100}%`).join(',')})`;

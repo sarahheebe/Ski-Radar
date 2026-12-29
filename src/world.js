@@ -1,5 +1,4 @@
-// The mountain as numbers: loading it, asking it for heights, and painting every run onto a fine grid.
-export const CELL = 4, EDGE = 16;   // paint grid in metres, and how far beyond a run's edge the distance is kept
+// The mountain as numbers: loading it, asking it for heights, and finding the run at a spot.
 
 const gunzip = async (r) => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
@@ -21,13 +20,20 @@ export async function loadWorld(url) {
   // the fine ground eases into the coarse ground around it, so there is no step at the border
   const far = (x, y) => { const c = (x - W.wx0) / W.ws, q = (y - W.wy0) / W.ws, i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.wn + i; return (W.wide[k] * (1 - f) + W.wide[k + 1] * f) * (1 - e) + (W.wide[k + W.wn] * (1 - f) + W.wide[k + W.wn + 1] * f) * e; }, B = 34;
   for (let y = 0; y < W.ny; y++) for (let x = 0; x < W.nx; x++) { const m = Math.min(x, y, W.nx - 1 - x, W.ny - 1 - y); if (m >= B) { if (x === B) x = W.nx - B - 1; continue; } const t = m / B, k = t * t * (3 - 2 * t), i = y * W.nx + x; W.h[i] = far(W.x0 + x * W.st, W.y0 + y * W.st) * (1 - k) + W.h[i] * k; }
-  /** Ground height at a spot, metres. */
+  return W;
+}
+
+/** Gives the mountain its questions: how high is it here, and how high is the softened ground the camera rides on. */
+export function ask(W) {
   W.at = (x, y) => {
     let c = (x - W.x0) / W.st, q = (y - W.y0) / W.st;
     if (c >= 0 && q >= 0 && c < W.nx - 1 && q < W.ny - 1) { const i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.nx + i; return (W.h[k] * (1 - f) + W.h[k + 1] * f) * (1 - e) + (W.h[k + W.nx] * (1 - f) + W.h[k + W.nx + 1] * f) * e; }
     c = (x - W.wx0) / W.ws; q = (y - W.wy0) / W.ws; if (c < 0 || q < 0 || c >= W.wn - 1 || q >= W.wn - 1) return 1800;
     const i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.wn + i; return (W.wide[k] * (1 - f) + W.wide[k + 1] * f) * (1 - e) + (W.wide[k + W.wn] * (1 - f) + W.wide[k + W.wn + 1] * f) * e;
   };
+  const C = W.cam, look = (g, x, y) => { const c = Math.max(0, Math.min(C.nx - 1.001, (x - W.x0) / C.st)), q = Math.max(0, Math.min(C.ny - 1.001, (y - W.y0) / C.st)), i = c | 0, j = q | 0, a = c - i, b = q - j, f = a * a * (3 - 2 * a), e = b * b * (3 - 2 * b), k = j * C.nx + i; return (g[k] * (1 - f) + g[k + 1] * f) * (1 - e) + (g[k + C.nx] * (1 - f) + g[k + C.nx + 1] * f) * e; };
+  W.ride = (x, y, d) => { const t = Math.max(0, Math.min(1, (d - 500) / 2600)); return look(C.near, x, y) * (1 - t) + look(C.far, x, y) * t; };
+  W.roof = (x, y) => (x < W.x0 || y < W.y0 || x > W.x0 + (W.nx - 1) * W.st || y > W.y0 + (W.ny - 1) * W.st ? W.at(x, y) + 20 : look(C.top, x, y));
   return W;
 }
 
@@ -41,44 +47,15 @@ export function readRuns(json) {
   });
 }
 
-/**
- * Paints the runs: for every 4 m cell, which stretch it belongs to, how far along, and how far it is from the edge.
- * Where two runs overlap, the cell goes to the one it lies deeper inside.
- */
-export function paint(W, runs) {
-  const nx = Math.round(((W.nx - 1) * W.st) / CELL) + 1, ny = Math.round(((W.ny - 1) * W.st) / CELL) + 1, n = nx * ny;
-  const best = new Float32Array(n).fill(99), next = new Float32Array(n).fill(99), zone = new Uint16Array(n).fill(65535), frac = new Uint8Array(n), run = new Uint16Array(n).fill(65535);
-  const put = (i, d, r, z) => {   // d: metres from the edge, below zero inside
-    if (d >= EDGE) return;
-    if (run[i] === r) { if (d < best[i]) { best[i] = d; zone[i] = z | 0; frac[i] = (z - (z | 0)) * 255; } return; }
-    if (d < best[i]) { if (run[i] !== 65535) next[i] = best[i]; best[i] = d; run[i] = r; zone[i] = z | 0; frac[i] = (z - (z | 0)) * 255; } else if (d < next[i]) next[i] = d;
+/** Finds the run at a spot, or the nearest within `reach` metres. Sorts every piece of every run into 100 m squares first. */
+export function finder(runs) {
+  const C = 100, grid = new Map(), add = (x0, y0, x1, y1, e) => { for (let y = Math.floor((y0 - 60) / C); y <= Math.floor((y1 + 60) / C); y++) for (let x = Math.floor((x0 - 60) / C); x <= Math.floor((x1 + 60) / C); x++) { const k = y * 4096 + x; let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(e); } };
+  for (const r of runs) { for (const L of r.lines) for (let k = 0; k + 1 < L.p.length; k++) { const a = L.p[k], b = L.p[k + 1]; add(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), [r.idx, a, b]); } if (r.poly) add(...r.box, [r.idx, r.poly]); }
+  const inside = (P, x, y) => { let o = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if (P[a][1] > y !== P[b][1] > y && x < ((P[b][0] - P[a][0]) * (y - P[a][1])) / (P[b][1] - P[a][1]) + P[a][0]) o = !o; return o; };
+  return (x, y, reach = 0, skip = null) => {
+    let best = -1, bd = reach; const seen = new Set(); for (let cy = Math.floor((y - reach) / C); cy <= Math.floor((y + reach) / C); cy++) for (let cx = Math.floor((x - reach) / C); cx <= Math.floor((x + reach) / C); cx++) for (const e of grid.get(cy * 4096 + cx) ?? []) {
+      if (seen.has(e) || (skip && skip(e[0]))) continue; seen.add(e); if (e.length === 2) { if (best < 0 && inside(e[1], x, y)) { best = e[0]; bd = Math.min(bd, -0.01); } continue; }
+      const [i, a, b] = e, dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) - (a[2] + (b[2] - a[2]) * t); if (d < bd) { bd = d; best = i; }
+    } return best;
   };
-  for (const r of runs) {
-    for (const L of r.lines) for (let k = 0; k + 1 < L.p.length; k++) {
-      const [ax, ay, aw] = L.p[k], [bx, by, bw] = L.p[k + 1], m = Math.max(aw, bw) + EDGE, dx = bx - ax, dy = by - ay, ll = dx * dx + dy * dy || 1, seg = Math.sqrt(ll), endA = k === 0, endB = k + 2 === L.p.length;
-      const c0 = Math.max(0, Math.ceil((Math.min(ax, bx) - m - W.x0) / CELL)), c1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx) + m - W.x0) / CELL)), r0 = Math.max(0, Math.ceil((Math.min(ay, by) - m - W.y0) / CELL)), r1 = Math.min(ny - 1, Math.floor((Math.max(ay, by) + m - W.y0) / CELL));
-      for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) {
-        const px = W.x0 + i * CELL - ax, py = W.y0 + j * CELL - ay; let t = (px * dx + py * dy) / ll; const u = t < 0 ? 0 : t > 1 ? 1 : t, ex = px - u * dx, ey = py - u * dy; let d = Math.sqrt(ex * ex + ey * ey) - (aw + (bw - aw) * u);
-        if (endA && t < 0) d = Math.max(d, -t * seg); if (endB && t > 1) d = Math.max(d, (t - 1) * seg);   // square ends
-        if (d >= EDGE) continue;
-        const q = ((L.s[k] + u * seg) / (L.len || 1)) * L.nz - 0.5; put(j * nx + i, d, r.idx, L.zone + Math.max(0, Math.min(L.nz - 1, q)));
-      }
-    }
-    if (r.poly) {
-      const P = r.poly, [x0, y0, x1, y1] = r.box, A = r.axis, vx = A[2][0] - A[0][0], vy = A[2][1] - A[0][1], vv = vx * vx + vy * vy || 1;
-      for (let j = Math.max(0, Math.ceil((y0 - EDGE - W.y0) / CELL)); j <= Math.min(ny - 1, (y1 + EDGE - W.y0) / CELL); j++) for (let i = Math.max(0, Math.ceil((x0 - EDGE - W.x0) / CELL)); i <= Math.min(nx - 1, (x1 + EDGE - W.x0) / CELL); i++) {
-        const x = W.x0 + i * CELL, y = W.y0 + j * CELL; let inside = false, d = 1e9;
-        for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b]; if (ya > y !== yb > y && x < ((xb - xa) * (y - ya)) / (yb - ya) + xa) inside = !inside; const ex = xb - xa, ey = yb - ya, t = Math.max(0, Math.min(1, ((x - xa) * ex + (y - ya) * ey) / (ex * ex + ey * ey || 1))), qx = x - xa - t * ex, qy = y - ya - t * ey; d = Math.min(d, qx * qx + qy * qy); }
-        d = Math.sqrt(d) * (inside ? -1 : 1); if (d < 0) d = Math.max(d, -6);   // open bowls give way to the runs that cross them
-        if (d < EDGE) put(j * nx + i, d, r.idx, r.first + Math.max(0, Math.min(2, (((x - A[0][0]) * vx + (y - A[0][1]) * vy) / vv) * 2)));
-      }
-    }
-  }
-  const edge = new Uint8Array(n);
-  for (let i = 0; i < n; i++) { let d = best[i]; if (next[i] < 90) d = Math.max(d, (best[i] - next[i]) / 2 + 0.6); edge[i] = Math.max(0, Math.min(255, 128 + d * 8)); }
-  return { nx, ny, zone, frac, run, edge, /** the run at or nearest to a spot, within `reach` metres */
-    find(x, y, reach = 0) {
-      const look = (a, b) => { const i = Math.round((a - W.x0) / CELL), j = Math.round((b - W.y0) / CELL); if (i < 0 || j < 0 || i >= nx || j >= ny) return null; const k = j * nx + i; return run[k] !== 65535 && edge[k] <= 130 ? { run: run[k], zone: zone[k] + (frac[k] > 127 ? 1 : 0) } : null; };
-      let r = look(x, y); if (r) return r; for (let d = CELL; d <= reach; d += CELL) for (let a = 0, m = Math.max(8, Math.round(d * 1.2)); a < m; a++) { r = look(x + d * Math.cos((a / m) * 6.2832), y + d * Math.sin((a / m) * 6.2832)); if (r) return r; } return null;
-    } };
 }
