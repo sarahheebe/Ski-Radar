@@ -1,0 +1,7 @@
+numpy
+rasterio
+scipy
+requests
+shapely
+pyproj
+netCDF4
