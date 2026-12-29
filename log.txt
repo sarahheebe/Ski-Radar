@@ -1,0 +1,3 @@
+https://overpass-api.de/api/interpreter 492 elements 2026-12-29T22:05:17Z
+saved /tmp/out/pois.json 133804
+exit 0
