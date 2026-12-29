@@ -7,13 +7,13 @@ from rasterio.vrt import WarpedVRT
 from common import OUT, fetch, save_json
 
 os.environ.update(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_MULTIRANGE="YES")
-box = [-111.532, 40.578, -111.430, 40.646]
+box = [-111.540, 40.565, -111.415, 40.655]
 feats, seen = [], set()
 for a, b in [("2025-12-01", "2026-04-10"), ("2026-10-01", "2026-12-29")]:
     body = dict(collections=["sentinel-2-l2a"], bbox=box, datetime=f"{a}T00:00:00Z/{b}T23:59:59Z", limit=200, query={"eo:cloud_cover": {"lt": 85}})
     d = json.loads(fetch("https://earth-search.aws.element84.com/v1/search", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}))
     feats += d["features"]
-B = (456500.0, 4491600.0, 465300.0, 4499400.0); W, H = 880, 780
+B = (454600.0, 4491200.0, 464600.0, 4500200.0); W, H = 1000, 900
 T = from_bounds(*B, W, H)
 rows = []
 
@@ -35,7 +35,7 @@ for f in sorted(feats, key=lambda f: f["properties"]["datetime"]):
         rows[-1]["feat"] = f
     except Exception as e:
         print(day, "failed", e, flush=True)
-want = os.environ.get("DAYS", "2026-01-16 2026-03-07 2026-12-07 2026-12-17 2026-12-27").split()
+want = os.environ.get("DAYS", "2026-01-06 2026-01-11 2026-01-16 2026-01-26 2026-02-05 2026-03-07 2026-03-17 2026-03-22 2026-12-07 2026-12-17 2026-12-27").split()
 pick = sorted([r for r in rows if r["cover"] > .98 and r["day"] in want], key=lambda r: r["day"])
 for r in pick:
     A = r["feat"]["assets"]
