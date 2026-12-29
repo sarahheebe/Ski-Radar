@@ -29,8 +29,9 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
   function hold(g, px, py) { const v = through(px, py), drop = eye[1] - g[3], reach = c.d * 3.2; let t = v[1] < -0.02 ? drop / -v[1] : reach; t = clamp(t, 0, reach); const dx = g[0] - (eye[0] + v[0] * t), dz = g[1] - (eye[2] + v[2] * t), l = Math.hypot(dx, dz), m = c.d * 0.8, k = l > m ? m / l : 1; c.x += dx * k; c.z += dz * k; return [dx * k, dz * k]; }
   const settle = () => { c.x = clamp(c.x, BOX[0], BOX[2]); c.z = clamp(c.z, BOX[1], BOX[3]); c.d = clamp(c.d, NEAR, FAR); c.pol = clamp(c.pol, ...STEEP); };
 
+  let lure = null;   /* something moving that the view stays with */
   function go(to, ms = 1000, slow = false) {
-    vx = vz = spin = lean = zoom = 0; aim = null; const a = { ...c, pol: pitch }, b = { ...a, ...to }; b.x = clamp(b.x, BOX[0], BOX[2]); b.z = clamp(b.z, BOX[1], BOX[3]); b.d = clamp(b.d, NEAR, FAR); b.az = a.az + turn(b.az - a.az);
+    vx = vz = spin = lean = zoom = 0; aim = lure = null; const a = { ...c, pol: pitch }, b = { ...a, ...to }; b.x = clamp(b.x, BOX[0], BOX[2]); b.z = clamp(b.z, BOX[1], BOX[3]); b.d = clamp(b.d, NEAR, FAR); b.az = a.az + turn(b.az - a.az);
     if (still || ms <= 0) { Object.assign(c, b); fly = null; first = true; return; } const far = Math.hypot(b.x - a.x, b.z - a.z); fly = { a, b, t: 0, ms: slow ? ms : clamp(ms * (0.75 + far / 9000), 260, 1500), hop: clamp((far - c.d * 0.5) * 0.25, 0, 1400) };
   }
 
@@ -40,7 +41,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
   const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const touchState = () => { const [a, b] = [...P.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, l: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, g: Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, a: a.slice(), b: b.slice() }; };
   function start(e) {
-    canvas.setPointerCapture?.(e.pointerId); P.set(e.pointerId, local(e)); fly = aim = null; vx = vz = spin = lean = zoom = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); const [x, y] = local(e); stop = 0;
+    canvas.setPointerCapture?.(e.pointerId); P.set(e.pointerId, local(e)); fly = aim = lure = null; vx = vz = spin = lean = zoom = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); const [x, y] = local(e); stop = 0;
     if (P.size === 1) { const again = lastTap && e.button === 0 && e.timeStamp - lastTap.at < 420 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26; mode = again || (e.pointerType !== 'touch' && (e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey)) ? 'orbit' : 'pan'; grab = hit(x, y); tap = { x, y, t: e.timeStamp, mode, twice: !!again }; stamp = performance.now(); at = [x, y]; lastTap = null; if (again) onHold?.([x, y]); }
     else if (P.size === 2) { release(); mode = 'two'; two = touchState(); two.from = touchState(); two.kind = null; grab = hit(two.x, two.y); tap = null; }
   }
@@ -60,7 +61,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
   }
   function end(e) { if (!P.has(e.pointerId)) return null; release(); P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && e.timeStamp - t.t < 700; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); fly = aim = null; vx = vz = 0; if (pitch < c.pol) c.pol = pitch; const u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1, k = clamp(e.deltaY * u, -260, 260) * (e.ctrlKey ? 0.0095 : 0.0017); const [x, y] = local(e); if (!anchor || Math.hypot(anchor.x - x, anchor.y - y) > 14 || performance.now() - anchor.t > 500) anchor = { g: hit(x, y), x, y }; anchor.t = performance.now(); zoom = clamp(zoom + k, -1.6, 1.6); if (e.shiftKey && e.deltaX) c.az += e.deltaX * 0.05; onStart?.(); api.wake?.(); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); fly = aim = lure = null; vx = vz = 0; if (pitch < c.pol) c.pol = pitch; const u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1, k = clamp(e.deltaY * u, -260, 260) * (e.ctrlKey ? 0.0095 : 0.0017); const [x, y] = local(e); if (!anchor || Math.hypot(anchor.x - x, anchor.y - y) > 14 || performance.now() - anchor.t > 500) anchor = { g: hit(x, y), x, y }; anchor.t = performance.now(); zoom = clamp(zoom + k, -1.6, 1.6); if (e.shiftKey && e.deltaX) c.az += e.deltaX * 0.05; onStart?.(); api.wake?.(); }, { passive: false });
 
   const pitchNow = () => { pitch = clear(c.x, c.z, c.y, c.d, c.az, c.pol); };
   /** Moves everything on by `dt` milliseconds. Returns true while anything is still in motion. */
@@ -68,6 +69,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
     let on = (P.size > 0 && !tap) || first; const ease = (tau) => (still ? 1 : 1 - Math.exp(-dt / tau));
     for (const k of ['l', 'r', 't', 'b']) { const d = inset[k] - now[k]; if (Math.abs(d) > 0.4) { now[k] += d * ease(110); on = true; } else now[k] = inset[k]; }
     if (fly) { fly.t += dt; const q = clamp(fly.t / fly.ms, 0, 1), e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2, { a, b } = fly; c.x = mix(a.x, b.x, e); c.z = mix(a.z, b.z, e); c.d = Math.exp(mix(Math.log(a.d), Math.log(b.d), e)) + Math.sin(e * Math.PI) * fly.hop; c.az = mix(a.az, b.az, e); c.pol = mix(a.pol, b.pol, e); on = true; if (q >= 1) fly = null; }
+    if (lure) { const k = ease(330), q = ease(650); c.x += (lure.x - c.x) * k; c.z += (lure.z - c.z) * k; c.d *= Math.exp(Math.log(lure.d / c.d) * q); c.pol += (lure.pol - c.pol) * q; on = true; }
     if (aim) { let left = 0; const k = ease(70); if (aim.d) { const q = Math.log(aim.d / c.d); c.d *= Math.exp(q * k); left = Math.max(left, Math.abs(q) * 40); } if (aim.pol != null) { const q = aim.pol - c.pol; c.pol += q * k; left = Math.max(left, Math.abs(q)); } if (aim.az != null) { const q = turn(aim.az - c.az); c.az += q * k; left = Math.max(left, Math.abs(q)); } on = true; if (left < 0.05) aim = null; }
     if (Math.abs(zoom) > 0.0008) { const z = zoom * ease(85); zoom -= z; c.d = clamp(c.d * Math.exp(z), NEAR, FAR); on = true; } else zoom = 0;
     if (!P.size && Math.hypot(vx, vz) > c.d * 0.000012) { c.x += vx * dt; c.z += vz * dt; const k = Math.exp(-dt / 300); vx *= k; vz *= k; settle(); on = true; } else if (!P.size) vx = vz = 0;
@@ -80,6 +82,14 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
     c, inset, now, go, step, start, move, end, hit, build, settle, get eye() { return eye; }, get VP() { return VP; }, get fov() { return fov; }, get pitch() { return pitch; }, get moving() { return moving; }, get flying() { return !!fly; }, get held() { return P.size > 0; }, V, size, wake: null,
     project(p) { const w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; if (w < 1) return null; return [((VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12]) / w + 1) * 0.5 * size[0], (1 - (VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13]) / w) * 0.5 * size[1], w]; },
     /** How far back to stand so that a box fits into the free part of the window. */
+    chase(p) { if (p) fly = aim = null; lure = p; },
+    /** The view that just holds all these spots, given as [x, height, z], in the free part of the window. */
+    frame(pts, pol, az = c.az, padX = 60, padY = 46) {
+      const keep = { ...c }, kp = pitch, kn = { ...now }, xs = pts.map((p) => p[0]), zs = pts.map((p) => p[2]); Object.assign(now, inset); Object.assign(c, { az, pol, x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, d: 4500 }); let out = null;
+      const fw = Math.max(120, size[0] - inset.l - inset.r - 2 * padX), fh = Math.max(90, size[1] - inset.t - inset.b - 2 * padY), mx = inset.l + padX + fw / 2, my = inset.t + padY + fh / 2;
+      for (let k = 0; k < 9; k++) { c.y = W.ride(c.x, c.z, c.d); pitchNow(); build(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, bad = false; for (const p of pts) { const w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; if (w < 1) { bad = true; break; } const X = ((VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12]) / w + 1) * 0.5 * size[0], Y = (1 - (VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13]) / w) * 0.5 * size[1]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } if (bad) { c.d = Math.min(FAR, c.d * 1.6); continue; } const g = hit((x0 + x1) / 2, (y0 + y1) / 2); if (g) hold(g, mx, my); c.d = clamp(c.d * clamp(Math.max((x1 - x0) / fw, (y1 - y0) / fh), 0.35, 2.4), 520, FAR); settle(); }
+      out = { x: c.x, z: c.z, d: c.d, az, pol }; Object.assign(c, keep); pitch = kp; Object.assign(now, kn); build(); return out;
+    },
     fit(bx, pol, az = 0) { const fw = Math.max(200, size[0] - inset.l - inset.r), fh = Math.max(160, size[1] - inset.t - inset.b), f = clamp(38 * (fw / fh < 1 ? 1.18 : 1), 30, 50) * RAD, k = 1 / (2 * Math.tan(f / 2)), co = Math.abs(Math.cos(az * RAD)), s = Math.abs(Math.sin(az * RAD)), w = (bx[2] - bx[0]) * co + (bx[3] - bx[1]) * s, d = (bx[2] - bx[0]) * s + (bx[3] - bx[1]) * co; return Math.max((w * size[1] * k) / fw, ((d * Math.cos(pol * RAD) + 260 * Math.sin(pol * RAD)) * size[1] * k) / fh); },
 /** Heads for a tilt, distance or heading while a slider is being dragged. */
     aim(o) { fly = null; vx = vz = zoom = 0; if (pitch < c.pol && o.pol == null) c.pol = pitch; aim = { ...aim, ...o }; if (aim.pol != null) aim.pol = clamp(aim.pol, ...STEEP); if (aim.d) aim.d = clamp(aim.d, NEAR, FAR); moving = true; api.wake?.(); }, near: NEAR, far: FAR,

@@ -36,15 +36,34 @@
   </header>
   <div id="sidebody" class="sidebody">
     <div id="wx" class="wx"></div>
-    <div class="tabs" role="tablist" aria-label="Look for"><button role="tab" data-tab="runs" aria-selected="true" aria-controls="list">Runs</button><button role="tab" data-tab="lifts" aria-selected="false" aria-controls="list">Lifts</button></div>
+    <div class="tabs" role="tablist" aria-label="Look for"><button role="tab" data-tab="runs" aria-selected="true" aria-controls="list">Runs</button><button role="tab" data-tab="lifts" aria-selected="false" aria-controls="list">Lifts</button><button role="tab" data-tab="spots" aria-selected="false" aria-controls="list">Places</button><button role="tab" data-tab="go" aria-selected="false" aria-controls="trip">Directions</button></div>
     <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <div id="kinds" class="kinds" role="group" aria-label="Kinds of places"></div>
+    <div class="way" id="way">
+      <div class="legs" id="legs">
+        <div class="leg"><i class="pin">A</i><input id="from" type="text" placeholder="From" aria-label="From" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="clr" data-clear="from" aria-label="Clear the start"><svg><use href="#i-close"/></svg></button></div>
+        <div class="leg"><i class="pin">B</i><input id="to" type="text" placeholder="To" aria-label="To" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="clr" data-clear="to" aria-label="Clear the end"><svg><use href="#i-close"/></svg></button></div>
+        <button class="ic swap" id="swap" aria-label="Swap start and end"><svg><use href="#i-swap"/></svg></button>
+      </div>
+      <div class="level" id="level" role="group" aria-label="Your level"><button data-v="beginner" aria-pressed="false"><svg><use href="#d-0"/></svg>Beginner</button><button data-v="intermediate" aria-pressed="false"><svg><use href="#d-1"/></svg>Intermediate</button><button data-v="advanced" aria-pressed="false"><svg><use href="#d-3"/></svg>Advanced</button><button data-v="expert" aria-pressed="false"><svg class="w"><use href="#d-4"/></svg>Expert</button></div>
+      <div class="avoid"><span id="lavoid">Avoid ice</span><em id="avoidv"></em><button class="sw" role="switch" id="avoid" aria-checked="false" aria-labelledby="lavoid"><i></i></button></div>
+    </div>
     <div class="chips forruns" role="group" aria-label="Filter runs">
       <button class="chip" data-f="open" aria-pressed="true">Open</button><button class="chip" data-f="groomed" aria-pressed="false">Groomed</button>
       <button class="chip sq" data-d="0" aria-pressed="false" aria-label="Green runs"><svg><use href="#d-0"/></svg></button><button class="chip sq" data-d="1" aria-pressed="false" aria-label="Blue runs"><svg><use href="#d-1"/></svg></button><button class="chip sq" data-d="3" aria-pressed="false" aria-label="Black runs"><svg><use href="#d-3"/></svg></button><button class="chip sq" data-f="fav" aria-pressed="false" aria-label="My runs"><svg><use href="#i-star"/></svg></button>
     </div>
     <label class="cap forruns"><span>Ice up to <b id="capv">10</b></span><input id="cap" type="range" min="0" max="10" step="1" value="10" aria-label="Most ice to show, 0 to 10"></label>
     <div class="lhead"><button id="area" class="area" hidden aria-label="Show every mountain again"><span></span><svg><use href="#i-close"/></svg></button><span id="count"></span><label class="sort forruns"><span class="sr">Order</span><select id="sort"><option value="mountain">By mountain</option><option value="least">Least ice</option><option value="most">Most ice</option><option value="name">A to Z</option></select></label></div>
-    <div id="list" class="list" role="list" tabindex="-1"></div>
+    <div id="list" class="list" role="group" aria-label="Results" tabindex="-1"></div>
+    <div id="trip" class="list trip" tabindex="-1" hidden>
+      <div class="tt"><div id="tt"></div><button class="ic" id="tshare" aria-label="Share these directions"><svg><use href="#i-share"/></svg></button></div>
+      <div id="tn" class="tn" hidden></div>
+      <dl id="tf" class="facts"></dl>
+      <div class="alongs"><div id="tr" class="read pr"></div><button class="ic" id="tplay" aria-label="Ski the way" aria-pressed="false"><svg><use href="#i-play"/></svg></button></div>
+      <div id="tw" class="prof" role="slider" tabindex="0" aria-label="Along the way, from the side" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas id="tc"></canvas></div>
+      <ol id="ts" class="steps"></ol>
+      <p id="tfine" class="fine">Lift lines are not counted.</p>
+    </div>
   </div>
 </aside>
 
@@ -95,6 +114,12 @@
 <symbol id="i-right" viewBox="0 0 24 24"><path d="M16.8 8.2A7 7 0 1 0 18.7 14M17 4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-lift" viewBox="0 0 24 24"><path d="M3.500 6.800 20.500 3.600M12 5.200v4.300" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/><path d="M6.500 9.500h11v5.200a3.300 3.300 0 0 1-3.300 3.300H9.800a3.300 3.300 0 0 1-3.300-3.300Z" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M6.500 13.200h11" stroke="currentColor" stroke-width="1.900"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 9.500 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-way" viewBox="0 0 24 24"><path d="M6.500 19.500v-6.300a4 4 0 0 1 4-4h7.300M14 5.400l3.800 3.800-3.800 3.800" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8.200 6.300v11.400a.8.8 0 0 0 1.200.7l9-5.700a.8.8 0 0 0 0-1.400l-9-5.700a.8.8 0 0 0-1.200.7Z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.700 6.500v11M15.300 6.500v11" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 19V5.500M4.800 8.700 8 5.500l3.200 3.200M16 5v13.500M12.800 15.300l3.200 3.200 3.200-3.200" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13.300" cy="4.700" r="1.900" fill="currentColor"/><path d="M12.600 8.600 10.800 14l3.300 2.600.900 4.200M10.800 14l-1.100 3.600-2.600 3M12.600 8.600 9.100 10.200l-1 3M12.600 8.600l2 2.900 2.800.700" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-here" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.900"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></symbol>
 <symbol id="i-groom" viewBox="0 0 24 24"><path d="M5 18V8.5M9.7 18V6M14.3 18V6M19 18V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="d-0" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#1d9a58"/></symbol>
 <symbol id="d-1" viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.4" fill="#2273dd"/></symbol>

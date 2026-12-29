@@ -3,7 +3,9 @@ import * as ice from './ice.js';
 const H = 3600e3, near = (t, h) => { const d = ((ice.hourOf(t) - h + 36) % 24) - 12; return t - d * H; };   /* puts the hour right on the two days a year the clocks change */
 /** Midnight at the resort at the start of the day `t` falls in. */
 export const midnight = (t) => near(t - ice.hourOf(t) * H - (t % H), 0);
-const weekday = (t) => new Date(`${ice.dayKey(t)}T12:00:00Z`).getUTCDay();
+export const weekday = (t) => new Date(`${ice.dayKey(t)}T12:00:00Z`).getUTCDay();
+/** Midnight of the day `k` days after the one `t` falls in. */
+export const dayAt = (t, k) => midnight(midnight(t) + k * 24 * H + 12 * H);
 export const runsNow = (l) => !!l && (l.s === 1 || l.s === 2);
 /** Opening and closing time of a lift on the day of `t`. */
 export function hoursOn(l, t) { const w = l?.h, p = w ? (w.length === 1 ? w[0] : w[weekday(t)]) : null; if (!p) return null; const m = midnight(t); return p.map((q) => near(m + q * 6e4, Math.floor(q / 60))); }

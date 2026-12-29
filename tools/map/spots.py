@@ -29,4 +29,5 @@ out = []; ids = set()
 for n, t, x, y, a, h, note in S:
     i = re.sub(r'[^a-z0-9]+', '-', n.lower().replace('é', 'e').replace('è', 'e').replace("'", '')).strip('-'); assert i not in ids, i; ids.add(i); lo, la = TI.transform(x + E0, N0 - y)
     out.append({k: v for k, v in dict(i=i, n=n, t=t, x=x, y=y, a=a, h=h, o=note, g=[round(la, 6), round(lo, 6)]).items() if v is not None})
-json.dump(out, open('/home/claude/ski-radar/public/data/spots.json', 'w'), separators=(',', ':'), ensure_ascii=False); print(len(out), {t: sum(s['t'] == t for s in out) for t in ('lodge', 'stay', 'eat', 'shop', 'park')})
+json.dump(dict(spots=out, joins=[]), open('/home/claude/ski-radar/public/data/spots.json', 'w'), separators=(',', ':'), ensure_ascii=False);   # joins.py fills in the rest
+print(len(out), {t: sum(s['t'] == t for s in out) for t in ('lodge', 'stay', 'eat', 'shop', 'park')})

@@ -141,6 +141,21 @@ void main() {
   vec3 c = aC.rgb; if (who > .5 && c.r > .98) c = .52 + .42 * cos(6.2832 * (fract(sin(k * 3.7 + who * 9.1) * 951.1) + vec3(0., .33, .67))); vC = lamp(c, N); gl_Position = uVP * vec4(vP, 1.);
 }`;
 
+// ---- a way over the mountain: one thick line with round joints, and marks that run along it
+export const wayV = head + /* glsl */`
+layout(location=0) in vec2 aQ; layout(location=1) in vec4 aA; layout(location=2) in vec4 aB; layout(location=3) in vec4 aK; uniform vec4 uL; uniform mat4 uVP; uniform vec2 uRes; uniform float uW, uBias; out vec3 vL; out vec3 vK;
+void main() {
+  vec3 a = aA.xyz + vec3(0., aK.y * uL.y, 0.), b = aB.xyz + vec3(0., aK.z * uL.y, 0.); vec4 A = uVP * vec4(a, 1.), B = uVP * vec4(b, 1.); if (A.w < 2. && B.w < 2.) { gl_Position = vec4(2., 2., 2., 1.); vL = vK = vec3(0.); return; } A.w = max(A.w, 2.); B.w = max(B.w, 2.);
+  vec2 p = A.xy / A.w * uRes * .5, q = B.xy / B.w * uRes * .5, d = q - p; float l = max(length(d), .01), w = uW * .5 + 1.5, e = aQ.x * 2. - 1.; d /= l; vec2 s = mix(p, q, aQ.x) + d * e * w + vec2(-d.y, d.x) * aQ.y * w; vec3 m = mix(a, b, aQ.x); float far = distance(uEye, m); vec4 Z = uVP * vec4(m + (uEye - m) / far * min(uBias * 1.35 + aK.w, far * .35), 1.);
+  vL = vec3(aQ.x * l + e * w, aQ.y * w, l); vK = vec3(mix(aA.w, aB.w, aQ.x), aK.x, aK.y); gl_Position = vec4(s / (uRes * .5), Z.z / Z.w, 1.);
+}`;
+export const wayF = head + /* glsl */`in vec3 vL, vK; out vec4 o; uniform float uW, uPass, uT, uDash, uDpr;
+void main() {
+  float x = max(max(-vL.x, vL.x - vL.z), 0.), d = length(vec2(x, vL.y)), a = 1. - smoothstep(uW * .5 - .8, uW * .5 + .8, d); if (a < .01) discard; float t = vK.x / uDash; if (vK.y > 1.5) { if (fract(t * 2.4) > .55) discard; }
+  if (uPass < .5) { o = vec4(mix(vec3(1.), vec3(.03, .05, .11), uNight), a * .96); return; }
+  vec3 c = vK.y > .5 && vK.y < 1.5 ? mix(vec3(.05, .42, .30), vec3(.40, .88, .70), uNight) : vec3(.96, .31, .09); float m = fract(t - uT * .55), k = smoothstep(0., .10, m) * (1. - smoothstep(.10, .42, m)); c = mix(c, vec3(1., .93, .80), k * .85 * (1. - step(1.5, vK.y))); o = vec4(c, a);
+}`;
+
 // ---- the skier who shows where on a run you are
 export const manV = head + steel + /* glsl */`layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; uniform mat4 uVP; uniform vec4 uMan; uniform vec3 uAlong, uUpward, uAcross; uniform float uBias; out vec3 vP, vC;
 void main() { vP = uMan.xyz + (uAlong * aV.x + uUpward * aV.y + uAcross * aV.z) * uMan.w; vec3 N = uAlong * aN.x + uUpward * aN.y + uAcross * aN.z; float far = distance(uEye, vP); vec4 q = uVP * vec4(vP, 1.), B = uVP * vec4(vP + (uEye - vP) / far * min(uBias * 1.5 + uMan.w * 2., far * .4), 1.); q.z = B.z / B.w * q.w; vC = lamp(aC, N) + aC * .12; gl_Position = q; }`;
