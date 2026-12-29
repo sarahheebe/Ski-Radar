@@ -32,7 +32,7 @@
   <header class="top">
     <button class="ic" id="toggle" aria-label="Show or hide the list" aria-expanded="true" aria-controls="sidebody"><svg><use href="#i-side"/></svg></button>
     <h1>Ski Radar</h1>
-    <button class="ic" id="more" aria-label="Settings and about" aria-expanded="false" aria-controls="menu"><svg><use href="#i-more"/></svg></button>
+    <button class="ic" id="more" aria-label="Settings" aria-expanded="false" aria-controls="menu"><svg><use href="#i-gear"/></svg></button>
   </header>
   <div id="sidebody" class="sidebody">
     <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
@@ -50,14 +50,14 @@
 
 <div id="time" class="glass time">
   <button id="now" class="nowb">Now</button>
-  <div class="slot"><output id="when" for="t"></output><div class="track"><canvas id="heat" aria-hidden="true"></canvas><input id="t" type="range" min="0" max="60" step="0.25" value="12" aria-label="Time"></div></div>
+  <div class="slot"><div class="say"><output id="when" for="t"></output><span id="cond" class="cond"></span><span id="day" class="day"></span></div><div class="track"><canvas id="heat" aria-hidden="true"></canvas><input id="t" type="range" min="0" max="60" step="0.25" value="12" aria-label="Time"></div></div>
 </div>
 
 <div class="tools">
   <div class="glass scale" id="scale" hidden></div>
   <button class="glass legend" id="legend" aria-label="Ice scale, 0 is grippy, 10 is solid ice" aria-expanded="false" aria-controls="scale"><span>Ice</span><b>0</b><i class="ramp"></i><b>10</b><span id="slush" hidden><i class="wet"></i>Slushy</span></button>
   <div class="glass ctl" role="group" aria-label="View">
-    <div class="acts"><button id="all" class="allb" aria-pressed="false">All runs</button><button class="ic" id="home" aria-label="Whole mountain"><svg><use href="#i-home"/></svg></button></div>
+    <div class="acts"><button id="all" class="allb" aria-pressed="false">All runs</button><button class="ic dial" id="dial" aria-label="Turn north up"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16.500" class="ring"/><g id="rose"><polyline id="path" class="arc" points=""/><g id="north"><path d="m22 .8 3.300 5.200h-6.600Z" class="n"/></g><circle id="dot" r="4.200" cx="22" cy="22" class="dot"/></g></svg></button><button class="ic" id="home" aria-label="Whole mountain"><svg><use href="#i-home"/></svg></button></div>
     <div class="sl"><button id="top">Top</button><div id="tilt" class="slide" role="slider" tabindex="0" aria-label="Tilt, from above to the side" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="edge">Side</button></div>
     <div class="sl zo"><button id="away" aria-label="Farther"><svg><use href="#i-minus"/></svg></button><div id="zoom" class="slide" role="slider" tabindex="0" aria-label="Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="near" aria-label="Closer"><svg><use href="#i-plus"/></svg></button></div>
     <div class="sl tu"><span><svg aria-hidden="true"><use href="#i-left"/></svg></span><div id="spin" class="slide mid" role="slider" tabindex="0" aria-label="Turn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div><span><svg aria-hidden="true"><use href="#i-right"/></svg></span></div>
@@ -70,7 +70,16 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/><path d="M10 44 25 22l7 9 6-8 16 21a28 28 0 0 1-44 0Z" fill="currentColor"/><path class="sweep" d="M32 32 32 4A28 28 0 0 1 56.2 18Z" fill="currentColor" opacity=".45"/></symbol>
 <symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 5v14" stroke="currentColor" stroke-width="1.8"/></symbol>
-<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18.5" cy="12" r="1.9" fill="currentColor"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.29 5.16 10.46 2.78 13.54 2.78 13.71 5.16 15.63 5.95 17.44 4.39 19.61 6.56 18.05 8.37 18.84 10.29 21.22 10.46 21.22 13.54 18.84 13.71 18.05 15.63 19.61 17.44 17.44 19.61 15.63 18.05 13.71 18.84 13.54 21.22 10.46 21.22 10.29 18.84 8.37 18.05 6.56 19.61 4.39 17.44 5.95 15.63 5.16 13.71 2.78 13.54 2.78 10.46 5.16 10.29 5.95 8.37 4.39 6.56 6.56 4.39 8.37 5.95Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="#f5b52e"/><path d="M12 3.200v2.300M12 18.500v2.300M3.200 12h2.300M18.500 12h2.300M5.800 5.800l1.600 1.600M16.600 16.600l1.600 1.600M18.200 5.800l-1.600 1.600M7.400 16.600l-1.600 1.600" stroke="#f5b52e" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.200A7.800 7.800 0 0 1 9.800 5a7.800 7.800 0 1 0 9.200 9.200Z" fill="#8fa9dd"/></symbol>
+<symbol id="i-part" viewBox="0 0 24 24"><circle cx="8.800" cy="8.800" r="3.900" fill="#f5b52e"/><path d="M8.800 2.100v1.300M2.100 8.800h1.300M4.100 4.100l.900.900M13.500 4.100l-.900.900" stroke="#f5b52e" stroke-width="1.800" stroke-linecap="round"/><path d="M9.600 19.500a4 4 0 0 1-.200-8 5 5 0 0 1 9.300 1.300 3.400 3.400 0 0 1-.500 6.700Z" fill="#9db4dc"/></symbol>
+<symbol id="i-part-n" viewBox="0 0 24 24"><path d="M12.600 9.700A5.600 5.600 0 0 1 6.300 3.800a5.700 5.700 0 1 0 6.300 5.900Z" fill="#8fa9dd"/><path d="M9.600 19.500a4 4 0 0 1-.200-8 5 5 0 0 1 9.300 1.300 3.400 3.400 0 0 1-.500 6.700Z" fill="#9db4dc"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.400 18.300a4.300 4.300 0 0 1-.300-8.600 5.600 5.600 0 0 1 10.500 1.400 3.700 3.700 0 0 1-.500 7.200Z" fill="#9db4dc"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M7.400 14.300a4.300 4.300 0 0 1-.300-8.600 5.600 5.600 0 0 1 10.500 1.400 3.700 3.700 0 0 1-.500 7.200Z" fill="#9db4dc"/><g fill="#3f86e0"><circle cx="7.600" cy="17.300" r="1.300"/><circle cx="12" cy="19.900" r="1.300"/><circle cx="16.400" cy="17.300" r="1.300"/></g></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M7.400 14.300a4.300 4.300 0 0 1-.300-8.600 5.600 5.600 0 0 1 10.500 1.400 3.700 3.700 0 0 1-.500 7.200Z" fill="#9db4dc"/><path d="m8.200 17-1.200 3M12.600 17l-1.200 3M17 17l-1.200 3" stroke="#3f86e0" stroke-width="1.900" stroke-linecap="round"/></symbol>
+<symbol id="i-rise" viewBox="0 0 24 24"><path d="M12 11V4.500M9 7.200l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.200 18a4.800 4.800 0 0 1 9.600 0Z" fill="#f5b52e"/><path d="M3.500 18.200h17" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M12 4.200v6.500M9 8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.200 18a4.800 4.800 0 0 1 9.600 0Z" fill="#f5b52e"/><path d="M3.500 18.200h17" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.6 15.6 4.4 4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>

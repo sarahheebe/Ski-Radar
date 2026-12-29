@@ -4,7 +4,7 @@ import { texture, shape } from './gl.js';
 
 const STYLE = {   // font, light ink, light halo, dark ink, dark halo
   run: ['600 {} "Public Sans"', 11.5, '#0a1f4d', '#fffffff2', '#f1f6ff', '#0a1428ee'], shut: ['600 {} "Public Sans"', 10.5, '#5d6c8a', '#ffffffd9', '#9aa9c6', '#0a1428d9'], pick: ['700 {} "Public Sans"', 15, '#0b2f86', '#ffffff', '#ffffff', '#0a1428'], hover: ['700 {} "Public Sans"', 13, '#0a1f4d', '#ffffff', '#ffffff', '#0a1428'],
-  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: ['700 {} "Public Sans"', 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], lift: ['500 {} "Public Sans"', 11, '#40527a', '#ffffffe0', '#a9bbdc', '#0a1428d9'],
+  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: ['700 {} "Public Sans"', 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], lift: ['600 {} "Public Sans"', 11, '#11553f', '#ffffffe6', '#a5e0ca', '#0a1428d9'],
 };
 
 export function createNames({ gl, prog, runs, places, lifts, W, cam }) {

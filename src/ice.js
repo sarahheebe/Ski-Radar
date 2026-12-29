@@ -5,7 +5,8 @@ const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), RAMP =
 };
 for (const k in RAMP) RAMP[k] = RAMP[k].map(([a, b]) => [a, hex(b)]);
 const WET = hex('#ffc27a'), POW = hex('#b9f0f4'), blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-export function tint(p, cls, look = 'light') { const R = RAMP[look]; let k = 1; while (k < R.length - 1 && R[k][0] < p) k++; const a = R[k - 1], b = R[k], t = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0]))); let c = blend(a[1], b[1], t); if (cls === 4) c = blend(c, WET, 0.88 * (1 - p)); else if (cls === 0 && p < 0.2) c = blend(c, POW, 0.62); return c; }
+/** `look` is 'light' or 'dark', or a number between the two (0 day, 1 night). */
+export function tint(p, cls, look = 'light') { if (typeof look === 'number') { if (look > 0.01 && look < 0.99) return blend(tint(p, cls, 'light'), tint(p, cls, 'dark'), look); look = look > 0.5 ? 'dark' : 'light'; } const R = RAMP[look]; let k = 1; while (k < R.length - 1 && R[k][0] < p) k++; const a = R[k - 1], b = R[k], t = Math.max(0, Math.min(1, (p - a[0]) / (b[0] - a[0]))); let c = blend(a[1], b[1], t); if (cls === 4) c = blend(c, WET, 0.88 * (1 - p)); else if (cls === 0 && p < 0.2) c = blend(c, POW, 0.62); return c; }
 export const css = (c) => `rgb(${c.map((v) => Math.round(v)).join(' ')})`;
 export const ramp = (look) => `linear-gradient(90deg,${RAMP[look].map(([a, c]) => `${css(c)} ${a * 100}%`).join(',')})`;
 

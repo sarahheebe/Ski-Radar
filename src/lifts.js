@@ -1,4 +1,4 @@
-// Chairlifts and gondolas: towers, cables, stations, and the loop each chair travels.
+// Chairlifts and gondolas: towers, cables, stations, and the loop each chair travels. Painted dark green, as Deer Valley's are.
 const mix = (a, b, t) => a + (b - a) * t, N = 256;
 
 /** Collects boxes into one shape. A corner may also be tied to the ground or cable (wy) and to either side of the lift (wz). */
@@ -10,20 +10,20 @@ function kit(four) {
 }
 
 export function chairShapes() {
-  const steel = [0.27, 0.33, 0.44], pad = [0.09, 0.31, 0.74], dark = [0.15, 0.19, 0.28], jacket = [1, 0, 0];
+  const steel = [0.17, 0.24, 0.23], pad = [0.06, 0.35, 0.26], dark = [0.1, 0.16, 0.16], jacket = [1, 0, 0];
   const full = kit(true); full.box(0, 0.05, 0, 0.36, 0.17, 0.13, dark); full.box(-0.05, -1.1, 0, 0.075, 1.1, 0.075, steel); full.box(-0.1, -2.2, 0, 0.07, 0.07, 1.28, steel); for (const z of [-1.22, 1.22]) full.box(-0.15, -2.72, z, 0.055, 0.55, 0.055, steel);
   full.box(-0.32, -2.76, 0, 0.08, 0.42, 1.2, pad); full.box(0.1, -3.2, 0, 0.43, 0.075, 1.2, pad); full.box(0.56, -2.8, 0, 0.045, 0.045, 1.16, steel); full.box(0.61, -3.26, 0, 0.04, 0.46, 0.04, steel); full.box(0.63, -3.74, 0, 0.05, 0.045, 0.8, steel);
   [-0.9, -0.3, 0.3, 0.9].forEach((z, i) => { full.box(0.0, -2.72, z, 0.18, 0.36, 0.22, jacket, i + 1); full.box(0.02, -2.2, z, 0.14, 0.15, 0.13, [0.12, 0.14, 0.2], i + 1); full.box(0.3, -3.03, z, 0.32, 0.11, 0.17, [0.17, 0.2, 0.28], i + 1); full.box(0.62, -3.4, z, 0.1, 0.33, 0.14, [0.17, 0.2, 0.28], i + 1); full.box(0.86, -3.78, z, 0.85, 0.035, 0.075, jacket, i + 1); });
   const lite = kit(true); lite.box(-0.05, -1.1, 0, 0.13, 1.15, 0.13, steel); lite.box(-0.3, -2.72, 0, 0.14, 0.5, 1.25, pad); lite.box(0.14, -3.2, 0, 0.5, 0.13, 1.25, pad); [-0.8, 0, 0.8].forEach((z, i) => lite.box(0.05, -2.68, z, 0.24, 0.62, 0.28, jacket, i + 1));
-  const cabin = kit(true), shell = [0.93, 0.95, 0.99], glass = [0.1, 0.18, 0.32], blue = [0.11, 0.33, 0.76]; cabin.box(0, 0.05, 0, 0.5, 0.18, 0.15, dark); cabin.box(0, -1, 0, 0.09, 1, 0.09, steel); cabin.box(0, -2.08, 0, 0.95, 0.12, 0.9, shell); cabin.box(0, -2.72, 0, 1.12, 0.56, 1.06, glass); for (const x of [-1.1, 1.1]) for (const z of [-1.04, 1.04]) cabin.box(x, -2.72, z, 0.07, 0.58, 0.07, shell); cabin.box(0, -3.62, 0, 1.16, 0.38, 1.1, blue); cabin.box(0, -4.06, 0, 1.0, 0.1, 0.95, shell); for (const z of [-1.24, 1.24]) cabin.box(0, -3.3, z, 0.5, 0.75, 0.07, dark);
+  const cabin = kit(true), shell = [0.07, 0.3, 0.23], glass = [0.12, 0.17, 0.2], blue = [0.06, 0.35, 0.26]; cabin.box(0, 0.05, 0, 0.5, 0.18, 0.15, dark); cabin.box(0, -1, 0, 0.09, 1, 0.09, steel); cabin.box(0, -2.08, 0, 0.95, 0.12, 0.9, shell); cabin.box(0, -2.72, 0, 1.12, 0.56, 1.06, glass); for (const x of [-1.1, 1.1]) for (const z of [-1.04, 1.04]) cabin.box(x, -2.72, z, 0.07, 0.58, 0.07, shell); cabin.box(0, -3.62, 0, 1.16, 0.38, 1.1, blue); cabin.box(0, -4.06, 0, 1.0, 0.1, 0.95, shell); for (const z of [-1.24, 1.24]) cabin.box(0, -3.3, z, 0.5, 0.75, 0.07, dark);
   return { full: full.out(), lite: lite.out(), cabin: cabin.out() };
 }
 
-export function towerShape() { const k = kit(false), st = [0.5, 0.57, 0.68], dk = [0.2, 0.26, 0.37]; for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, b = ((i + 1) / 6) * 6.2832, m = (a + b) / 2, p = (g, r, w) => [Math.cos(g) * r, 0, Math.sin(g) * r, w, 0]; k.quad(p(a, 0.62, 0), p(b, 0.62, 0), p(b, 0.42, 1), p(a, 0.42, 1), [Math.cos(m), 0, Math.sin(m)], st); } k.box(0, 0.42, 0, 0.28, 0.27, 0.3, st, 0, [1, 1], [-1, 1]); for (const s of [-1, 1]) k.box(0, 0.12, 0, 1.7, 0.2, 0.24, dk, 0, [1, 1], [s, s]); return k.out(); }
+export function towerShape() { const k = kit(false), st = [0.08, 0.33, 0.25], dk = [0.06, 0.24, 0.19]; for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, b = ((i + 1) / 6) * 6.2832, m = (a + b) / 2, p = (g, r, w) => [Math.cos(g) * r, 0, Math.sin(g) * r, w, 0]; k.quad(p(a, 0.62, 0), p(b, 0.62, 0), p(b, 0.42, 1), p(a, 0.42, 1), [Math.cos(m), 0, Math.sin(m)], st); } k.box(0, 0.42, 0, 0.28, 0.27, 0.3, st, 0, [1, 1], [-1, 1]); for (const s of [-1, 1]) k.box(0, 0.12, 0, 1.7, 0.2, 0.24, dk, 0, [1, 1], [s, s]); return k.out(); }
 export function stationShape() {
-  const k = kit(false), white = [0.93, 0.95, 0.99], blue = [0.12, 0.35, 0.79], dk = [0.19, 0.25, 0.36], ring = [[-4.6, -1.3], [-4.9, 0.4], [-4.1, 1.9], [-2.2, 2.7], [2.2, 2.7], [4.1, 1.9], [4.9, 0.4], [4.6, -1.3]], X = [[-7, 0.55], [-5.6, 0.9], [-3, 1], [8, 1], [10.6, 0.88], [12, 0.5]];
-  for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j < ring.length; j++) { const a = ring[j], b = ring[(j + 1) % ring.length], [x0, s0] = X[i], [x1, s1] = X[i + 1], p = (x, s, q) => [x, q[1] * s, q[0] * s, 1, 0], ny = -(b[0] - a[0]), nz = b[1] - a[1], l = Math.hypot(ny, nz) || 1; k.quad(p(x0, s0, a), p(x1, s1, a), p(x1, s1, b), p(x0, s0, b), [0, -ny / l, -nz / l], j === 7 ? dk : j === 0 || j === 6 ? dk : j === 1 || j === 5 ? blue : white); }
-  for (const [x, s, nx] of [[-7, 0.55, -1], [12, 0.5, 1]]) for (let j = 1; j + 1 < ring.length; j++) { const p = (q) => [x, q[1] * s, q[0] * s, 1, 0]; k.quad(p(ring[0]), p(ring[j]), p(ring[j + 1]), p(ring[j + 1]), [nx, 0, 0], white); }
+  const k = kit(false), roof = [0.07, 0.34, 0.255], band = [0.9, 0.93, 0.95], dk = [0.06, 0.2, 0.165], ring = [[-4.6, -1.3], [-4.9, 0.4], [-4.1, 1.9], [-2.2, 2.7], [2.2, 2.7], [4.1, 1.9], [4.9, 0.4], [4.6, -1.3]], X = [[-7, 0.55], [-5.6, 0.9], [-3, 1], [8, 1], [10.6, 0.88], [12, 0.5]];
+  for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j < ring.length; j++) { const a = ring[j], b = ring[(j + 1) % ring.length], [x0, s0] = X[i], [x1, s1] = X[i + 1], p = (x, s, q) => [x, q[1] * s, q[0] * s, 1, 0], ny = -(b[0] - a[0]), nz = b[1] - a[1], l = Math.hypot(ny, nz) || 1; k.quad(p(x0, s0, a), p(x1, s1, a), p(x1, s1, b), p(x0, s0, b), [0, -ny / l, -nz / l], j === 7 ? dk : j === 0 || j === 6 ? dk : j === 1 || j === 5 ? band : roof); }
+  for (const [x, s, nx] of [[-7, 0.55, -1], [12, 0.5, 1]]) for (let j = 1; j + 1 < ring.length; j++) { const p = (q) => [x, q[1] * s, q[0] * s, 1, 0]; k.quad(p(ring[0]), p(ring[j]), p(ring[j + 1]), p(ring[j + 1]), [nx, 0, 0], roof); }
   for (const x of [-2.5, 6.5]) k.box(x, 0, 0, 0.55, 0.8, 1.3, dk, 0, [0, 1]); return k.out();
 }
 
