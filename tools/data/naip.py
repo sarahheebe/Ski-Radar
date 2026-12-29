@@ -14,7 +14,7 @@ box = [-111.534, 40.578, -111.428, 40.647]
 d = json.loads(fetch("https://planetarycomputer.microsoft.com/api/stac/v1/search", data=json.dumps(dict(collections=["naip"], bbox=box, limit=200)).encode(), headers={"Content-Type": "application/json"}))
 by = {}
 for f in d["features"]:
-    by.setdefault(f["properties"].get("naip:year"), []).append(f)
+    by.setdefault(int(f["properties"]["datetime"][:4]), []).append(f)
 print({k: (len(v), v[0]["properties"].get("gsd"), sorted({x["properties"]["datetime"][:10] for x in v})) for k, v in sorted(by.items())}, flush=True)
 year = max(by)
 B = (456200.0, 4491700.0, 465000.0, 4499500.0)
