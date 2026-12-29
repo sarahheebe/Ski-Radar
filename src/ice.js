@@ -33,7 +33,7 @@ export function dayName(ms, now = Date.now()) { const k = dayKey(ms); return k =
 /** When this run next softens or freezes, if it does within a day of the hour shown. */
 export function turns(D, i, h) {
   const o = i * D.n, a = Math.round(h), icy = (k) => D.rp[o + k] >= 0.34, wet = (k) => D.why[i][k] === 'S' || D.why[i][k] === 'W' || D.rc[o + k] === 4, out = {}, end = Math.min(D.n - 1, a + 22);
-  if (icy(a)) { for (let k = a + 1; k <= end; k++) if (D.rp[o + k] < 0.2) { out.soft = D.t0 + k * 3600e3; break; } }
-  else for (let k = a + 1; k <= end; k++) if (icy(k) && icy(Math.min(D.n - 1, k + 1))) { out.hard = D.t0 + k * 3600e3; break; } if (!out.soft && !icy(a) && !wet(a)) for (let k = a + 1; k <= Math.min(end, a + 12); k++) if (wet(k)) { out.warm = D.t0 + k * 3600e3; break; }
+  if (icy(a)) { for (let k = a + 1; k <= end; k++) if (D.rp[o + k] < 0.2) { out[/[PN]/.test(D.why[i][k]) ? 'cover' : /[SW]/.test(D.why[i][k]) ? 'soft' : 'less'] = D.t0 + k * 3600e3; break; } }
+  else for (let k = a + 1; k <= end; k++) if (icy(k) && icy(Math.min(D.n - 1, k + 1))) { out.hard = D.t0 + k * 3600e3; break; } if (!icy(a) && !wet(a)) for (let k = a + 1; k <= Math.min(end, a + 12); k++) if (wet(k)) { out.warm = D.t0 + k * 3600e3; break; }
   return out;
 }
