@@ -1,0 +1,25 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+phone time bar {"size": [312, 28], "shown": [264, 14], "filled": 0.986, "q": [[119, 181, 239, 255], [116, 191, 238, 255], [111, 211, 228, 255]]} dpr 3 body phone
+  shape test {"a": [137, 113, 159, 255], "b": [137, 113, 159, 255], "c": [139, 111, 157, 255]}
+  after a resize {"size": [528, 28], "shown": [264, 14], "filled": 0.992, "q": [[119, 181, 239, 255], [116, 191, 238, 255], [111, 210, 229, 255]]}
+  chart {"size": [1080, 528], "shown": [360, 176], "filled": 0.276, "q": [[137, 145, 237, 158], [0, 0, 0, 0], [0, 0, 0, 0]]} slope {"size": [300, 150], "shown": [0, 0], "filled": 0, "q": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]}
+  logs ["warning: The resource https://ski-radar.vercel.app/a/runs-9792d5b9cc.json was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.", "warning: The resource https://ski-radar.vercel.app/api/now was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."]
+wide time bar {"size": [944, 28], "shown": [472, 14], "filled": 0.995, "q": [[119, 181, 239, 255], [116, 191, 238, 255], [112, 205, 231, 255]]} dpr 2 body 
+  shape test {"a": [137, 113, 159, 255], "b": [137, 113, 159, 255], "c": [139, 111, 157, 255]}
+  after a resize {"size": [944, 28], "shown": [472, 14], "filled": 0.995, "q": [[119, 181, 239, 255], [116, 191, 238, 255], [112, 205, 231, 255]]}
+  chart {"size": [668, 352], "shown": [334, 176], "filled": 0.271, "q": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]} slope {"size": [300, 150], "shown": [0, 0], "filled": 0, "q": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]}
+  logs ["warning: The resource https://ski-radar.vercel.app/a/runs-9792d5b9cc.json was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.", "warning: The resource https://ski-radar.vercel.app/api/now was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."]
+exit 0
