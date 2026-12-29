@@ -97,8 +97,13 @@ export function createScene({ canvas, W, runs, places, small, still, force = -1,
   /** Keeps movement smooth: if pictures come too slowly, draw a little less. */
   function pace(dt) { if (force >= 0) return; times.push(dt); if (times.length < 30) return; const s = times.slice().sort((a, b) => a - b), mid = s[15], slow = s[25]; times.length = 0; if ((mid > 23 || slow > 40) && step < STEPS.length - 1) { if (++bad >= 1) { bad = 0; step++; good = -99; size(); } } else bad = 0; void good; }
   function size() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, k = Math.min(ratio, STEPS[step][0]); cam.size[0] = w; cam.size[1] = h; if (k !== dpr && R) { dpr = k; R.names.reset(dpr, dark); nameDue = true; } dpr = k; const pw = Math.round(w * dpr), ph = Math.round(h * dpr); if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; } wake(); }
-  /** Times a few hidden pictures at a demanding spot, and starts at a sharpness this machine can hold. */
-  function trial() { if (force >= 0) return; const px = new Uint8Array(4), keep = { ...cam.c }; cam.go({ x: 2350, z: 3300, d: 1500, pol: 62, az: 10 }, 0); cam.step(1); const once = () => { const t = performance.now(); draw(0, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }; once(); let ms = Math.min(once(), once()); if (ms < 4.5 && step === 1 && ratio > 1.6) step = 0; while (ms > 11 && step < STEPS.length - 1) { const a = STEPS[step][0], b = STEPS[++step][0]; ms *= (b / a) ** 2 * 0.95; } cam.go(keep, 0); cam.step(1); T = ms; size(); }
+  /** Times a few hidden pictures at a demanding spot, and starts at the sharpest step this machine can hold. */
+  function trial() {
+    if (force >= 0) return; const px = new Uint8Array(4), keep = { ...cam.c }, sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), cost = (n) => { let m = 1e9; for (let k = 0; k < n; k++) { const t = performance.now(); draw(0, true); sync(); m = Math.min(m, performance.now() - t); } return m; };
+    cam.go({ x: 2350, z: 3300, d: 1500, pol: 62, az: 10 }, 0); cam.step(1); cost(2); let t = performance.now(); sync(); const idle = performance.now() - t; T = [];
+    for (;;) { const ms = cost(3) - idle; T.push(+ms.toFixed(1)); if (ms > 60) { step = STEPS.length - 2; size(); break; } if (ms > 12.5 && step < 3) { step++; size(); cost(1); continue; } if (ms < 5 && step === 1 && ratio > 1.6 && T.length === 1) { step = 0; size(); cost(1); const m2 = cost(3) - idle; T.push(+m2.toFixed(1)); if (m2 > 9) { step = 1; size(); } } break; }
+    cam.go(keep, 0); cam.step(1);
+  }
 
   // ---- pointing at runs
   const px2m = (d) => (d * 2 * Math.tan(cam.fov / 2)) / cam.size[1], under = (x, y, px) => { const n = R.names.under(x, y); if (n >= 0) return n; const g = cam.hit(x, y); if (!g) return -1; return find(g[0], g[1], clamp(px * px2m(g[2]), 3, 170)); };
