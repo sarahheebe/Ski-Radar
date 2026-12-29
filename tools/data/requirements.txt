@@ -5,3 +5,5 @@ requests
 shapely
 pyproj
 netCDF4
+pillow
+planetary-computer

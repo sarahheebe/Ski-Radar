@@ -35,9 +35,8 @@ for f in sorted(feats, key=lambda f: f["properties"]["datetime"]):
         rows[-1]["feat"] = f
     except Exception as e:
         print(day, "failed", e, flush=True)
-good = sorted([r for r in rows if r["cover"] > .98 and r["cloud"] < .06], key=lambda r: r["day"])
-pick = good if len(good) <= 14 else [good[i] for i in np.linspace(0, len(good) - 1, 14).round().astype(int)]
-if good and good[-1] not in pick: pick.append(good[-1])
+want = os.environ.get("DAYS", "2026-01-16 2026-03-07 2026-12-07 2026-12-17 2026-12-27").split()
+pick = sorted([r for r in rows if r["cover"] > .98 and r["day"] in want], key=lambda r: r["day"])
 for r in pick:
     A = r["feat"]["assets"]
     bands = {k: read(A[k]["href"]).astype("uint16") for k in ("blue", "green", "red", "nir")}
