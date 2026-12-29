@@ -29,9 +29,9 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
   function hold(g, px, py) { const v = through(px, py), drop = eye[1] - g[3], reach = c.d * 3.2; let t = v[1] < -0.02 ? drop / -v[1] : reach; t = clamp(t, 0, reach); const dx = g[0] - (eye[0] + v[0] * t), dz = g[1] - (eye[2] + v[2] * t), l = Math.hypot(dx, dz), m = c.d * 0.8, k = l > m ? m / l : 1; c.x += dx * k; c.z += dz * k; return [dx * k, dz * k]; }
   const settle = () => { c.x = clamp(c.x, BOX[0], BOX[2]); c.z = clamp(c.z, BOX[1], BOX[3]); c.d = clamp(c.d, NEAR, FAR); c.pol = clamp(c.pol, ...STEEP); };
 
-  function go(to, ms = 1000) {
+  function go(to, ms = 1000, slow = false) {
     vx = vz = spin = lean = zoom = 0; const a = { ...c, pol: pitch }, b = { ...a, ...to }; b.x = clamp(b.x, BOX[0], BOX[2]); b.z = clamp(b.z, BOX[1], BOX[3]); b.d = clamp(b.d, NEAR, FAR); b.az = a.az + turn(b.az - a.az);
-    if (still || ms <= 0) { Object.assign(c, b); fly = null; first = true; return; } const far = Math.hypot(b.x - a.x, b.z - a.z); fly = { a, b, t: 0, ms: clamp(ms * (0.75 + far / 9000), 260, 1500), hop: clamp((far - c.d * 0.5) * 0.25, 0, 1400) };
+    if (still || ms <= 0) { Object.assign(c, b); fly = null; first = true; return; } const far = Math.hypot(b.x - a.x, b.z - a.z); fly = { a, b, t: 0, ms: slow ? ms : clamp(ms * (0.75 + far / 9000), 260, 1500), hop: clamp((far - c.d * 0.5) * 0.25, 0, 1400) };
   }
 
   // ---- hands
