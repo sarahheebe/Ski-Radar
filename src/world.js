@@ -18,12 +18,15 @@ export async function loadWorld(url) {
   const W = { x0: g(0), y0: g(1), nx: g(2), ny: g(3), st: g(4), wn: g(5), ws: g(6), wx0: v.getFloat32(36, true), wy0: v.getFloat32(40, true) }; let o = 44;
   W.h = unpack(b, o, W.nx, W.ny); for (let i = 0; i < W.h.length; i++) W.h[i] /= 10; o += W.nx * W.ny * 2;
   W.wide = unpack(b, o, W.wn, W.wn); o += W.wn * W.wn * 2; W.tree = b.subarray(o, o + W.nx * W.ny);
+  // the fine ground eases into the coarse ground around it, so there is no step at the border
+  const far = (x, y) => { const c = (x - W.wx0) / W.ws, q = (y - W.wy0) / W.ws, i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.wn + i; return (W.wide[k] * (1 - f) + W.wide[k + 1] * f) * (1 - e) + (W.wide[k + W.wn] * (1 - f) + W.wide[k + W.wn + 1] * f) * e; }, B = 34;
+  for (let y = 0; y < W.ny; y++) for (let x = 0; x < W.nx; x++) { const m = Math.min(x, y, W.nx - 1 - x, W.ny - 1 - y); if (m >= B) { if (x === B) x = W.nx - B - 1; continue; } const t = m / B, k = t * t * (3 - 2 * t), i = y * W.nx + x; W.h[i] = far(W.x0 + x * W.st, W.y0 + y * W.st) * (1 - k) + W.h[i] * k; }
   /** Ground height at a spot, metres. */
   W.at = (x, y) => {
     let c = (x - W.x0) / W.st, q = (y - W.y0) / W.st;
     if (c >= 0 && q >= 0 && c < W.nx - 1 && q < W.ny - 1) { const i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.nx + i; return (W.h[k] * (1 - f) + W.h[k + 1] * f) * (1 - e) + (W.h[k + W.nx] * (1 - f) + W.h[k + W.nx + 1] * f) * e; }
     c = (x - W.wx0) / W.ws; q = (y - W.wy0) / W.ws; if (c < 0 || q < 0 || c >= W.wn - 1 || q >= W.wn - 1) return 1800;
-    const i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.wn + i; return (W.wide[k] * (1 - f) + W.wide[k + 1] * f) * (1 - e) + (W.wide[k + W.wn] * (1 - f) + W.wide[k + W.wn + 1] * f) * e - 14;
+    const i = c | 0, j = q | 0, f = c - i, e = q - j, k = j * W.wn + i; return (W.wide[k] * (1 - f) + W.wide[k + 1] * f) * (1 - e) + (W.wide[k + W.wn] * (1 - f) + W.wide[k + W.wn + 1] * f) * e;
   };
   return W;
 }

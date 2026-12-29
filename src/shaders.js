@@ -42,8 +42,8 @@ void main() {
       vec3 ink = mix(c.rgb * .42, vec3(.86, .93, 1.), uNight * .55); ink = mix(ink, vec3(.52, .60, .70), 1. - on);
       col = mix(body, ink, rim * mix(.6, .2, dim) * mix(.6, 1., on) * (1. - .92 * smoothstep(1.6, 4.5, mpp)));
       col += c.rgb * uNight * on * exp(-max(e, 0.) * .22) * (1. - fill) * .42 * (1. - dim);
-      float ring = 1. - smoothstep(wide * 1.7 - aa, wide * 1.7 + aa, abs(e - wide * .6)); vec3 rc2 = mix(vec3(.05, .20, .62), vec3(1.), uNight); col = mix(col, rc2, ring * max(sel, hov * .75));
-      col = mix(col, vec3(1.), sel * (1. - smoothstep(wide * .7 - aa, wide * .7 + aa, abs(e + wide * 1.5))) * .75);
+      float w = max(wide * 2.4, .9), pick = max(sel, hov * .8), band = smoothstep(-w - aa, -w + aa, e) * fill, line = smoothstep(-w * 1.5 - aa, -w * 1.5 + aa, e) * (1. - smoothstep(-w - aa, -w + aa, e));
+      col = mix(col, mix(vec3(.04, .17, .60), vec3(1.), uNight), band * pick); col = mix(col, mix(vec3(1.), vec3(.05, .10, .24), uNight), line * pick * .85);
     }
   }
   o = vec4(haze(col, vP), 1.);
