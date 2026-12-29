@@ -47,6 +47,7 @@ button,input,select{font:inherit;color:inherit;margin:0}button{cursor:pointer;-w
 
 @media(max-width:1180px){.legend{display:none}:root{--toolsW:252px}}
 @media(max-width:960px){.time{right:var(--pad);bottom:calc(var(--pad) + 62px)}body:not(.phone) .card{max-height:calc(100% - 2*var(--pad) - 150px)}}
+body.flat #left,body.flat #right,body.flat #tilt{display:none}
 body.phone{--pad:10px}
 .phone .side{left:0;right:0;top:auto;bottom:0;width:auto;height:calc(100% - 64px);border-radius:24px 24px 0 0;border-bottom:0;transform:translateY(var(--y,70%));transition:transform .34s cubic-bezier(.3,.85,.3,1);will-change:transform;padding-bottom:var(--safeB)}.phone .side.drag{transition:none}.phone.one .side{transform:translateY(105%)}.phone .grab{display:flex;justify-content:center;padding:8px 0 2px;touch-action:none;cursor:grab}.phone .grab i{width:38px;height:5px;border-radius:3px;background:var(--ink2);opacity:.38}.phone .top{padding:2px 10px 8px;touch-action:none}.phone .side.shut{bottom:0;width:auto}.phone .side.shut .sidebody{visibility:visible}
 .phone .time{left:var(--pad);right:var(--pad);top:calc(var(--pad) + env(safe-area-inset-top,0px));bottom:auto;height:60px;max-width:none}

@@ -53,8 +53,9 @@ export const farV = common + /* glsl */`in vec3 position; in vec3 normal; unifor
 export const farF = common + /* glsl */`in vec3 vP, vN; out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
-void main() { vec3 N = normalize(vN); float w = smoothstep(.34, .5, noise(vP.xz * .004) * .6 + noise(vP.xz * .013) * .4 + (1. - N.y) * .5 + N.z * -.18) * (1. - smoothstep(2850., 3150., vP.y)) * smoothstep(1750., 2050., vP.y);
-  vec3 a = mix(vec3(.915, .945, .985), vec3(.115, .185, .19), w * .74); a = mix(a, vec3(.5, .52, .56), smoothstep(.30, .5, 1. - N.y) * .5); vec3 c = a * (uSunCol * max(dot(N, uSun), 0.) + uSky * .92); o = vec4(haze(c, vP), 1.); }`;
+uniform float uLake;
+void main() { vec3 N = normalize(vN); float q = noise(vP.xz * .0021) * .42 + noise(vP.xz * .0074) * .30 + noise(vP.xz * .023) * .28; float w = smoothstep(.44, .60, q - N.z * .55 + (1. - N.y) * .35 - .02) * (1. - smoothstep(2900., 3200., vP.y)) * smoothstep(1950., 2150., vP.y);
+  vec3 a = mix(vec3(.915, .945, .985), vec3(.115, .185, .19), w * .74); a = mix(a, vec3(.5, .52, .56), smoothstep(.30, .5, 1. - N.y) * .5); vec3 c = a * (uSunCol * max(dot(N, uSun), 0.) + uSky * .92); float lake = (1. - smoothstep(3., 6., abs(vP.y - uLake))) * smoothstep(.9975, .9995, N.y); c = mix(c, vec3(.45, .58, .72) * (uSunCol * max(uSun.y, 0.) + uSky), lake); o = vec4(haze(c, vP), 1.); }`;
 
 export const treeV = common + heights + /* glsl */`
 in vec3 position; in vec3 normal; in vec4 inst; uniform mat4 projectionMatrix, viewMatrix; uniform sampler2D tShade; uniform float uGrow; out vec3 vP, vN; out float vS, vK, vY;
