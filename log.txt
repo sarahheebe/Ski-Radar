@@ -1,0 +1,3 @@
+{'time': 10152, 'shortwave_radiation': 10006, 'direct_radiation': 10006, 'diffuse_radiation': 10006, 'terrestrial_radiation': 10152}
+saved /tmp/out/goes.json 2349073
+exit 0
