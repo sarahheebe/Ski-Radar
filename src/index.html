@@ -54,13 +54,13 @@
 </div>
 
 <div class="tools">
-  <div class="glass legend" id="legend" aria-label="Colors"><span>Grippy</span><i class="ramp"></i><span>Icy</span><span id="slush" hidden><i class="wet"></i>Slushy</span></div>
-  <div class="glass view" role="group" aria-label="View">
-    <button id="all" class="allb" aria-pressed="false">All runs</button>
-    <div class="lean"><button id="top">Top</button><div id="tilt" class="slide" role="slider" tabindex="0" aria-label="Tilt, from above to the side" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="edge">Side</button></div>
-  </div>
-  <div class="glass pad" role="group" aria-label="Map controls">
-    <button class="ic" id="zin" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button><button class="ic" id="zout" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button><button class="ic" id="left" aria-label="Turn left"><svg><use href="#i-left"/></svg></button><button class="ic" id="right" aria-label="Turn right"><svg><use href="#i-right"/></svg></button><button class="ic" id="home" aria-label="Whole mountain"><svg><use href="#i-home"/></svg></button>
+  <div class="glass scale" id="scale" hidden></div>
+  <button class="glass legend" id="legend" aria-label="Ice scale, 0 is grippy, 10 is solid ice" aria-expanded="false" aria-controls="scale"><span>Ice</span><b>0</b><i class="ramp"></i><b>10</b><span id="slush" hidden><i class="wet"></i>Slushy</span></button>
+  <div class="glass ctl" role="group" aria-label="View">
+    <div class="acts"><button id="all" class="allb" aria-pressed="false">All runs</button><button class="ic" id="home" aria-label="Whole mountain"><svg><use href="#i-home"/></svg></button></div>
+    <div class="sl"><button id="top">Top</button><div id="tilt" class="slide" role="slider" tabindex="0" aria-label="Tilt, from above to the side" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="edge">Side</button></div>
+    <div class="sl zo"><button id="away" aria-label="Farther"><svg><use href="#i-minus"/></svg></button><div id="zoom" class="slide" role="slider" tabindex="0" aria-label="Zoom" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="near" aria-label="Closer"><svg><use href="#i-plus"/></svg></button></div>
+    <div class="sl tu"><span><svg aria-hidden="true"><use href="#i-left"/></svg></span><div id="spin" class="slide mid" role="slider" tabindex="0" aria-label="Turn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div><span><svg aria-hidden="true"><use href="#i-right"/></svg></span></div>
   </div>
 </div>
 
