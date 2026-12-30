@@ -7,7 +7,7 @@ const STEP = 25, WALK = 1.05, SKATE = 2.2;
 export const LEVELS = { beginner: { max: 0, v: 3.6 }, intermediate: { max: 1, v: 6 }, advanced: { max: 3, v: 7.8 }, expert: { max: 4, v: 9.5 } };
 
 /** The mountain as points and the ways between them. Built once; which ways are open is decided for each question. */
-export function network(W, runs, lifts, { spots, joins = [] }) {
+export function network(W, runs, lifts, { spots, joins = [], peaks = [] }) {
   const X = [], Y = [], Z = [], run = [], zone = [], part = [], out = [], lineOf = [], S = [], wide = [], rate = [], add = (x, y, r = -1, z = -1, h = 0, line = -1, s = 0, w = 0) => { X.push(x); Y.push(y); Z.push(W.at(x, y)); run.push(r); zone.push(z); part.push(h); lineOf.push(line); S.push(s); wide.push(w); rate.push(r >= 0 ? runs[r].diff : 0); out.push([]); return X.length - 1; }, link = (a, b, kind, len, ref = -1) => out[a].push({ to: b, kind, len, ref }), C = 60, grid = new Map(), cell = (x, y) => Math.floor(x / C) + 1000 * Math.floor(y / C);
   const lines = []; for (const r of runs) { const L = r.lines.length ? r.lines : [{ p: r.axis.map(([x, y]) => [x, y, 25]), zone: r.first, nz: r.count, area: true }]; for (const l of L) { if (!l.s) { l.s = [0]; for (let k = 1; k < l.p.length; k++) l.s.push(l.s[k - 1] + Math.hypot(l.p[k][0] - l.p[k - 1][0], l.p[k][1] - l.p[k - 1][1])); l.len = l.s[l.s.length - 1]; } const n = Math.max(2, Math.ceil(l.len / STEP)), id = lines.length, ids = []; for (let i = 0; i <= n; i++) { const s = (l.len * i) / n, a = along(l, s); ids.push(add(a.x, a.y, r.idx, l.zone + Math.min(l.nz - 1, Math.floor((i / (n + 1e-6)) * l.nz)), i / n, id, s, a.w)); } for (let i = 0; i < n; i++) link(ids[i], ids[i + 1], 'ski', Math.hypot(l.len / n, Z[ids[i]] - Z[ids[i + 1]])); lines.push({ run: r.idx, ids, len: l.len }); } }
   // short trails that join runs: nobody says whether they are open, so they are only a little help, never the first choice
@@ -30,12 +30,14 @@ export function network(W, runs, lifts, { spots, joins = [] }) {
   hubs.forEach((a, i) => hubs.forEach((b, j) => { if (j > i && Math.hypot(X[a] - X[b], Y[a] - Y[b]) < 330 && Math.abs(Z[a] - Z[b]) < 28) foot(a, b); }));
   const P = spots.map((s) => { const p = add(s.x, s.y), h = hubs.map((k) => ({ k, d: Math.hypot(X[k] - s.x, Y[k] - s.y) })).sort((a, b) => a.d - b.d), r = near(s.x, s.y, 170, (k) => Math.abs(Z[k] - Z[p]) < 30); for (const { k } of r) foot(p, k); const c = h.filter((q) => q.d < 340); for (const { k } of c.length || r.length ? c : h.slice(0, 2)) foot(p, k); return { ...s, node: p }; });
   P.forEach((a, i) => P.forEach((b, j) => { if (j > i && Math.hypot(a.x - b.x, a.y - b.y) < 300) foot(a.node, b.node); }));
-  return { X, Y, Z, run, zone, part, rate, out, lines, S, lifts: L, liftBy: new Map(L.map((l) => [l.k, l])), spots: P, spotBy: new Map(P.map((p) => [p.i, p])), lineOf, runs };
+  // a peak is wherever you stand once you are up there: at the top of its lifts and at the heads of its runs
+  const heads = [...L.map((l) => l.t), ...lines.filter((l) => !l.side && l.ids).map((l) => l.ids[0])], K = peaks.map((s) => { const z = W.at(s.x, s.y), d = (k) => Math.hypot(X[k] - s.x, Y[k] - s.y); let l = heads.filter((k) => d(k) < 430 && Z[k] > z - 55); if (!l.length) l = heads.slice().sort((a, b) => d(a) - d(b)).slice(0, 3); return { ...s, node: l[0], nodes: l }; });
+  return { X, Y, Z, run, zone, part, rate, out, lines, S, lifts: L, liftBy: new Map(L.map((l) => [l.k, l])), spots: P, spotBy: new Map([...P, ...K].map((p) => [p.i, p])), lineOf, runs };
 }
 
 /** Points where a way may start or end: a place, the foot of a lift, the bottom of a run (to leave it) or its top (to ski it). */
 export function ends(net, what, start, reach = 0.22) {
-  if (what.spot) return [net.spotBy.get(what.spot).node]; if (what.lift) return [net.liftBy.get(what.lift).b];
+  if (what.spot) { const p = net.spotBy.get(what.spot); return p.nodes ?? [p.node]; } if (what.lift) return [net.liftBy.get(what.lift).b];
   if (what.at) { const [x, y] = what.at, d = (k) => Math.hypot(net.X[k] - x, net.Y[k] - y), best = new Map(); net.X.forEach((_, k) => { const q = d(k), l = net.lineOf[k]; if (q > (l < 0 ? 260 : 70)) return; const key = l < 0 ? `h${k}` : l; if (!best.has(key) || q < best.get(key).q) best.set(key, { k, q }); }); return [...best.values()].map((b) => b.k); }
   const l = net.lines.filter((q) => q.run === what.run).sort((a, b) => b.len - a.len)[0]; return start ? l.ids.filter((k) => net.S[k] >= l.len - Math.max(80, l.len * 0.15)) : l.ids.filter((k) => net.S[k] <= Math.max(60, l.len * reach));
 }

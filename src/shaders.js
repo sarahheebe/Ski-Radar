@@ -1,8 +1,8 @@
 // Light, snow, trees, runs, lifts, names and sky, written for WebGL 2.
+import { FINE, MARKS } from './world.js';
 //
 // Nearly everything that is the same from one frame to the next is painted once: the ground with its forests, and the light
 // lying on it. Drawing a frame then only has to look those pictures up, which is what keeps moving around smooth.
-import { EYES } from './skier.js';
 const head = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uSun, uSunCol, uSky, uHaze, uHazeSun, uEye; uniform vec3 uTint; uniform float uNight, uFogD, uGrey, uGold; uniform vec4 uMap;
@@ -93,27 +93,27 @@ void main() {
 export const plainF = head + haze + /* glsl */`in vec3 vP, vC; out vec4 o; void main() { o = vec4(calm(haze(vC, vP, 1.)), 1.); }`;
 
 // ---- runs: solid ribbons laid over the ground, never thinner than a few pixels, edges first and colour on top, so that runs flow into one another
-const state = /* glsl */`uniform sampler2D tState; vec4 st(float z) { int i = int(z); return texelFetch(tState, ivec2(i & 255, i >> 8), 0); } vec4 tint(float z) { return mix(st(floor(z)), st(floor(z) + 1.), fract(z)); }`;
+const state = /* glsl */`uniform sampler2D tState; vec4 st(float z) { int i = int(z); return texelFetch(tState, ivec2(i & 255, i >> 8), 0); } vec4 tint(float z) { z *= ${FINE}.; return mix(st(floor(z)), st(floor(z) + 1.), fract(z)); } float open(float z) { return step(.2, st(floor(z) * ${FINE}.).a); }`;
 export const runV = head + state + /* glsl */`
-layout(location=0) in vec3 aC; layout(location=1) in vec4 aS; layout(location=2) in vec4 aI; uniform mat4 uVP; uniform vec2 uRes; uniform float uPass, uMin, uSel, uHov, uFocus, uBias, uDpr; out vec4 vC; out vec4 vE; out vec3 vP;
+layout(location=0) in vec3 aC; layout(location=1) in vec4 aS; layout(location=2) in vec4 aI; uniform mat4 uVP; uniform vec2 uRes; uniform float uPass, uMin, uSel, uHov, uFocus, uBias, uDpr; out vec4 vC; out vec4 vE; out vec4 vM; out vec3 vP;
 void main() {
-  float on = step(.2, st(floor(aI.x)).a), sel = 1. - step(.5, abs(aI.y - uSel)), hov = 1. - step(.5, abs(aI.y - uHov)), pick = max(sel, hov * .55);
+  float on = open(aI.x), sel = 1. - step(.5, abs(aI.y - uSel)), hov = 1. - step(.5, abs(aI.y - uHov)), pick = max(sel, hov * .55); vM = st(${MARKS}. + aI.y); vM.a *= 1. - sel;
   vec3 e = vec3(aC.x + aS.x * aS.z * aI.z, aC.y + aS.w, aC.z + aS.y * aS.z * aI.z); vec4 C = uVP * vec4(aC, 1.), E = uVP * vec4(e, 1.); vec2 sc = C.xy / C.w * uRes * .5, v = E.xy / E.w * uRes * .5 - sc; float len = max(length(v), 1e-3);
-  float w = max(len * mix(.8, 1., on), mix(.7, uMin + pick * .9, on) * uDpr), rim = (uPass < .5 ? mix(0., 1.5 + pick * 1.3, on) : 0.) * uDpr, soft = (uPass < .5 ? mix(1., 2.6, on) : .8) * uDpr; vec4 q = E;
+  float w = max(len * mix(.8, 1., on), mix(.7, uMin + pick * .9, on) * uDpr), rim = (uPass < .5 ? mix(1.8 * vM.a, 1.5 + pick * 1.3 + 2.1 * vM.a, on) : 0.) * uDpr, soft = (uPass < .5 ? mix(1., 2.6, on) : .8) * uDpr; vec4 q = E;
   if (C.w > 30. && E.w > 30.) q.xy = (sc + v / len * (w + rim + soft)) / (uRes * .5) * E.w;
   float far = distance(uEye, e); vec4 B = uVP * vec4(e + (uEye - e) / far * min(uBias, far * .3), 1.); q.z = B.z / B.w * q.w; gl_Position = q;
   vP = e; vC = vec4(tint(aI.x).rgb, on); vE = vec4(aI.z * (w + rim + soft), w, rim, max(uFocus * (1. - sel) * (1. - hov * .7), 0.) + 2. * step(.4, pick));
 }`;
 export const runF = head + haze + /* glsl */`
-in vec4 vC, vE; in vec3 vP; out vec4 o; uniform float uPass, uDpr;
+in vec4 vC, vE, vM; in vec3 vP; out vec4 o; uniform float uPass, uDpr;
 void main() {
   float a = abs(vE.x), pick = step(1.9, vE.w), dim = vE.w - 2. * pick, on = vC.a; vec3 shut = mix(vec3(.60, .67, .78), vec3(.30, .38, .52), uNight), c = mix(shut, vC.rgb, on);
-  if (uPass > .5) { float m = 1. - smoothstep(vE.y - .6 * uDpr, vE.y + .6 * uDpr, a), x = a / vE.y; c *= mix(1., 1.07 - .13 * x * x, on); c = mix(c, mix(vec3(.80, .86, .94), vec3(.13, .19, .31), uNight), dim * .62); o = vec4(haze(c, vP, .45), m * mix(.55, 1., on)); }
-  else { float x = a - vE.y, rim = 1. - smoothstep(vE.z - .6 * uDpr, vE.z + .6 * uDpr, x), soft = 1. - smoothstep(vE.z, vE.z + 2.6 * uDpr, x); vec3 edge = mix(mix(vec3(1.), vec3(.02, .05, .13), uNight), mix(vec3(.03, .13, .50), vec3(1.), uNight), pick), under = mix(vec3(.05, .15, .36), c, uNight); o = vec4(mix(under, edge, rim), max(rim * mix(1., .45, dim), soft * mix(.42, .5, uNight) * (1. - dim * .7)) * on); }
+  if (uPass > .5) { float m = 1. - smoothstep(vE.y - .6 * uDpr, vE.y + .6 * uDpr, a), x = a / vE.y; c *= mix(1., 1. - .05 * x * x * x, on); c = mix(c, mix(vec3(.80, .86, .94), vec3(.13, .19, .31), uNight), dim * .62); o = vec4(haze(c, vP, mix(.45, .12, on)), m * mix(.55, 1., on)); }
+  else { float x = a - vE.y, rim = 1. - smoothstep(vE.z - .6 * uDpr, vE.z + .6 * uDpr, x), soft = 1. - smoothstep(vE.z, vE.z + 2.6 * uDpr, x); vec3 edge = mix(mix(vec3(1.), vec3(.02, .05, .13), uNight), mix(vec3(.03, .13, .50), vec3(1.), uNight), pick), under = mix(vec3(.05, .15, .36), c, uNight); float own = vM.a * mix(1., smoothstep(1. * uDpr, 1.6 * uDpr, x), on); edge = mix(edge, vM.rgb, own); under = mix(under, vM.rgb, vM.a * .6); o = vec4(mix(under, edge, rim), max(rim * mix(1., .45, dim), soft * mix(.42, .5, uNight) * (1. - dim * .7)) * max(on, vM.a * .8)); }
 }`;
 export const areaV = head + state + /* glsl */`layout(location=0) in vec3 aP; layout(location=1) in vec2 aI; uniform mat4 uVP; uniform float uSel, uFocus, uBias; out vec4 vC; out vec3 vP; out float vD;
-void main() { float on = step(.2, st(floor(aI.x)).a), far = distance(uEye, aP); vec4 q = uVP * vec4(aP, 1.), B = uVP * vec4(aP + (uEye - aP) / far * min(uBias * .8, far * .3), 1.); q.z = B.z / B.w * q.w; gl_Position = q; vC = vec4(tint(aI.x).rgb, on); vP = aP; vD = uFocus * step(.5, abs(aI.y - uSel)); }`;
-export const areaF = head + haze + /* glsl */`in vec4 vC; in vec3 vP; in float vD; out vec4 o; void main() { vec3 c = mix(mix(vec3(.60, .67, .78), vec3(.30, .38, .52), uNight), vC.rgb, vC.a); c = mix(c, mix(vec3(.80, .86, .94), vec3(.13, .19, .31), uNight), vD * .62); o = vec4(haze(c, vP, .45), mix(.3, .74, vC.a)); }`;
+void main() { float on = open(aI.x), far = distance(uEye, aP); vec4 q = uVP * vec4(aP, 1.), B = uVP * vec4(aP + (uEye - aP) / far * min(uBias * .8, far * .3), 1.); q.z = B.z / B.w * q.w; gl_Position = q; vC = vec4(tint(aI.x).rgb, on); vP = aP; vD = uFocus * step(.5, abs(aI.y - uSel)); }`;
+export const areaF = head + haze + /* glsl */`in vec4 vC; in vec3 vP; in float vD; out vec4 o; void main() { vec3 c = mix(mix(vec3(.60, .67, .78), vec3(.30, .38, .52), uNight), vC.rgb, vC.a); c = mix(c, mix(vec3(.80, .86, .94), vec3(.13, .19, .31), uNight), vD * .62); o = vec4(haze(c, vP, mix(.45, .12, vC.a)), mix(.3, .80, vC.a)); }`;
 /** Where runs lie, seen from above: keeps the forest off them. */
 export const maskV = head + /* glsl */`layout(location=0) in vec3 aC; layout(location=1) in vec4 aS; layout(location=2) in vec4 aI; uniform float uWoods; out float vW; void main() { vec2 p = aC.xz + aS.xy * (aS.z + 3.) * aI.z; vW = aI.w; gl_Position = vec4((p - uMap.xy) / uMap.zw * 2. - 1., 0., 1.); }`;
 export const maskF = head + /* glsl */`in float vW; out vec4 o; void main() { o = vec4(1., vW, 0., 1.); }`;
@@ -158,11 +158,11 @@ void main() {
 }`;
 
 // ---- the skier who shows where on a run you are
-export const manV = head + steel + /* glsl */`layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; uniform mat4 uVP; uniform vec4 uMan, uRim, uLive; uniform vec3 uAlong, uUpward, uAcross; uniform vec2 uRes; uniform float uBias; out vec3 vP, vC;
-void main() {   // uLive: the clock, how open the eyes are, how much the scarf flutters, how stretched he is; uRim: colour of the outline and its width, 0 for the skier himself
-  vec3 v = aV; float m = aC.a; if (m > 1.5) v.y = ${EYES} + (v.y - ${EYES}) * uLive.y; else if (m > 0.) { v.y += m * uLive.z * (.10 * sin(uLive.x * 9. + v.x * 7.) + .035 * sin(uLive.x * 17. + v.x * 11.)); v.z += m * uLive.z * .13 * sin(uLive.x * 6.5 + v.x * 6. + 1.); } v *= vec3(2. - uLive.w, uLive.w, 2. - uLive.w);
+export const manV = head + steel + /* glsl */`layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; uniform mat4 uVP; uniform vec4 uMan, uRim; uniform vec3 uAlong, uUpward, uAcross; uniform vec2 uRes; uniform float uBias, uFlex; out vec3 vP, vC;
+void main() {   // uFlex: how far he sinks into his knees; uRim: colour of the outline and its width, 0 for the skier himself
+  vec3 v = aV; float knee = (v.y - .55) / .2; v.x += uFlex * .7 * exp(-knee * knee); v.y -= uFlex * smoothstep(.22, .86, v.y);
   vP = uMan.xyz + (uAlong * v.x + uUpward * v.y + uAcross * v.z) * uMan.w; vec3 N = normalize(uAlong * aN.x + uUpward * aN.y + uAcross * aN.z); float far = distance(uEye, vP); vec4 q = uVP * vec4(vP, 1.), B = uVP * vec4(vP + (uEye - vP) / far * min(uBias * 1.5 + uMan.w * 2., far * .4), 1.); q.z = B.z / B.w * q.w;
-  if (uRim.a > 0.) { vec2 n = (uVP * vec4(N, 0.)).xy * uRes; q.xy += n / max(length(n), 1e-4) * uRim.a / uRes * 2. * q.w; vC = uRim.rgb; } else { vec3 c = lamp(aC.rgb, N) + aC.rgb * (.1 + .3 * uNight); float edge = 1. - abs(dot(N, (uEye - vP) / far)); vC = c + aC.rgb * .22 * edge * edge * edge; } gl_Position = q; }`;
+  if (uRim.a > 0.) { vec2 n = (uVP * vec4(N, 0.)).xy * uRes; q.xy += n / max(length(n), 1e-4) * uRim.a / uRes * 2. * q.w; vC = uRim.rgb; } else { vec3 c = lamp(aC, N) + aC * (.1 + .3 * uNight); float edge = 1. - abs(dot(N, (uEye - vP) / far)); vC = c + aC * .22 * edge * edge * edge; } gl_Position = q; }`;
 export const manF = /* glsl */`precision highp float; in vec3 vP, vC; out vec4 o; void main() { o = vec4(vC, 1.); }`;
 /** A soft shadow on the snow under him. */
 export const blobV = head + /* glsl */`layout(location=0) in vec2 aQ; uniform mat4 uVP; uniform vec4 uMan; uniform vec3 uAlong, uAcross; uniform float uBias; out vec2 vQ;

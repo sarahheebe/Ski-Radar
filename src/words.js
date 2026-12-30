@@ -6,9 +6,9 @@ const RUN = '"Public Sans"', INK = [['#0c7a43', '#6ee7a6', '#0a1428'], ['#1a5fd0
 const STYLE = {   // font, size, light ink, light halo, dark ink, dark halo
   run: [`600 {} ${RUN}`, 11.5, '#0a1f4d', '#fffffff2', '#f1f6ff', '#0a1428ee'], shut: [`600 {} ${RUN}`, 10.5, '#5d6c8a', '#ffffffd9', '#9aa9c6', '#0a1428d9'],
   // a run you point at or choose wears the colour of its difficulty: green, blue or black; so do the runs of a way
-  ...Object.fromEntries([['hot', 15.5], ['way', 13]].flatMap(([k, px]) => Object.entries(hue(px)).map(([d, s]) => [k + d, s]))),
-  lift: [`600 {} ${RUN}`, 11, '#11553f', '#ffffffe6', '#a5e0ca', '#0a1428d9'], liftWay: [`650 {} ${RUN}`, 12.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'], liftHot: [`700 {} ${RUN}`, 15, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'],
-  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: [`700 {} ${RUN}`, 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], spot: [`650 {} ${RUN}`, 11.5, '#5b3208', '#ffffff', '#ffe0b0', '#0a1428'], tag: [`650 {} ${RUN}`, 13.5],
+  ...Object.fromEntries([['hot', 14], ['way', 13]].flatMap(([k, px]) => Object.entries(hue(px)).map(([d, s]) => [k + d, s]))),
+  lift: [`600 {} ${RUN}`, 11, '#11553f', '#ffffffe6', '#a5e0ca', '#0a1428d9'], liftWay: [`650 {} ${RUN}`, 12.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'], liftHot: [`700 {} ${RUN}`, 13.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'],
+  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], peakHot: ['600 {} Newsreader', 16, '#0b4bc4', '#ffffff', '#9cc4ff', '#0a1428'], lodge: [`700 {} ${RUN}`, 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], spot: [`650 {} ${RUN}`, 11.5, '#5b3208', '#ffffff', '#ffe0b0', '#0a1428'], tag: [`650 {} ${RUN}`, 13.5],
 };
 /** Half the height of a rolled-out name, of the coloured disc in it, and of a badge at rest with its white rim. */
 export const ROUND = { tag: 15, disc: 12.5, rest: 11.5 };
