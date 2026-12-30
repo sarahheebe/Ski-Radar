@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (
 const LEVEL = [0, 1, 1, 3, 3], CELL = 4, GHOST = 0.66;
 
 export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [], rope = () => [1, 0, 3.2, 1], touch = false }) {
-  const MAX = 1600, live = new Float32Array(MAX * 13), words = createWords(gl), { word } = words; let dpr = 1, n = 0, frame = 1;
+  const MAX = 1600, live = new Float32Array(MAX * 13), words = createWords(gl, touch ? 2048 : 4096, 2048), { word } = words; let dpr = 1, n = 0, frame = 1;
   const vao = (() => { const s = shape(gl, [[0, 2, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1])]]), b = gl.createBuffer(); gl.bindVertexArray(s.v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, live.byteLength, gl.DYNAMIC_DRAW); let o = 0; for (const [at, k] of [[1, 4], [2, 4], [3, 4], [4, 1]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, k, gl.FLOAT, false, 52, o); gl.vertexAttribDivisor(at, 1); o += k * 4; } gl.bindVertexArray(null); return { v: s.v, b }; })();
 
   // ---- what can be named. Every run and lift has a few seats for its name along its way
@@ -155,5 +155,5 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   const apart = (id) => { const s = dots.find((i) => i.id === id); return s ? Math.min(...dots.filter((i) => i !== s).map((i) => Math.hypot(i.x - s.x, i.y - s.y))) : 1e9; };
   /** What is in the window now, for tests. */
   const seen = () => [...flat, ...line].filter((i) => i.on || i.hot).map((i) => { const q = i.seats ? look(i, i.at, true) : null, p = q ? q.p : i.p && cam.project(i.p); return { k: i.lift ? 'lift' : i.kind === 'peak' || i.kind === 'lodge' ? i.kind : 'run', id: i.run ?? i.text, t: i.text, at: i.at, hot: i.hot, dim: i.dim, turn: q?.turn ?? 0, wave: i.g ? [...i.g.h] : null, x: q?.x ?? p?.[0], y: q?.y ?? p?.[1] }; }).concat(dots.filter((i) => i.live && i.main).map((i) => { const p = cam.project(i.p); return { k: 'spot', id: i.id, t: i.text, short: !i.say, size: i.size, a: i.A, hot: i.hot, x: p?.[0], y: p?.[1] }; }));
-  return { reset(k, dark) { dpr = k; words.reset(k, dark); }, choose, draw, under, ends, apart, seen, place: (id) => dots.find((i) => i.id === id)?.p, count: () => line.filter((i) => i.on && i.run !== undefined).length };
+  return { reset(k, dark) { dpr = k; words.reset(Math.min(4, k * 2), dark); /* letters are kept at twice the sharpness of the screen, so that they stay crisp when they lie at an angle */ }, choose, draw, under, ends, apart, seen, place: (id) => dots.find((i) => i.id === id)?.p, count: () => line.filter((i) => i.on && i.run !== undefined).length };
 }

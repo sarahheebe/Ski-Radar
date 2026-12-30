@@ -3,6 +3,10 @@ export function openGL(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no WebGL 2');
   gl.getExtension('EXT_color_buffer_float'); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); return gl;
 }
+/** A clear sheet on top of the mountain, for the names. It always has the full sharpness of the screen, however sharp the mountain itself is drawn. */
+export function openSheet(canvas) {
+  const sheet = document.createElement('canvas'); sheet.setAttribute('aria-hidden', 'true'); sheet.style.pointerEvents = 'none'; canvas.after(sheet); const gl = sheet.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false }); if (!gl) throw new Error('no second WebGL 2'); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); return gl;
+}
 
 /** Compiles a pair of shaders. `set(values)` hands over every uniform the program uses, textures included. */
 export function program(gl, vs, fs, name = '') {

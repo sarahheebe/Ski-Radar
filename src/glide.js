@@ -32,7 +32,7 @@ function slide({ g, l, i }, was) {
 }
 /** What a pick changes comes in from the side the marker moved toward. */
 function flow(g, dir) {
-  const L = []; if (g.matches('.tabs')) for (let n = g.nextElementSibling; n; n = n.nextElementSibling) { if (n.offsetHeight) L.push(n); } else if (g.matches('.level')) { const t = document.getElementById('trip'); if (t && !t.hidden) L.push(...[...t.children].filter((x) => x.offsetHeight)); }
+  const L = []; if (g.matches('.tabs')) for (let n = (g.closest('.tabbar') ?? g).nextElementSibling; n; n = n.nextElementSibling) { if (n.offsetHeight) L.push(n); } else if (g.matches('.level')) { const t = document.getElementById('trip'); if (t && !t.hidden) L.push(...[...t.children].filter((x) => x.offsetHeight)); }
   L.slice(0, 8).forEach((n, k) => n.animate([{ opacity: 0.25, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, delay: Math.min(k, 4) * 20, easing: EASE, fill: 'backwards' }));
 }
 let turn = 0; function watch() { const was = choices(); if (!was.size) return; const mine = ++turn; let n = 0; const look = () => { if (mine !== turn) return; let hit = false; for (const [k, now] of choices()) { const o = was.get(k); if (!o || o.i === now.i) continue; hit = true; flow(now.g, slide(now, o)); } if (!hit && ++n < 24) requestAnimationFrame(look); }; requestAnimationFrame(look); }

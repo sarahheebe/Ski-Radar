@@ -6,7 +6,7 @@ import { hand } from './wheel.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180, turn = (d) => ((((d % 360) + 540) % 360) - 180);
 const BOX = [-1500, -100, 6900, 6600], NEAR = 230, FAR = 15000, STEEP = [1.5, 82];
 
-export function createCamera({ canvas, W, still, onStart, onHold }) {
+export function createCamera({ canvas, W, still, onStart }) {
   const c = { x: 2700, z: 2900, d: 9000, az: 0, pol: 58, y: 2450 }, size = [1, 1], inset = { l: 0, r: 0, t: 0, b: 0 }, now = { l: 0, r: 0, t: 0, b: 0 };
   let fov = 38 * RAD, pitch = 58, fly = null, zoom = 0, anchor = null, vx = 0, vz = 0, spin = 0, lean = 0, moving = false, eye = [0, 0, 0], VP = new Float32Array(16), view = VP, proj = VP, first = true;
   const V = { fwd: [0, 0, 0], right: [0, 0, 0], up: [0, 0, 0] };
@@ -38,18 +38,18 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
 
   // ---- hands
   // a drag moves the mountain; a double click held down and dragged tilts and turns it
-  const P = new Map(); let mode = null, grab = null, stamp = 0, two = null, tap = null, stop = 0, at = [0, 0], lastTap = null, aim = null, at0 = 0; const release = () => { if (mode === 'orbit') onHold?.(null); };
+  const P = new Map(); let mode = null, grab = null, stamp = 0, two = null, tap = null, stop = 0, at = [0, 0], lastTap = null, aim = null;
   const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const touchState = () => { const [a, b] = [...P.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, l: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, g: Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, a: a.slice(), b: b.slice() }; };
   function start(e) {
     canvas.setPointerCapture?.(e.pointerId); P.set(e.pointerId, local(e)); fly = aim = lure = null; vx = vz = spin = lean = zoom = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); const [x, y] = local(e); stop = 0;
-    if (P.size === 1) { const again = lastTap && e.button === 0 && e.timeStamp - lastTap.at < 420 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26; mode = again || (e.pointerType !== 'touch' && (e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey)) ? 'orbit' : 'pan'; grab = hit(x, y); tap = { x, y, t: e.timeStamp, mode, twice: !!again }; stamp = performance.now(); at = [x, y]; lastTap = null; at0 = x; if (again) onHold?.([x, y]); }
-    else if (P.size === 2) { release(); mode = 'two'; two = touchState(); two.from = touchState(); two.kind = null; grab = hit(two.x, two.y); tap = null; }
+    if (P.size === 1) { const again = lastTap && e.button === 0 && e.timeStamp - lastTap.at < 420 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26; mode = again || (e.pointerType !== 'touch' && (e.button === 2 || e.button === 1 || e.ctrlKey || e.shiftKey || e.metaKey)) ? 'orbit' : 'pan'; grab = hit(x, y); tap = { x, y, t: e.timeStamp, mode, twice: !!again }; stamp = performance.now(); at = [x, y]; lastTap = null; }
+    else if (P.size === 2) { mode = 'two'; two = touchState(); two.from = touchState(); two.kind = null; grab = hit(two.x, two.y); tap = null; }
   }
   function move(e) {
     if (!P.has(e.pointerId)) return; const was = P.get(e.pointerId), p = local(e); P.set(e.pointerId, p); if (P.size === 1) at = p; const t = performance.now(), dt = Math.max(1, t - stamp);
     if (tap && Math.hypot(p[0] - tap.x, p[1] - tap.y) > (e.pointerType === 'touch' ? 9 : 5)) tap = null;
-    if (mode === 'orbit') { if (!tap) { if (Math.abs(p[0] - at0) > 6) turned(); c.az += (p[0] - was[0]) * 0.3; c.pol = clamp(c.pol - (p[1] - was[1]) * 0.3, ...STEEP); } }
+    if (mode === 'orbit') { if (!tap) { turned(); c.az += (p[0] - was[0]) * 0.3; c.pol = clamp(c.pol - (p[1] - was[1]) * 0.3, ...STEEP); } }
     else if (mode === 'pan' && !tap) { build(); const d = grab ? hold(grab, ...p) : (() => { const k = c.d / size[1], a = c.az * RAD, dx = -(p[0] - was[0]) * k, dy = -(p[1] - was[1]) * k * 1.6, x = -Math.cos(a) * dx - Math.sin(a) * -dy, z = -Math.sin(a) * dx + Math.cos(a) * -dy; c.x += x; c.z += z; return [x, z]; })(); const f = 1 - Math.exp(-dt / 45); vx += (d[0] / dt - vx) * f; vz += (d[1] / dt - vz) * f; stamp = t; stop = t; }
     else if (mode === 'two' && P.size === 2) {
       const n = touchState(), f = two.from, dg = turn(n.g - two.g), ay = n.a[1] - f.a[1], by = n.b[1] - f.b[1], spread = Math.abs(n.l - f.l), twist = Math.abs(turn(n.g - f.g));
@@ -60,7 +60,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
     }
     settle(); moving = true; api.wake?.();
   }
-  function end(e) { if (!P.has(e.pointerId)) return null; release(); P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && e.timeStamp - t.t < 700; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
+  function end(e) { if (!P.has(e.pointerId)) return null; P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && e.timeStamp - t.t < 700; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   // two fingers on a trackpad slide the mountain, a pinch zooms, a twist turns it where the browser tells (Safari); with Option or Shift two fingers tilt and turn. A mouse wheel zooms.
   const read = hand(); let twist = null, grip = null, last = -1e9; const begin = () => { fly = aim = lure = null; vx = vz = spin = lean = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); };
@@ -101,9 +101,9 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
     chase(p) { if (p) fly = aim = null; lure = p; },
     /** The view that just holds all these spots, given as [x, height, z], in the free part of the window. */
     frame(pts, pol, az = c.az, padX = 60, padY = 46) {
-      const keep = { ...c }, kp = pitch, kn = { ...now }, xs = pts.map((p) => p[0]), zs = pts.map((p) => p[2]); Object.assign(now, inset); Object.assign(c, { az, pol, x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, d: 4500 }); let out = null;
+      const keep = { ...c }, kp = pitch, kn = { ...now }, xs = pts.map((p) => p[0]), zs = pts.map((p) => p[2]); Object.assign(now, inset); Object.assign(c, { az, pol, x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2, d: clamp(Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) * 1.7, 4500, FAR) }); let out = null;
       const fw = Math.max(120, size[0] - inset.l - inset.r - 2 * padX), fh = Math.max(90, size[1] - inset.t - inset.b - 2 * padY), mx = inset.l + padX + fw / 2, my = inset.t + padY + fh / 2;
-      for (let k = 0; k < 9; k++) { c.y = W.ride(c.x, c.z, c.d); pitchNow(); build(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, bad = false; for (const p of pts) { const w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; if (w < 1) { bad = true; break; } const X = ((VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12]) / w + 1) * 0.5 * size[0], Y = (1 - (VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13]) / w) * 0.5 * size[1]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } if (bad) { c.d = Math.min(FAR, c.d * 1.6); continue; } const g = hit((x0 + x1) / 2, (y0 + y1) / 2); if (g) hold(g, mx, my); c.d = clamp(c.d * clamp(Math.max((x1 - x0) / fw, (y1 - y0) / fh), 0.35, 2.4), 520, FAR); settle(); }
+      for (let k = 0; k < 14; k++) { c.y = W.ride(c.x, c.z, c.d); pitchNow(); build(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, bad = false; for (const p of pts) { const w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; if (w < 1) { bad = true; break; } const X = ((VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12]) / w + 1) * 0.5 * size[0], Y = (1 - (VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13]) / w) * 0.5 * size[1]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } if (bad) { c.d = Math.min(FAR, c.d * 1.6); continue; } const g = hit((x0 + x1) / 2, (y0 + y1) / 2); if (g) hold(g, mx, my); c.d = clamp(c.d * clamp(Math.max((x1 - x0) / fw, (y1 - y0) / fh), 0.35, 2.4), 520, FAR); settle(); }
       out = { x: c.x, z: c.z, d: c.d, az, pol }; Object.assign(c, keep); pitch = kp; Object.assign(now, kn); build(); return out;
     },
     fit(bx, pol, az = 0) { const fw = Math.max(200, size[0] - inset.l - inset.r), fh = Math.max(160, size[1] - inset.t - inset.b), f = clamp(38 * (fw / fh < 1 ? 1.18 : 1), 30, 50) * RAD, k = 1 / (2 * Math.tan(f / 2)), co = Math.abs(Math.cos(az * RAD)), s = Math.abs(Math.sin(az * RAD)), w = (bx[2] - bx[0]) * co + (bx[3] - bx[1]) * s, d = (bx[2] - bx[0]) * s + (bx[3] - bx[1]) * co; return Math.max((w * size[1] * k) / fw, ((d * Math.cos(pol * RAD) + 260 * Math.sin(pol * RAD)) * size[1] * k) / fh); },

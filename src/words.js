@@ -13,17 +13,17 @@ const STYLE = {   // font, size, light ink, light halo, dark ink, dark halo
 /** Half the height of a rolled-out name, of the coloured disc in it, and of a badge at rest with its white rim. */
 export const ROUND = { tag: 15, disc: 12.5, rest: 11.5 };
 
-export function createWords(gl, SIZE = 2048) {
+export function createWords(gl, WIDE = 2048, HIGH = 2048) {
   let tex = null, slots = new Map(), sx = 0, sy = 0, sh = 0, dpr = 1, dark = false, turn = 0, left = 0, owed = false; const sizes = new Map(), box = document.createElement('canvas'), g = box.getContext('2d', { willReadFrequently: true }), sans = (f, px) => `${f.replace('{}', px + 'px')}, system-ui, sans-serif`;
-  function reset(k, d) { dpr = k; dark = d; slots = new Map(); sx = sy = sh = 0; turn++; if (tex) gl.deleteTexture(tex); tex = texture(gl, 'rgba8', SIZE, SIZE, null);
+  function reset(k, d) { dpr = k; dark = d; slots = new Map(); sx = sy = sh = 0; turn++; if (tex) gl.deleteTexture(tex); tex = texture(gl, 'rgba8', WIDE, HIGH, null);
     const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); }
   /** How large a name is, without painting it: `tw` the width of its words, `h` the height of its picture, `px` the size of its letters. */
   function size(text, kind) { const key = `${kind}|${text}`; let s = sizes.get(key); if (!s) { const [font, px] = STYLE[kind]; g.font = sans(font, px * 2); s = { tw: g.measureText(text).width / 2 + px * 0.2, h: px * 1.55, px }; sizes.set(key, s); } return s; }
   /** Finds room in the shared picture, paints there, and remembers where. When the picture is full it starts over; `turn` tells. */
   function paint(key, w, h, draw, more = {}) {
-    w = Math.ceil(w); h = Math.ceil(h); if (sx + w > SIZE) { sx = 0; sy += sh + 1; sh = 0; } if (sy + h > SIZE) { slots = new Map(); sx = sy = sh = 0; turn++; } box.width = w; box.height = h; draw(w, h);
+    w = Math.ceil(w); h = Math.ceil(h); if (sx + w > WIDE) { sx = 0; sy += sh + 1; sh = 0; } if (sy + h > HIGH) { slots = new Map(); sx = sy = sh = 0; turn++; } box.width = w; box.height = h; draw(w, h);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, sx, sy, gl.RGBA, gl.UNSIGNED_BYTE, box); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    const s = { uv: [sx / SIZE, sy / SIZE, (sx + w) / SIZE, (sy + h) / SIZE], w: w / dpr, h: h / dpr, ...more }; slots.set(key, s); sx += w + 1; sh = Math.max(sh, h); return s;
+    const s = { uv: [sx / WIDE, sy / HIGH, (sx + w) / WIDE, (sy + h) / HIGH], w: w / dpr, h: h / dpr, ...more }; slots.set(key, s); sx += w + 1; sh = Math.max(sh, h); return s;
   }
   /** A name with a halo, so that it can be read on snow and on trees. Only a few new ones are painted for each frame, unless one `must` be there at once; null means wait. */
   function word(text, kind, must = true) {

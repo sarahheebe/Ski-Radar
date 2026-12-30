@@ -1,4 +1,6 @@
 // Chairlifts and gondolas: towers, cables, stations, and the loop each chair travels. Painted dark green, as Deer Valley's are.
+import { holds } from './holds.js';
+
 const mix = (a, b, t) => a + (b - a) * t, N = 256;
 
 /** Collects boxes into one shape. A corner may also be tied to the ground or cable (wy) and to either side of the lift (wz). */
@@ -11,12 +13,16 @@ function kit(four) {
 
 export function chairShapes() {
   const steel = [0.17, 0.24, 0.23], pad = [0.06, 0.35, 0.26], dark = [0.1, 0.16, 0.16], jacket = [1, 0, 0];
-  const full = kit(true); full.box(0, 0.05, 0, 0.36, 0.17, 0.13, dark); full.box(-0.05, -1.1, 0, 0.075, 1.1, 0.075, steel); full.box(-0.1, -2.2, 0, 0.07, 0.07, 1.28, steel); for (const z of [-1.22, 1.22]) full.box(-0.15, -2.72, z, 0.055, 0.55, 0.055, steel);
-  full.box(-0.32, -2.76, 0, 0.08, 0.42, 1.2, pad); full.box(0.1, -3.2, 0, 0.43, 0.075, 1.2, pad); full.box(0.56, -2.8, 0, 0.045, 0.045, 1.16, steel); full.box(0.61, -3.26, 0, 0.04, 0.46, 0.04, steel); full.box(0.63, -3.74, 0, 0.05, 0.045, 0.8, steel);
-  [-0.9, -0.3, 0.3, 0.9].forEach((z, i) => { full.box(0.0, -2.72, z, 0.18, 0.36, 0.22, jacket, i + 1); full.box(0.02, -2.2, z, 0.14, 0.15, 0.13, [0.12, 0.14, 0.2], i + 1); full.box(0.3, -3.03, z, 0.32, 0.11, 0.17, [0.17, 0.2, 0.28], i + 1); full.box(0.62, -3.4, z, 0.1, 0.33, 0.14, [0.17, 0.2, 0.28], i + 1); full.box(0.86, -3.78, z, 0.85, 0.035, 0.075, jacket, i + 1); });
-  const lite = kit(true); lite.box(-0.05, -1.1, 0, 0.13, 1.15, 0.13, steel); lite.box(-0.3, -2.72, 0, 0.14, 0.5, 1.25, pad); lite.box(0.14, -3.2, 0, 0.5, 0.13, 1.25, pad); [-0.8, 0, 0.8].forEach((z, i) => lite.box(0.05, -2.68, z, 0.24, 0.62, 0.28, jacket, i + 1));
+  /** A chair for `n`, close up and from afar: 60 cm for each skier, in a frame that is as wide as they are. */
+  const chair = (n) => {
+    const at = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 0.6), w = n * 0.3 + 0.08, full = kit(true), lite = kit(true);
+    full.box(0, 0.05, 0, 0.36, 0.17, 0.13, dark); full.box(-0.05, -1.1, 0, 0.075, 1.1, 0.075, steel); full.box(-0.1, -2.2, 0, 0.07, 0.07, w, steel); for (const z of [-w + 0.06, w - 0.06]) full.box(-0.15, -2.72, z, 0.055, 0.55, 0.055, steel);
+    full.box(-0.32, -2.76, 0, 0.08, 0.42, w - 0.08, pad); full.box(0.1, -3.2, 0, 0.43, 0.075, w - 0.08, pad); full.box(0.56, -2.8, 0, 0.045, 0.045, w - 0.12, steel); full.box(0.61, -3.26, 0, 0.04, 0.46, 0.04, steel); full.box(0.63, -3.74, 0, 0.05, 0.045, w * 0.63, steel);
+    at.forEach((z, i) => { full.box(0.0, -2.72, z, 0.18, 0.36, 0.22, jacket, i + 1); full.box(0.02, -2.2, z, 0.14, 0.15, 0.13, [0.12, 0.14, 0.2], i + 1); full.box(0.3, -3.03, z, 0.32, 0.11, 0.17, [0.17, 0.2, 0.28], i + 1); full.box(0.62, -3.4, z, 0.1, 0.33, 0.14, [0.17, 0.2, 0.28], i + 1); full.box(0.86, -3.78, z, 0.85, 0.035, 0.075, jacket, i + 1); });
+    lite.box(-0.05, -1.1, 0, 0.13, 1.15, 0.13, steel); lite.box(-0.3, -2.72, 0, 0.14, 0.5, w - 0.03, pad); lite.box(0.14, -3.2, 0, 0.5, 0.13, w - 0.03, pad); at.forEach((z, i) => lite.box(0.05, -2.68, z, 0.24, 0.62, 0.235, jacket, i + 1)); return [full.out(), lite.out()];
+  };
   const cabin = kit(true), shell = [0.07, 0.3, 0.23], glass = [0.12, 0.17, 0.2], blue = [0.06, 0.35, 0.26]; cabin.box(0, 0.05, 0, 0.5, 0.18, 0.15, dark); cabin.box(0, -1, 0, 0.09, 1, 0.09, steel); cabin.box(0, -2.08, 0, 0.95, 0.12, 0.9, shell); cabin.box(0, -2.72, 0, 1.12, 0.56, 1.06, glass); for (const x of [-1.1, 1.1]) for (const z of [-1.04, 1.04]) cabin.box(x, -2.72, z, 0.07, 0.58, 0.07, shell); cabin.box(0, -3.62, 0, 1.16, 0.38, 1.1, blue); cabin.box(0, -4.06, 0, 1.0, 0.1, 0.95, shell); for (const z of [-1.24, 1.24]) cabin.box(0, -3.3, z, 0.5, 0.75, 0.07, dark);
-  return { full: full.out(), lite: lite.out(), cabin: cabin.out() };
+  return { chairs: [2, 3, 4, 6].map((n) => [n, ...chair(n)]), cabin: cabin.out() };
 }
 
 export function towerShape() { const k = kit(false), st = [0.08, 0.33, 0.25], dk = [0.06, 0.24, 0.19]; for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, b = ((i + 1) / 6) * 6.2832, m = (a + b) / 2, p = (g, r, w) => [Math.cos(g) * r, 0, Math.sin(g) * r, w, 0]; k.quad(p(a, 0.62, 0), p(b, 0.62, 0), p(b, 0.42, 1), p(a, 0.42, 1), [Math.cos(m), 0, Math.sin(m)], st); } k.box(0, 0.42, 0, 0.28, 0.27, 0.3, st, 0, [1, 1], [-1, 1]); for (const s of [-1, 1]) k.box(0, 0.12, 0, 1.7, 0.2, 0.24, dk, 0, [1, 1], [s, s]); return k.out(); }
@@ -46,7 +52,7 @@ export function lifts(W, list) {
       const q = along(s), o = (row * N * 2 + 2 * i) * 4; path.set([q[0], q[1], alt(s), 0, ox, oy, tx, ty], o);
     }
     const mid = along(len / 2), bx = [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))], zs = tow.map((t) => t[1]);
-    return { ...L, row, len, half: Math.floor(N * (0.5 - e)), cable: [from, cable.k.length / 4 - from], xs: pts.map((p) => p[0]), ys: pts.map((p) => p[1]), rise: Math.abs(W.at(...pts[pts.length - 1]) - W.at(...pts[0])), count: Math.max(4, Math.round((2 * len) / (gon ? 95 : 48) / 4) * 4), open: true, phase: (row * 0.37) % 1, mid: [mid[0], alt(len / 2), mid[1]], seats: [0.5, 0.36, 0.64, 0.22, 0.78].map((f) => { const at = (v) => { const q = along(v); return [q[0], alt(v), q[1]]; }, h = Math.min(len * 0.12, 90); return { m: at(f * len), a: at(f * len - h), b: at(f * len + h) }; }), ball: [(bx[0] + bx[2]) / 2, (Math.min(...zs) + Math.max(...zs)) / 2, (bx[1] + bx[3]) / 2, Math.hypot(bx[2] - bx[0], bx[3] - bx[1], Math.max(...zs) - Math.min(...zs)) / 2 + 80] };
+    return { ...L, holds: holds(L), row, len, half: Math.floor(N * (0.5 - e)), cable: [from, cable.k.length / 4 - from], xs: pts.map((p) => p[0]), ys: pts.map((p) => p[1]), rise: Math.abs(W.at(...pts[pts.length - 1]) - W.at(...pts[0])), count: Math.max(4, Math.round((2 * len) / (gon ? 95 : 48) / 4) * 4), open: true, phase: (row * 0.37) % 1, mid: [mid[0], alt(len / 2), mid[1]], seats: [0.5, 0.36, 0.64, 0.22, 0.78].map((f) => { const at = (v) => { const q = along(v); return [q[0], alt(v), q[1]]; }, h = Math.min(len * 0.12, 90); return { m: at(f * len), a: at(f * len - h), b: at(f * len + h) }; }), ball: [(bx[0] + bx[2]) / 2, (Math.min(...zs) + Math.max(...zs)) / 2, (bx[1] + bx[3]) / 2, Math.hypot(bx[2] - bx[0], bx[3] - bx[1], Math.max(...zs) - Math.min(...zs)) / 2 + 80] };
   });
   return { list: out, path, N, cable: { a: new Float32Array(cable.a), b: new Float32Array(cable.b), k: new Float32Array(cable.k), n: cable.k.length / 4 }, towers: { i: new Float32Array(towers.i), j: new Float32Array(towers.j), n: towers.i.length / 4 }, stations: { i: new Float32Array(stations.i), j: new Float32Array(stations.j), n: stations.i.length / 4 } };
 }
