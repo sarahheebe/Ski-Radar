@@ -51,8 +51,8 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   const SEATS = [0, 1, 2, 3, 4]; let again = false;
   /** Decides which names show, and where. Runs a few times a second while the view moves; what is there already keeps its seat while it can. */
-  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null }) {
-    const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false;
+  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null, holes = [] }) {
+    const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false; for (const [a, b, c, z] of holes) free((a + c) / 2, (b + z) / 2, c - a - 2, z - b - 2, 0, true);   /* buttons and panels on the map keep their space */
     for (const i of flat) { i.want = false; i.hot = !quiet && !!i.id && (i.id === hovSpot || i.id === spot); if (!quiet && !(i.id && way?.ends?.has(i.id)) && !(i.kind === 'peak' && d < 1200 && !i.hot) && !(i.kind === 'lodge' && (way || kinds?.has('lodge')))) L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
     for (const i of line) {
       i.want = false; if (i.lift) { const on = way?.lifts.has(i.lift.row); i.kind = on ? 'liftWay' : 'lift'; if (on || !(quiet || way || all || d > (liftsFirst ? 5600 : 3800) * (i.on ? 1.06 : 1))) L.push([on ? -2e8 : liftsFirst ? -10 - i.lift.len / 1e4 : 5, i]); continue; }

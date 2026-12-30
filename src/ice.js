@@ -40,6 +40,8 @@ const name = (L, v) => { let w = L[0][1]; for (const [a, q] of L) if (v >= a) w 
 export const soaked = (s) => 11.2 * (-Math.log(1 - Math.min(0.98, s))) ** (1 / 0.82);
 /** A level as shown: which side of zero it is on, and how far in whole percent. */
 export const mark = ({ v }) => { const n = pct(Math.abs(v)); return v < 0 && n ? ['Slush', n] : ['Ice', n]; };
+/** The number beside the word in a list: a trace of slush is nothing worth a number, and would read as ice. */
+export const shown = (q) => { const [k, n] = mark(q); return k === 'Slush' && n < 15 ? 0 : n; };
 export const word = (q) => { const [k, n] = mark(q); return k === 'Slush' ? (n >= 15 ? name(SLUSHES, n) : 'Soft') : n >= 10 ? name(ICES, n) : q.c === 0 ? 'Powder' : 'Soft'; };
 
 const WHY = { R: 'Thawed, then froze hard again', M: 'Machine-made snow, packed hard', O: 'An old frozen layer is showing through', W: 'Soaked deep down', T: 'Melting in the sun', H: 'Melting in the warm air', B: 'Soaked by rain', Z: 'Still wet, but starting to freeze', S: 'Softening as it warms', P: 'New snow on top', N: 'A little new snow over packed snow', D: 'Cold, dry, packed snow', F: 'Packed hard by skiers' };
