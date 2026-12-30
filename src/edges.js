@@ -1,0 +1,20 @@
+// Where a run is drawn. A run that joins another stops at the other's edge, and two that lie side by side share one line between them, so no run is painted over its neighbour.
+// How far each side reaches is worked out when the site is built (tools/map/edges.mjs) and stored as two characters every few metres; here they are read back.
+const STEP = 8, gauss = (a, s) => { const r = Math.ceil(2.5 * s), k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * s * s))); return a.map((_, i) => { let v = 0, w = 0; for (let j = -r; j <= r; j++) { const q = i + j; if (q < 0 || q >= a.length) continue; v += a[q] * k[j + r]; w += k[j + r]; } return v / w; }); };
+
+/** A line at even steps: [x, y, half-width, metres from the start, across x, across y]. */
+export function fine(L) {
+  const w = gauss(L.p.map((p) => p[2]), 1.4), n = Math.max(1, Math.round(L.len / STEP)), o = []; let k = 1;
+  for (let i = 0; i <= n; i++) { const s = (L.len * i) / n; while (k < L.s.length - 1 && L.s[k] < s) k++; const f = Math.max(0, Math.min(1, (s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1))), a = L.p[k - 1], b = L.p[k]; o.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, w[k - 1] + (w[k] - w[k - 1]) * f, s, 0, 0]); }
+  // the corners of the traced line are rounded a little, so that neither side is kinked
+  for (let q = 0; q < 2; q++) { const c = o.map((p) => [p[0], p[1]]); for (let i = 1; i < o.length - 1; i++) { o[i][0] = (c[i - 1][0] + 2 * c[i][0] + c[i + 1][0]) / 4; o[i][1] = (c[i - 1][1] + 2 * c[i][1] + c[i + 1][1]) / 4; } }
+  o.forEach((p, i) => { const a = o[Math.max(0, i - 1)], b = o[Math.min(o.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; p[4] = -dy / l; p[5] = dx / l; }); return o;
+}
+/** Two characters say how far a run reaches to either side, as a share of its half-width from -1 to 1; a blank means it is not drawn here. */
+export const pack = (a, b) => (a == null ? '  ' : [a, b].map((v) => String.fromCharCode(35 + Math.round((Math.max(-1, Math.min(1, v)) + 1) * 45))).join('')), unpack = (c, i) => (c.charCodeAt(2 * i) === 32 ? null : [0, 1].map((k) => (c.charCodeAt(2 * i + k) - 35) / 45 - 1));
+
+/** The pieces of a line to draw: lists of [x, y, half-width, metres], each with `round` telling which ends get a rounded cap. */
+export function pieces(L, code) {
+  const F = fine(L), out = []; let now = null; F.forEach((p, i) => { const e = code ? unpack(code, i) : [1, 1]; if (!e) { now = null; return; } const a = e[0] * p[2], b = e[1] * p[2], m = (b - a) / 2; if (!now) out.push((now = [])); now.push([p[0] + p[4] * m, p[1] + p[5] * m, Math.max(0.4, (a + b) / 2), p[3], i]); });
+  return out.filter((l) => l.length > 1).map((l) => Object.assign(l, { round: [l[0][4] === 0 && (!code || code[0] === '}' && code[1] === '}'), l[l.length - 1][4] === F.length - 1 && (!code || code.slice(-2) === '}}')] }));
+}

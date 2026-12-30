@@ -1,6 +1,6 @@
 // Directions: nothing closed is ever used, every level keeps to its runs, and the numbers add up.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { loadWorld, ask, readRuns } from '../src/world.js'; import { network, route, LEVELS } from '../src/route.js'; import { openAt, say, hoursToday } from '../src/spots.js';
+import { loadWorld, ask, readRuns } from '../src/world.js'; import { network, route, LEVELS } from '../src/route.js'; import { openAt, say, hoursToday } from '../src/spots.js'; import { pieces } from '../src/edges.js'; import { hand } from '../src/wheel.js';
 
 const D = 'public/data/', H = 3600e3, was = globalThis.fetch; globalThis.fetch = async (u) => new Response(fs.readFileSync(u)); const W = await loadWorld(D + 'terrain.sr'); globalThis.fetch = was; W.cam = { nx: 1, ny: 1, st: 1, near: [], far: [], top: [] }; ask(W);
 const runs = readRuns(JSON.parse(fs.readFileSync(D + 'runs.json'))), lifts = JSON.parse(fs.readFileSync(D + 'places.json')).lifts, ways = JSON.parse(fs.readFileSync(D + 'spots.json')), net = network(W, runs, lifts, ways), nine = Date.UTC(2026, 11, 30, 16), S = (i) => ({ spot: i }), day = (o, c) => () => [nine + (o - 9) * H, nine + (c - 9) * H];
@@ -34,4 +34,19 @@ test('a beginner takes longer than an expert, and swapping the ends gives a way 
 
 test('places open and close at the hours the resort lists', () => {
   const s = (n) => ways.spots.find((q) => q.n === n), t = (d, h, m = 0) => Date.UTC(2026, 11, d, h + 7, m); assert.equal(say(s('Carpenter Café'), t(29, 9)), 'Open until 5 PM'); assert.equal(say(s('Carpenter Café'), t(29, 7)), 'Opens 8 AM'); assert.equal(say(s('Carpenter Café'), t(29, 17)), 'Opens Wed 8 AM'); assert.equal(say(s('Cast & Cut'), t(29, 18)), 'Opens Thu 5:30 PM'); assert.equal(say(s('Cast & Cut'), t(31, 18)), 'Open until 9 PM'); assert.equal(openAt(s('Apex'), t(29, 9)), null); assert.equal(hoursToday(s('Cast & Cut'), t(29, 9)), null);
+});
+
+test('no run is painted over its neighbour', () => {
+  const C = 4, taken = new Map(); let twice = 0, all = 0; const put = (run, q) => { const x0 = Math.floor(Math.min(...q.map((p) => p[0])) / C), x1 = Math.ceil(Math.max(...q.map((p) => p[0])) / C), y0 = Math.floor(Math.min(...q.map((p) => p[1])) / C), y1 = Math.ceil(Math.max(...q.map((p) => p[1])) / C); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x * C, Y = y * C, side = q.map((a, i) => { const b = q[(i + 1) % q.length]; return (b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0]); }); if (!side.every((v) => v > 0.01) && !side.every((v) => v < -0.01)) continue; const k = x * 65536 + y, was = taken.get(k); if (was === undefined) { taken.set(k, run); all++; } else if (was !== run) twice++; } };
+  for (const r of runs) { r.lines.forEach((L, i) => { for (const l of pieces(L, r.e?.[i])) for (let k = 0; k + 1 < l.length; k++) { const a = l[k], b = l[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, u = -dy / n, v = dx / n; put(r.idx, [[a[0] + u * a[2], a[1] + v * a[2]], [b[0] + u * b[2], b[1] + v * b[2]], [b[0] - u * b[2], b[1] - v * b[2]], [a[0] - u * a[2], a[1] - v * a[2]]]); } }); assert.ok(r.poly || r.lines.some((L, i) => pieces(L, r.e?.[i]).length), `${r.name} is drawn`); }
+  // bowls and tree areas against everything else
+  const inside = (P, x, y) => { let o = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if (P[a][1] > y !== P[b][1] > y && x < ((P[b][0] - P[a][0]) * (y - P[a][1])) / (P[b][1] - P[a][1]) + P[a][0]) o = !o; return o; }; let hit = 0; for (const r of runs.filter((q) => q.poly)) { const [x0, y0, x1, y1] = r.box; for (let y = Math.ceil(y0 / C); y * C < y1; y++) for (let x = Math.ceil(x0 / C); x * C < x1; x++) if (inside(r.poly, x * C, y * C)) { const was = taken.get(x * 65536 + y); if (was !== undefined) hit++; else taken.set(x * 65536 + y, r.idx); } }
+  assert.equal(hit, 0, 'areas overlap something'); assert.ok(twice / all < 0.002, `${twice} of ${all} spots are painted twice`);
+});
+
+test('a trackpad is told from a mouse wheel in every browser', () => {
+  const E = (o) => ({ deltaMode: 0, deltaX: 0, deltaY: 0, ctrlKey: false, ...o }), one = (...l) => { const h = hand(); let t = 0; return l.map((o) => h(E(o), (t += 16))).join(' '); };
+  assert.equal(one({ deltaY: 1, wheelDeltaY: -3 }, { deltaY: 40, wheelDeltaY: -120 }, { deltaX: 3, deltaY: 60, wheelDeltaY: -180 }), 'fingers fingers fingers', 'Chrome on a Mac, trackpad');
+  assert.equal(one({ deltaY: 4.000244140625, wheelDeltaY: -12 }, { deltaY: 12.000732421875, wheelDeltaY: -36 }), 'wheel wheel', 'a wheel mouse on a Mac, Safari and Chrome'); assert.equal(one({ deltaY: 4.000244140625, wheelDeltaY: -120 }), 'wheel');
+  assert.equal(one({ deltaMode: 1, deltaY: 3 }), 'wheel', 'Firefox, wheel mouse'); assert.equal(one({ deltaY: 2, wheelDeltaY: -6 }, { deltaX: -5, deltaY: 11 }), 'fingers fingers', 'Firefox, trackpad'); assert.equal(one({ deltaY: 100, wheelDeltaY: -120 }), 'wheel', 'Chrome on Windows'); assert.equal(one({ deltaY: 3, ctrlKey: true }), 'pinch'); assert.equal(one({ deltaX: 7 }), 'fingers', 'sideways');
 });

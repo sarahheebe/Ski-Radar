@@ -1,6 +1,7 @@
 // Moving around: grab the mountain and it follows the hand exactly; let go and it glides to a stop. Double-click and drag tilts and turns it. Zoom keeps whatever is under
 // the pointer in place, and the eye rides on softened ground, so it never bobs over bumps.
 import { perspective, lookAt, multiply } from './gl.js';
+import { hand } from './wheel.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180, turn = (d) => ((((d % 360) + 540) % 360) - 180);
 const BOX = [-1500, -100, 6900, 6600], NEAR = 230, FAR = 15000, STEEP = [1.5, 82];
@@ -61,7 +62,22 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
   }
   function end(e) { if (!P.has(e.pointerId)) return null; release(); P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && e.timeStamp - t.t < 700; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); fly = aim = lure = null; vx = vz = 0; if (pitch < c.pol) c.pol = pitch; const u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1, k = clamp(e.deltaY * u, -260, 260) * (e.ctrlKey ? 0.0095 : 0.0017); const [x, y] = local(e); if (!anchor || Math.hypot(anchor.x - x, anchor.y - y) > 14 || performance.now() - anchor.t > 500) anchor = { g: hit(x, y), x, y }; anchor.t = performance.now(); zoom = clamp(zoom + k, -1.6, 1.6); if (e.shiftKey && e.deltaX) c.az += e.deltaX * 0.05; onStart?.(); api.wake?.(); }, { passive: false });
+  // two fingers on a trackpad slide the mountain, a pinch zooms, a twist turns it where the browser tells (Safari); with Option or Shift two fingers tilt and turn. A mouse wheel zooms.
+  const read = hand(); let twist = null, grip = null, last = -1e9; const begin = () => { fly = aim = lure = null; vx = vz = spin = lean = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); };
+  /** Moves the ground with two fingers. The spot taken hold of stays under them; when it has slid out of reach another one is taken. */
+  function slide(px, py, dx, dy, fresh) {
+    build(); const free = (q) => q.x > -200 && q.y > -200 && q.x < size[0] + 200 && q.y < size[1] + 200; if (fresh || !grip || grip.px !== px || grip.py !== py || !free(grip)) { const g = hit(px, py); grip = { g: g && g[2] < c.d * 4 ? g : null, x: px, y: py, px, py }; }
+    grip.t = performance.now(); grip.x -= dx; grip.y -= dy; if (grip.g) hold(grip.g, grip.x, grip.y); else { const k = c.d / size[1], a = c.az * RAD, u = dx * k, v = dy * k * 1.6; c.x += -Math.cos(a) * u + Math.sin(a) * v; c.z += -Math.sin(a) * u - Math.cos(a) * v; } settle();
+  }
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault(); const t = performance.now(), kind = read(e, t), fresh = t - last > 260, [x, y] = local(e), u = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1; last = t; if (twist && kind === 'pinch') return; if (fresh || fly || aim || lure) begin();
+    if (kind === 'fingers') { zoom = 0; anchor = null; const m = Math.min(1, 160 / Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY), 1)), dx = e.deltaX * m, dy = e.deltaY * m; if (e.altKey || e.shiftKey) { grip = null; c.az -= dx * 0.3; c.pol = clamp(c.pol + dy * 0.3, ...STEEP); } else slide(x, y, dx, dy, fresh); moving = true; api.wake?.(); return; } grip = null;
+    const k = clamp(e.deltaY * u, -260, 260) * (kind === 'pinch' ? 0.0095 : 0.0017); if (!anchor || Math.hypot(anchor.x - x, anchor.y - y) > 14 || performance.now() - anchor.t > 500) anchor = { g: hit(x, y), x, y }; anchor.t = performance.now(); zoom = clamp(zoom + k, -1.6, 1.6); if (e.shiftKey && e.deltaX) c.az += e.deltaX * 0.05; api.wake?.();
+  }, { passive: false });
+  for (const k of ['gesturestart', 'gesturechange', 'gestureend']) canvas.addEventListener(k, (e) => {
+    e.preventDefault(); if (P.size) return; const [x, y] = local(e); if (k === 'gesturestart') { begin(); zoom = 0; anchor = grip = null; build(); twist = { d: c.d, az: c.az, g: hit(x, y), x, y, on: false }; return; } if (!twist) return; if (k === 'gestureend') { twist = null; return; }
+    if (Math.abs(e.rotation) > 7) twist.on = true; c.d = clamp(twist.d / Math.max(0.05, e.scale), NEAR, FAR); if (twist.on) c.az = twist.az - (e.rotation - 7 * Math.sign(e.rotation)); pitchNow(); build(); if (twist.g) { hold(twist.g, twist.x, twist.y); grip = { g: twist.g, x: twist.x, y: twist.y, px: -1, py: -1, t: performance.now() }; } settle(); moving = true; api.wake?.();
+  }, { passive: false });
 
   const pitchNow = () => { pitch = clear(c.x, c.z, c.y, c.d, c.az, c.pol); };
   /** Moves everything on by `dt` milliseconds. Returns true while anything is still in motion. */
@@ -75,7 +91,7 @@ export function createCamera({ canvas, W, still, onStart, onHold }) {
     if (!P.size && Math.hypot(vx, vz) > c.d * 0.000012) { c.x += vx * dt; c.z += vz * dt; const k = Math.exp(-dt / 300); vx *= k; vz *= k; settle(); on = true; } else if (!P.size) vx = vz = 0;
     const y = W.ride(c.x, c.z, c.d), dy = y - c.y; if (first) c.y = y; else if (Math.abs(dy) > 0.15) { c.y += dy * ease(P.size ? 190 : 140); on = true; } const want = clear(c.x, c.z, c.y, c.d, c.az, c.pol), dp = want - pitch; if (first) pitch = want; else if (Math.abs(dp) > 0.02) { pitch += dp * ease(P.size || fly ? 45 : 90); on = true; } first = false;
     c.az = ((c.az % 360) + 360) % 360; build();
-    const pin = P.size === 1 && mode === 'pan' && !tap && grab ? [grab, ...at] : P.size === 2 && two?.kind === 'pinch' && grab ? [grab, two.x, two.y] : !P.size && !fly && anchor?.g && (zoom || performance.now() - anchor.t < 420) ? [anchor.g, anchor.x, anchor.y] : null; if (pin) { hold(...pin); settle(); build(); on = true; }
+    const pin = P.size === 1 && mode === 'pan' && !tap && grab ? [grab, ...at] : P.size === 2 && two?.kind === 'pinch' && grab ? [grab, two.x, two.y] : !P.size && !fly && !lure && grip?.g && performance.now() - grip.t < 320 ? [grip.g, grip.x, grip.y] : !P.size && !fly && anchor?.g && (zoom || performance.now() - anchor.t < 420) ? [anchor.g, anchor.x, anchor.y] : null; if (pin) { hold(...pin); settle(); build(); on = true; }
     moving = on; return on;
   }
   const api = {

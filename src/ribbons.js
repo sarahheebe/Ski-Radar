@@ -1,5 +1,5 @@
 // Turns run outlines into ribbons that lie on the ground: a middle line, a direction across it, and a width.
-const gauss = (a, s) => { const r = Math.ceil(2.5 * s), k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * s * s))); return a.map((_, i) => { let v = 0, w = 0; for (let j = -r; j <= r; j++) { const q = i + j; if (q < 0 || q >= a.length) continue; v += a[q] * k[j + r]; w += k[j + r]; } return v / w; }); };
+import { pieces } from './edges.js';
 
 export function ribbons(W, runs) {
   const C = [], S = [], I = [], ix = []; let n = 0;
@@ -11,14 +11,11 @@ export function ribbons(W, runs) {
       if (k) { const i = base + 2 * k; ix.push(i - 2, i - 1, i, i - 1, i + 1, i); }
     }
   };
+  const cap = (a, b, hw) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1; return [[0.3, 0.955], [0.57, 0.82], [0.8, 0.6], [0.95, 0.31], [1, 0.05]].map(([f, g]) => [a[0] + (dx / l) * hw * f, a[1] + (dy / l) * hw * f, hw * g, a[3]]); };
   for (const r of runs) {
     const woods = r.t ? 1 : 0;
-    for (const L of r.lines) {
-      const w = gauss(L.p.map((p) => p[2]), 1.4), pts = L.p.map((p, k) => [p[0], p[1], w[k]]), s = L.s.slice(), cap = (a, b, hw) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1; return [[0.45, 0.89], [0.8, 0.6], [0.98, 0.18]].map(([f, g]) => [a[0] + (dx / l) * hw * f, a[1] + (dy / l) * hw * f, hw * g]); };
-      if (pts.length > 1) { const head = cap(pts[0], pts[1], pts[0][2]).reverse(), tail = cap(pts[pts.length - 1], pts[pts.length - 2], pts[pts.length - 1][2]); pts.unshift(...head); pts.push(...tail); s.unshift(0, 0, 0); s.push(L.len, L.len, L.len); }
-      strip(pts, (k) => L.zone + Math.max(0, Math.min(L.nz - 1, (s[k] / (L.len || 1)) * L.nz - 0.5)), r.idx, woods);
-    }
-    if (r.poly) { const P = [...r.poly, r.poly[0]], z = zoneIn(r), q = []; for (let k = 0; k + 1 < P.length; k++) { const l = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), m = Math.max(1, Math.round(l / 14)); for (let j = 0; j < m; j++) q.push([P[k][0] + ((P[k + 1][0] - P[k][0]) * j) / m, P[k][1] + ((P[k + 1][1] - P[k][1]) * j) / m, 1.5]); } q.push(q[0]); strip(q, (k) => z(q[k][0], q[k][1]), r.idx, woods, true); }
+    r.lines.forEach((L, q) => { for (const l of pieces(L, r.e?.[q])) { const n = l.length, pts = [...(l.round[0] ? cap(l[0], l[1], l[0][2]).reverse() : []), ...l, ...(l.round[1] ? cap(l[n - 1], l[n - 2], l[n - 1][2]) : [])]; strip(pts, (k) => L.zone + Math.max(0, Math.min(L.nz - 1, (pts[k][3] / (L.len || 1)) * L.nz - 0.5)), r.idx, woods); } });
+    if (r.poly) { const P = [...r.poly, r.poly[0]], z = zoneIn(r), q = []; for (let k = 0; k + 1 < P.length; k++) { const l = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), m = Math.max(1, Math.round(l / 7)); for (let j = 0; j < m; j++) q.push([P[k][0] + ((P[k + 1][0] - P[k][0]) * j) / m, P[k][1] + ((P[k + 1][1] - P[k][1]) * j) / m, 1.5]); } q.push(q[0]); strip(q, (k) => z(q[k][0], q[k][1]), r.idx, woods, true); }
   }
   return { C: new Float32Array(C), S: new Float32Array(S), I: new Float32Array(I), ix: new Uint32Array(ix) };
 }
