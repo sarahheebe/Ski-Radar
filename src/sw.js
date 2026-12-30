@@ -5,6 +5,6 @@ addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promis
 addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname === NOW) return e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open('ski-api').then((k) => k.put(u.pathname, c))); } return r; }).catch(async () => (await caches.match(u.pathname, { cacheName: 'ski-api' })) ?? Response.error()));
-  if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).catch(() => caches.match(HOME)));
+  if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).catch(() => { const r = /\/r\/([\w-]+)\/?$/.exec(u.pathname); return r ? Response.redirect(`${HOME}?run=${r[1]}`) : caches.match(HOME); }));
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r ?? fetch(e.request)));
 });

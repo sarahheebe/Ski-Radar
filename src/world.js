@@ -37,13 +37,20 @@ export function ask(W) {
   return W;
 }
 
+/** How long a run in several pieces is from top to bottom: chutes side by side do not add up, an upper and a lower part do. */
+function whole(lines) {
+  const near = (a, L) => { let d = 1e9, s = 0; L.p.forEach((q, k) => { const e = Math.hypot(q[0] - a[0], q[1] - a[1]); if (e < d) { d = e; s = L.s[k]; } }); return [d, s]; };
+  const on = (L, from, seen) => { const rest = L.len - from, end = L.p[L.p.length - 1]; let best = rest; for (const M of lines) if (!seen.includes(M)) { const [d, s] = near(end, M); if (d < 60 && M.len - s > 30) best = Math.max(best, rest + d + on(M, s, [...seen, M])); } return best; };
+  return Math.max(...lines.filter((L) => !lines.some((M) => { if (M === L) return false; const [d, s] = near(L.p[0], M); return d < 60 && s > 30; })).map((L) => on(L, 0, [L])));   // a piece that begins on another one is a side way, not a top
+}
+
 /** Turns the packed run list into lines with a middle and a half-width, in metres. */
 export function readRuns(json) {
   return json.runs.map((r, i) => {
     let zone = r.z[0]; const lines = (r.g ?? []).map((g) => { const nz = g[0], p = []; let x = 0, y = 0, w = 0; for (let k = 1; k < g.length; k += 3) { x += g[k]; y += g[k + 1]; w += g[k + 2]; p.push([x, y, w / 2]); } const s = [0]; for (let k = 1; k < p.length; k++) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])); const L = { p, s, len: s[s.length - 1], zone, nz }; zone += nz; return L; });
     const poly = r.p ? Array.from({ length: r.p.length / 2 }, (_, k) => [r.p[2 * k], r.p[2 * k + 1]]) : null, axis = r.ax ? [[r.ax[0], r.ax[1]], [r.ax[2], r.ax[3]], [r.ax[4], r.ax[5]]] : null;
     const pts = poly ?? lines.flatMap((l) => l.p), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    return { ...r, idx: i, id: r.i, name: r.n, area: json.areas[r.a], lines, poly, axis, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], first: r.z[0], count: r.z[1], len: r.l, top: r.h[0], bottom: r.h[1], steep: r.k, diff: r.d, approx: !!r.x };
+    return { ...r, idx: i, id: r.i, name: r.n, area: json.areas[r.a], lines, poly, axis, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], first: r.z[0], count: r.z[1], len: lines.length > 1 ? Math.round(whole(lines)) : r.l, top: r.h[0], bottom: r.h[1], steep: r.k, diff: r.d, approx: !!r.x };
   });
 }
 
