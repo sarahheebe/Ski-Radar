@@ -1,7 +1,7 @@
 // The page: list, search, one run's card, the clock, and keeping it all in step with the mountain.
 import { readRuns, ask, FINE, MARKS } from './world.js';
 import * as ice from './ice.js';
-import { FEED, read, fresher } from '../lib/resort.js';
+import { paged, read, fresher } from '../lib/resort.js';
 import { hours, degrees, strip, COL, hourAt, shape, side, SIDE, slopeAt, values, around, calmer, picks, sunny, faces, fromTop } from './card.js';
 import { size } from './size.js';
 import { liftIcon } from './holds.js';
@@ -100,7 +100,7 @@ function list() {
     for (const [k, name, r] of P) { const h = head(k, name, r), on = (S.area ?? S.fold) === k; h.setAttribute('aria-expanded', String(on)); frag.append(h); if (on) for (const x of r) frag.append(row(x)); }
   } else for (const r of l) frag.append(row(r));
   if (!l.length && !folds) { const e = document.createElement('p'); e.className = 'none'; e.textContent = S.q ? 'No run by that name.' : S.f.fav && !S.fav.size ? 'Tap the star on a run to keep it here.' : 'No runs match.'; frag.append(e); }
-  swap(frag, y); $('count').textContent = `${n} run${n === 1 ? '' : 's'}${D && Date.now() - D.at > 75 * 60e3 ? `, as of ${ice.clock(D.at, true)}` : ''}`; l.forEach((r) => (v[r.idx] = 1)); M?.show({ liftsFirst: false, shown: v, kinds: null, open: D ? S.runs.map((r) => ice.isOpen(D.status[r.idx])) : null });
+  swap(frag, y); $('count').textContent = `${n} run${n === 1 ? '' : 's'}${age(D)}`; l.forEach((r) => (v[r.idx] = 1)); M?.show({ liftsFirst: false, shown: v, kinds: null, open: D ? S.runs.map((r) => ice.isOpen(D.status[r.idx])) : null });
 }
 /** The heading of a group: its name, how many of its runs are open, and a bar that runs from its slushiest run to its iciest one. */
 const heads = new Map(); function head(k, name, r) {
@@ -327,8 +327,10 @@ addEventListener('keydown', (e) => { const f = document.activeElement, typing = 
 darkQ.addEventListener('change', setLook); let rs = 0; addEventListener('resize', () => { cancelAnimationFrame(rs); rs = requestAnimationFrame(layout); });
 
 // ---- keeping it fresh
+/** What the head of the page began to fetch before this script was there. (Safari fetches a preload a second time.) */
+const early = (k) => Promise.race([window.__early?.[k], new Promise((r) => setTimeout(r, 40e3))]).then((r) => r ?? null);
 async function pull(first = false) {
-  let d = null; const last = () => { const l = store.get('last', null); return l?.v >= 7 ? l : null; }; try { const r = await fetch(__NOW__, { signal: AbortSignal.timeout(45000), ...(first ? {} : { cache: 'no-cache' }) }); d = await r.json(); if (!r.ok || !d.ice || d.v < 7) throw 0; S.stale = false; const l = last(); if (l?.v === d.v && l.n === d.n && l.at > d.at) d = l; else store.set('last', d); } catch { d = first ? last() : null; if (!d) { if (first) $('wx').textContent = 'The weather services are not answering. Trying again soon.'; return false; } S.stale = true; toast(`Offline. Showing the estimate from ${ice.clock(d.at, true)}.`); }
+  let d = null; const last = () => { const l = store.get('last', null); return l?.v >= 7 ? l : null; }; try { const r = (first && await early(1)) || await fetch(__NOW__, { signal: AbortSignal.timeout(45000), ...(first ? {} : { cache: 'no-cache' }) }); d = await r.json(); if (!r.ok || !d.ice || d.v < 7) throw 0; S.stale = false; const l = last(); if (l?.v === d.v && l.n === d.n && l.at > d.at) d = l; else store.set('last', d); } catch { d = first ? last() : null; if (!d) { if (first) $('wx').textContent = 'The weather services are not answering. Trying again soon.'; return false; } S.stale = true; toast(`Offline. Showing the estimate from ${ice.clock(d.at, true)}.`); }
   return !first && S.D && d.at <= S.D.at ? true : lay(d);
 }
 const aged = () => toast(`${navigator.onLine ? '' : 'No signal. '}Showing the estimate from ${ice.clock(S.D.at, true)}.`);
@@ -339,20 +341,22 @@ function lay(d) {
 let own = null, ownAt = 0; function renew(must = false) {
   if (!__PAGES__ || own || !S.D || !navigator.onLine || !must && (Date.now() - S.D.at < ((h) => (h > 5 && h < 18 ? 45 : 90))(ice.hourOf(Date.now())) * 60e3 || Date.now() - ownAt < 10 * 60e3)) return; ownAt = Date.now(); own = new Worker(URLS.own);
   const done = (d) => { clearTimeout(limit); own.terminate(); own = null; if (d && d.at > S.D.at) { store.set('last', d); S.stale = false; lay(d); } else if (Date.now() - S.D.at > 150 * 60e3 && !renew.told) { renew.told = true; aged(); } }, limit = setTimeout(done, 120e3);
-  own.onmessage = ({ data }) => { if (data.mem) store.set('mem', data.mem); if (data.error) console.warn('own estimate:', data.error); done(data.d); }; own.onerror = (e) => { e.preventDefault(); done(); }; own.postMessage({ urls: URLS, was: `${__BASE__}/was.sr`, own: store.get('mem', null) });
+  own.onmessage = ({ data }) => { if (data.mem) store.set('mem', data.mem); if (data.error) console.warn('own estimate:', data.error); done(data.d); }; own.onerror = (e) => { e.preventDefault(); done(); }; own.postMessage({ urls: URLS, was: `${__BASE__}/was.sr`, own: store.get('mem', null), feed: fed && Date.now() - fed.at < 10 * 60e3 ? fed.f : null });
 }
 /** What is open, groomed and running comes straight from the resort's own public feed, asked every few minutes, so that it never waits for the next estimate of the ice. */
 let fed = null, fedAt = 0; async function askResort() {
-  if (Date.now() - fedAt < 2.5 * 60e3) return; fedAt = Date.now(); try { const r = await fetch(FEED, { signal: AbortSignal.timeout(12000) }); if (!r.ok) return; const f = read(await r.json()); if (Object.keys(f.runs).length < 50) return; fed = { f, at: Date.now() }; } catch { return; } hear();
+  if (Date.now() - fedAt < 2.5 * 60e3) return; fedAt = Date.now(); for (const again of [0, 1]) try { const r = await fetch(paged(again), { signal: AbortSignal.timeout(12000) }), f = r.ok && read(await r.json()); if (!f || Object.keys(f.runs).length < 50) return; fed = { f, at: Date.now() }; break; } catch { if (again || !navigator.onLine) return; } hear();
 }
+/** Says so when the ice or the openings are old. */
+const age = (D) => { if (!D) return ''; const old = (t, m) => Date.now() - t > m * 60e3, told = D.told ?? D.at; return old(told, 75) ? `, as of ${ice.clock(told, true)}` : old(D.at, 150) ? `, ice as of ${ice.clock(D.at, true)}` : ''; };
 function hear(quiet = false) {
-  const D = S.D; if (!D || !fed || fed.at < D.at || Date.now() - fed.at > 30 * 60e3) return; const q = fresher(D, fed.f, S.runs.map((r) => r.name)), was = JSON.stringify([D.runs, D.lifts, D.snow, D.here, D.since]); if (JSON.stringify([q.runs, q.lifts, q.snow, q.here, q.since]) === was) return;
+  const D = S.D; if (!D || !fed || fed.at < (D.told ?? D.at) || Date.now() - fed.at > 30 * 60e3) return; D.told = fed.at; const q = fresher(D, fed.f, S.runs.map((r) => r.name)), was = JSON.stringify([D.runs, D.lifts, D.snow, D.here, D.since]); if (JSON.stringify([q.runs, q.lifts, q.snow, q.here, q.since]) === was) return;
   Object.assign(D, q, { status: q.runs.map((x) => +x[0]), groomed: q.runs.map((x) => +x[1]) }); if (quiet) return; liftKey = markKey = ''; heat(); marks(); liftsNow(); colours(); weather(); list(); card(); if (S.tab === 'go') Go?.time();
 }
 /** The mountain is unpacked by a helper, so the list can be used meanwhile. */
 const mountain = () => new Promise((yes, no) => { const w = new Worker(URLS.worker); w.onmessage = ({ data }) => { w.terminate(); if (data.error) no(new Error(data.error)); else yes(ask(data.W)); }; w.onerror = (e) => { w.terminate(); no(new Error(e.message || 'worker')); }; w.postMessage({ url: URLS.terrain }); });
 async function start() {
-  setLook(); layout(); const built = (p) => window.__dust?.postMessage({ p }), js = await (await fetch(URLS.runs)).json(); S.runs = readRuns(js); list(); built(0.3); performance.mark('list'); const want = new URLSearchParams(location.search).get('run'), wi = S.runs.findIndex((r) => r.id === want), wl = new URLSearchParams(location.search).get('lift'), wp = new URLSearchParams(location.search); if (wi >= 0) select(wi, { fly: false, push: false });
+  setLook(); layout(); const built = (p) => window.__dust?.postMessage({ p }), js = await ((await early(0)) ?? (await fetch(URLS.runs))).json(); S.runs = readRuns(js); list(); built(0.3); performance.mark('list'); const want = new URLSearchParams(location.search).get('run'), wi = S.runs.findIndex((r) => r.id === want), wl = new URLSearchParams(location.search).get('lift'), wp = new URLSearchParams(location.search); if (wi >= 0) select(wi, { fly: false, push: false });
   askResort(); const got = pull(true).then((ok) => { if (!__PAGES__ && ok && S.D && Date.now() - S.D.at > 35 * 60e3) setTimeout(() => pull(), 9000); return ok; });
   try {
     const Q = new URLSearchParams(location.search), t = document.createElement('canvas'); if (Q.has('flat') || !t.getContext('webgl2')) throw new Error('no 3D'); t.width = 0;

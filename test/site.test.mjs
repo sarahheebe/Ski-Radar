@@ -23,3 +23,11 @@ test('the timed update keeps its record, tries again, and never leaves the page 
   site = saved(); const before = fs.readFileSync(`${record}/memory.json`, 'utf8'); now += 7 * H; down = true; r = await go(); assert.equal(r.fresh, false); assert.equal(saved().at, site.at); assert.equal(fs.readFileSync(`${record}/memory.json`, 'utf8'), before, 'the record is left as it was');
   site = null; await assert.rejects(go, /no forecast/);
 });
+test('when the resort goes silent, what it said last still stands', async (t) => {
+  const real = globalThis.fetch, clock = Date.now, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ski-')); t.after(() => { globalThis.fetch = real; Date.now = clock; fs.rmSync(dir, { recursive: true }); }); let now = Math.floor(clock() / D) * D + 19 * H, silent = false; Date.now = () => now; t.mock.method(console, 'warn', () => {});
+  const out = `${dir}/now.json`, go = () => update({ record: `${dir}/record`, out, site: 'https://x.test', pause: 0 }), saved = () => JSON.parse(fs.readFileSync(out)), mem = () => JSON.parse(fs.readFileSync(`${dir}/record/memory.json`));
+  globalThis.fetch = async (u) => { u = String(u); if (u.includes('/v1/forecast') && u.includes('gfs_seamless')) return Response.json(sky(Math.floor(now / D) * D - 70 * D, 74 * 24)); if (!silent && u.includes('mtnpowder')) return Response.json({ MountainAreas: [{ Trails: runs.map((r, i) => ({ Name: r.n, StatusEnglish: i % 2 ? 'open' : 'closed', Grooming: 'Second Shift' })), Lifts: [{ Name: 'Sterling Express', StatusEnglish: 'open' }] }] }); throw new Error('down'); };
+  await go(); const a = saved(); assert.equal(a.told, now); assert.equal(a.runs[0][0], '0'); assert.equal(a.runs[1][0], '1'); const said = a.told;
+  now += 5 * H; silent = true; await go(); let b = saved(); assert.equal(b.ok.resort, false); assert.deepEqual(b.runs, a.runs, 'not everything open'); assert.deepEqual(Object.keys(b.lifts), Object.keys(a.lifts)); assert.equal(b.told, said, 'and the page can tell how old that is'); assert.equal(b.at, now);
+  now += 24 * H; await go(); assert.equal(Object.keys(mem().days).length, 1, 'old news is not written down as the next day'); now += 24 * H; await go(); assert.equal(saved().runs, null, 'after two days it counts for nothing');
+});

@@ -38,6 +38,9 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   /** A new name must fit into the free part of the window; one that is there already may slide out of it, or under a panel. */
   const lies = (x, y, ex, ey, held) => { const [w, h] = cam.size, q = cam.now; return held ? x + ex > q.l && x - ex < w - q.r && y + ey > q.t && y - ey < h - q.b : x - ex > q.l + 8 && x + ex < w - q.r - 8 && y - ey > q.t + 8 && y + ey < h - q.b - 8; };
 
+  /** The name of a peak or a lodge moves in from the edge of the window, or of a panel, while its spot is in view, so that it is never cut off: by how much. */
+  const inward = (i, p, k = 1) => { const e = (words.size(i.text, i.kind).tw / 2) * k + 9, a = cam.now.l + e, b = cam.size[0] - cam.now.r - e; return a < b ? clamp(p[0], a, b) - p[0] : 0; };
+
   /** Which badges there are at this distance. Only the distance and the chosen kinds matter, not where the view points. */
   const G = { key: '', steps: [], gap: 0, n: -1 }; function gather(kinds) {
     const key = kinds ? [...kinds].sort().join() : ''; if (key !== G.key) { G.key = key; G.n = -1; for (const i of dots) i.live = !!kinds?.has(i.badge); G.steps = ladder(dots.filter((i) => i.live), (i) => face(i.badge)); } if (!G.steps.length) return;
@@ -58,7 +61,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     }
     L.sort((a, b) => a[0] - b[0]);
     for (const [, i] of L) {
-      const s = words.size(i.text, i.kind); if (!i.seats) { const p = cam.project(i.p), held = i.on; if (!p) continue; const y = p[1] - i.dy; if (!lies(p[0], y, s.tw / 2, 8, held) || behind(i.p) > (held ? 26 : 9) || !free(p[0], y, s.tw + (held ? -6 : 8), s.h * (held ? 0.5 : 0.95), 0, false, held)) continue; free(p[0], y, s.tw, s.h * 0.85, 0, true); i.want = true; continue; }
+      const s = words.size(i.text, i.kind); if (!i.seats) { const p = cam.project(i.p), held = i.on; if (!p || p[0] < cam.now.l - 2 || p[0] > w - cam.now.r + 2) continue; const x = p[0] + inward(i, p), y = p[1] - i.dy; if (!lies(x, y, s.tw / 2, 8, held) || behind(i.p) > (held ? 26 : 9) || !free(x, y, s.tw + (held ? -6 : 8), s.h * (held ? 0.5 : 0.95), 0, false, held)) continue; free(x, y, s.tw, s.h * 0.85, 0, true); i.want = true; continue; }
       for (const k of i.on ? [i.at, ...SEATS] : SEATS) {
         if (k >= i.seats.length) continue; const held = i.on && k === i.at, q = look(i, k, held); if (!q) continue; const c = Math.abs(Math.cos(q.turn)), v = Math.abs(Math.sin(q.turn)); if (!lies(q.x, q.y, (c * s.tw) / 2 + v * 7, (v * s.tw) / 2 + c * 7, held) || behind(q.m) > (held ? 26 : 9) || !free(q.x, q.y, s.tw + (held ? -6 : 9), s.h * (held ? 0.5 : 0.95), q.turn, false, held)) continue;
         free(q.x, q.y, s.tw + 3, s.h * 0.8, q.turn, true); if (k !== i.at && (i.a > 0.05 || i.g)) { again = true; break; } /* first let it fade where it was */ if (!i.on) i.turn = q.turn; i.at = k; i.want = true; break;
@@ -73,7 +76,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     // places: the badges stay where they are; a name goes beside one only where it covers nothing
     gather(quiet || all || way ? null : kinds); const B = [], T = []; for (const i of dots) { const was = i.hot; i.over = i.id === hovSpot; i.kept = i.id === spot; i.hot = !quiet && (i.over || i.kept); if (i.hot && !was) i.roll = 0; }
     for (const { s: i } of G.steps) if (i.main) { const p = cam.project(i.p); if (p) B.push([p[0], p[1], i]); }
-    for (const i of flat) { const p = i.on && cam.project(i.p); if (!p) { i.clear = 0; continue; } const t = words.size(i.text, i.kind), x0 = p[0] - t.tw / 2 - 15, x1 = p[0] + t.tw / 2 + 15, near = B.filter((q) => q[0] > x0 && q[0] < x1); let up = 0; for (let k = 0; k < 4; k++) for (const q of near) { const y = p[1] - i.dy - up; if (Math.abs(q[1] - 2 - y) < (up || i.clear ? 23 : 18)) up += y - (q[1] - 2) + 22; } i.clear = up > 0 && up < 46 ? up : 0; }
+    for (const i of flat) { const p = i.on && cam.project(i.p); if (!p) { i.clear = 0; continue; } const t = words.size(i.text, i.kind), x = p[0] + inward(i, p), x0 = x - t.tw / 2 - 15, x1 = x + t.tw / 2 + 15, near = B.filter((q) => q[0] > x0 && q[0] < x1); let up = 0; for (let k = 0; k < 4; k++) for (const q of near) { const y = p[1] - i.dy - up; if (Math.abs(q[1] - 2 - y) < (up || i.clear ? 23 : 18)) up += y - (q[1] - 2) + 22; } i.clear = up > 0 && up < 46 ? up : 0; }
     for (const i of line) if (i.on && !i.dim && !i.hot && B.length) i.dim = B.some((q) => under1(i, [q[0] - 10, q[1] - 10, q[0] + 10, q[1] + 10], i.a < 0.5 ? 4 : -3));
     const near = d < 3600;
     { const near1 = new Set(B.map((q) => q[2])); for (const i of dots) if (!near1.has(i)) i.say = false; } for (const [x, y, i] of B) {
@@ -88,7 +91,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     return again;
   }
   /** Does a name reach into this part of the window? */
-  function under1(i, r, m) { const s = words.size(i.text, i.kind); let q = null; if (i.seats) q = look(i, i.at, true); else { const p = cam.project(i.p); q = p && { x: p[0], y: p[1] - i.dy, turn: 0 }; } if (!q) return false; const c = Math.cos(q.turn), v = -Math.sin(q.turn); for (let k = -5; k <= 5; k++) { const x = q.x + (k / 10) * s.tw * c, y = q.y + (k / 10) * s.tw * v; if (x > r[0] - m - 3 && x < r[2] + m + 3 && y > r[1] - m - 5 && y < r[3] + m + 5) return true; } return false; }
+  function under1(i, r, m) { const s = words.size(i.text, i.kind); let q = null; if (i.seats) q = look(i, i.at, true); else { const p = cam.project(i.p); q = p && { x: p[0] + inward(i, p), y: p[1] - i.dy, turn: 0 }; } if (!q) return false; const c = Math.cos(q.turn), v = -Math.sin(q.turn); for (let k = -5; k <= 5; k++) { const x = q.x + (k / 10) * s.tw * c, y = q.y + (k / 10) * s.tw * v; if (x > r[0] - m - 3 && x < r[2] + m + 3 && y > r[1] - m - 5 && y < r[3] + m + 5) return true; } return false; }
 
   // ---- motion
   /** The letters of a name, each on its own spring, each starting a little after the one before it. */
@@ -123,7 +126,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     const from = (ROUND.tag + 3) * k, wide = t.w * k, f = clamp((Math.abs(x) + ROUND.tag * k * 0.5 - from) / wide, 0, 1); if (f > 0.02) quad(P, a, Math.sign(x) * (from + (wide * f) / 2), 0, wide * f, t.h * k, x > 0 ? part(t.uv, 0, f) : part(t.uv, 1 - f, 1)); quad(P, a, 0, 0, dc.w * k, dc.h * k, dc.uv); number(i, k);
   }
   function fill() {
-    n = 0; for (const i of flat) if (i.a > 0.01) { const s = word(i.text, i.kind, i.seen >= frame - 1); if (!s) { i.a = 0.02; continue; } i.seen = frame; const e = 1 + 0.16 * i.f; if (i.f < 1) quad(i.p, i.a * (1 - i.f), 0, i.dy + i.up, s.w * e, s.h * e, s.uv); if (i.f > 0) { const b = word(i.text, 'peakHot'), z = e / 1.16; quad(i.p, i.a * i.f, 0, i.dy + i.up, b.w * z, b.h * z, b.uv); } } for (const i of line) if (!i.g && i.a > 0.01) name(i);
+    n = 0; for (const i of flat) if (i.a > 0.01) { const s = word(i.text, i.kind, i.seen >= frame - 1); if (!s) { i.a = 0.02; continue; } i.seen = frame; const e = 1 + 0.16 * i.f, q = cam.project(i.p), x = q ? inward(i, q, e) : 0; if (i.f < 1) quad(i.p, i.a * (1 - i.f), x, i.dy + i.up, s.w * e, s.h * e, s.uv); if (i.f > 0) { const b = word(i.text, 'peakHot'), z = e / 1.16; quad(i.p, i.a * i.f, x, i.dy + i.up, b.w * z, b.h * z, b.uv); } } for (const i of line) if (!i.g && i.a > 0.01) name(i);
     // badges, the far ones first; one behind a mountain shows through it faintly
     const D = []; for (const i of dots) { const h = clamp(i.h, 0, 1), o = Math.max(i.out, smooth(0, 0.3, h)), a = Math.max(i.a * smooth(0, 0.7, i.out), smooth(0, 0.35, h)); i.A = 0; if (a < 0.02) continue; i.P = o >= 1 || !i.from ? i.p : i.p.map((v, k) => mix(i.from[k], v, o)); const q = cam.project(i.P); if (!q) continue; i.q = q; i.A = a * mix(1 - GHOST * smooth(5, 18, behind(i.P) * scale(q[2])), 1, h); D.push(i); } D.sort((a, b) => b.q[2] - a.q[2]);
     for (const i of D) if (i.h < 0.01) { const s = words.badge(i.badge), k = 0.55 + 0.45 * smooth(0, 1, i.a); quad(i.P, i.A, 0, 0, s.w * k, s.h * k, s.uv); number(i, k); }
@@ -144,7 +147,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   function under(x, y, px = 8) {
     let best = null, reach = 12.5 + Math.max(0, px - 8) * 0.7; const real = (i) => i.A > 0.2 && i.q && ((i.main && i.live) || i.kept); /* a place inside a group that only the list points at does not catch the pointer */ for (const i of dots) { if (!real(i)) continue; const d = Math.hypot(x - i.q[0], y - i.q[1]) - (i.h > 0.5 ? 2.5 : 0); if (d < reach) { reach = d; best = i; } } if (best) return best.main && best.live && best.size > 1 ? { spot: best.id, more: crew(best) } : { spot: best.id };
     for (const i of dots) if (i.hot && i.h > 0.6 && real(i)) { const u = (x - i.q[0]) * i.roll; if (u > 0 && u < words.tagWidth(i.text) + 28 && Math.abs(y - i.q[1]) < ROUND.tag) return { spot: i.id }; } for (const i of dots) if (i.say && i.ta > 0.5 && real(i)) { const u = (x - i.q[0]) * i.side; if (u > 0 && u < ROUND.rest + 8 + words.size(i.text, 'spot').tw && Math.abs(y - i.q[1]) < 9) return { spot: i.id }; }
-    for (const i of flat) { if (!i.id || !i.on || i.a < 0.5) continue; const p = cam.project(i.p); if (p && Math.abs(x - p[0]) < words.size(i.text, 'peak').tw / 2 + 5 && Math.abs(y - p[1] + i.dy + i.up) < 11) return { spot: i.id }; }
+    for (const i of flat) { if (!i.id || !i.on || i.a < 0.5) continue; const p = cam.project(i.p); if (p && Math.abs(x - p[0] - inward(i, p)) < words.size(i.text, 'peak').tw / 2 + 5 && Math.abs(y - p[1] + i.dy + i.up) < 11) return { spot: i.id }; }
     // a name counts where it lies along its line and, once level, there too; so it never swings away from under the pointer and back
     for (const i of line) { const rest = i.on && i.a > 0.5, loud = i.hot && i.g && !i.lost; if (!rest && !loud) continue; const q = look(i, i.at, true); if (!q) continue; const w = i.lift ? { lift: i.lift.row } : { run: i.run }; if (loud) { const s = words.size(i.text, i.loud); if (Math.abs(x - q.p[0]) < s.tw / 2 + 3 && Math.abs(y - q.p[1] + rise(i, q.o)) < 11) return w; } if (rest) { const s = words.size(i.text, i.kind), c = Math.cos(q.turn), k = -Math.sin(q.turn), dx = x - q.x, dy = y - q.y; if (Math.abs(dx * c + dy * k) < s.tw / 2 + 2 && Math.abs(-dx * k + dy * c) < s.h * 0.42) return w; } }
     return null;
@@ -154,6 +157,6 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   /** The nearest other place, in metres. */
   const apart = (id) => { const s = dots.find((i) => i.id === id); return s ? Math.min(...dots.filter((i) => i !== s).map((i) => Math.hypot(i.x - s.x, i.y - s.y))) : 1e9; };
   /** What is in the window now, for tests. */
-  const seen = () => [...flat, ...line].filter((i) => i.on || i.hot).map((i) => { const q = i.seats ? look(i, i.at, true) : null, p = q ? q.p : i.p && cam.project(i.p); return { k: i.lift ? 'lift' : i.kind === 'peak' || i.kind === 'lodge' ? i.kind : 'run', id: i.run ?? i.text, t: i.text, at: i.at, hot: i.hot, dim: i.dim, turn: q?.turn ?? 0, wave: i.g ? [...i.g.h] : null, x: q?.x ?? p?.[0], y: q?.y ?? p?.[1] }; }).concat(dots.filter((i) => i.live && i.main).map((i) => { const p = cam.project(i.p); return { k: 'spot', id: i.id, t: i.text, short: !i.say, size: i.size, a: i.A, hot: i.hot, x: p?.[0], y: p?.[1] }; }));
+  const seen = () => [...flat, ...line].filter((i) => i.on || i.hot).map((i) => { const q = i.seats ? look(i, i.at, true) : null, p = q ? q.p : i.p && cam.project(i.p); return { k: i.lift ? 'lift' : i.kind === 'peak' || i.kind === 'lodge' ? i.kind : 'run', id: i.run ?? i.text, t: i.text, at: i.at, hot: i.hot, dim: i.dim, turn: q?.turn ?? 0, wave: i.g ? [...i.g.h] : null, x: q?.x ?? (p && p[0] + inward(i, p)), y: q?.y ?? p?.[1], w: words.size(i.text, i.kind).tw }; }).concat(dots.filter((i) => i.live && i.main).map((i) => { const p = cam.project(i.p); return { k: 'spot', id: i.id, t: i.text, short: !i.say, size: i.size, a: i.A, hot: i.hot, x: p?.[0], y: p?.[1] }; }));
   return { /** Where the reader stands, or null. */ me(p) { here = p; }, reset(k, dark) { dpr = k; words.reset(Math.min(4, k * 2), dark); /* letters are kept at twice the sharpness of the screen, so that they stay crisp when they lie at an angle */ }, choose, draw, under, ends, apart, seen, place: (id) => dots.find((i) => i.id === id)?.p, count: () => line.filter((i) => i.on && i.run !== undefined).length };
 }
