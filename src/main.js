@@ -343,7 +343,7 @@ function lay(d) {
 }
 /** GitHub works out new numbers every 20 minutes while people ski and once an hour at night, when its clock comes round. When they are late, the page works them out itself (own.js). */
 let own = null, ownAt = 0; function renew(must = false) {
-  if (!__PAGES__ || own || !S.D || !navigator.onLine || !must && (Date.now() - S.D.at < ((h) => (h > 5 && h < 18 ? 45 : 90))(ice.hourOf(Date.now())) * 60e3 || Date.now() - ownAt < 10 * 60e3)) return; ownAt = Date.now(); own = new Worker(URLS.own);
+  if (!__PAGES__ || own || !S.D || !navigator.onLine || !must && (Date.now() - S.D.at < ((h) => (h > 5 && h < 18 ? 30 : 60))(ice.hourOf(Date.now())) * 60e3 || Date.now() - ownAt < 10 * 60e3)) return; ownAt = Date.now(); own = new Worker(URLS.own);
   const done = (d) => { clearTimeout(limit); own.terminate(); own = null; if (d && d.at > S.D.at) { store.set('last', d); S.stale = false; lay(d); } else if (Date.now() - S.D.at > 150 * 60e3 && !renew.told) { renew.told = true; aged(); } }, limit = setTimeout(done, 120e3);
   own.onmessage = ({ data }) => { if (data.mem) store.set('mem', data.mem); if (data.error) console.warn('own estimate:', data.error); done(data.d); }; own.onerror = (e) => { e.preventDefault(); done(); }; own.postMessage({ urls: URLS, was: `${__BASE__}/was.sr`, own: store.get('mem', null), feed: fed && Date.now() - fed.at < 10 * 60e3 ? fed.f : null });
 }
