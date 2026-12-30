@@ -1,5 +1,7 @@
 # Publishes Ski Radar on GitHub Pages: the page and the ice on every run, worked out anew each time.
 # Every 20 minutes while people ski (6 a.m. to 6 p.m. in Utah, 7 to 7 in summer time) and once an hour at night: 48 times a day.
+# GitHub ties the timer to the account that last changed the two cron lines. If that account has no rights to this repository, it may never
+# run; then the owner has to change one of the numbers and save. Until it runs, the page works out fresh numbers itself (src/own.js).
 name: Publish the site
 on:
   schedule:
