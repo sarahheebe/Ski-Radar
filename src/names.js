@@ -34,8 +34,8 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   // ---- finding seats. The window is divided into small cells; a name takes the ones it covers
   let grid = new Uint8Array(0), gw = 0, gh = 0;
-  function free(x, y, w, h, ang, put, held) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / CELL)), ny = Math.max(2, Math.ceil(h / CELL)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put && !held) return false; continue; } const k = Y * gw + X; if (put) grid[k] = 1; else if (grid[k]) return false; } return true; }
-  /** A new name must fit into the free part of the window; one that is there already may slide out of it, or under a panel. */
+  function free(x, y, w, h, ang, put, held) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / CELL)), ny = Math.max(2, Math.ceil(h / CELL)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put) return false; continue; } const k = Y * gw + X; if (put) grid[k] = 1; else if (grid[k]) return false; } return true; }
+  /** A new name must fit into the free part of the window with room to spare; one that is there already stays until it touches the edge or a panel. */
   const lies = (x, y, ex, ey, held) => { const [w, h] = cam.size, q = cam.now; return held ? x + ex > q.l && x - ex < w - q.r && y + ey > q.t && y - ey < h - q.b : x - ex > q.l + 8 && x + ex < w - q.r - 8 && y - ey > q.t + 8 && y + ey < h - q.b - 8; };
 
   /** The name of a peak or a lodge moves in from the edge of the window, or of a panel, while its spot is in view, so that it is never cut off: by how much. */
