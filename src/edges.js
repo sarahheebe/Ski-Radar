@@ -13,6 +13,12 @@ export function fine(L) {
 /** Two characters say how far a run reaches to either side, as a share of its half-width from -1 to 1; a blank means it is not drawn here. */
 export const pack = (a, b) => (a == null ? '  ' : [a, b].map((v) => String.fromCharCode(35 + Math.round((Math.max(-1, Math.min(1, v)) + 1) * 45))).join('')), unpack = (c, i) => (c.charCodeAt(2 * i) === 32 ? null : [0, 1].map((k) => (c.charCodeAt(2 * i + k) - 35) / 45 - 1));
 
+/** Where another run goes over this one in the middle: the stretch that is missing there, at its full width, for days when that other run is closed. */
+export function gaps(L, code) {
+  if (!code) return []; const F = fine(L), see = F.map((_, i) => unpack(code, i)), full = (i) => see[i] && see[i][0] > 0.94 && see[i][1] > 0.94, o = []; let last = -1;
+  F.forEach((_, i) => { if (!see[i]) return; if (last >= 0 && i - last > 1) { let a = last, b = i; for (let k = 0; k < 6 && a > 0 && see[a - 1] && !full(a); k++) a--; for (let k = 0; k < 6 && b < F.length - 1 && see[b + 1] && !full(b); k++) b++; for (let k = 0; k < 2; k++) { if (see[a - 1]) a--; if (see[b + 1]) b++; } /* over the rounded corners of the ends */ o.push(F.slice(a, b + 1).map((p) => [p[0], p[1], p[2], p[3]])); } last = i; }); return o;
+}
+
 /** The corners of an end, rounded: where along the last few metres, and how much narrower. */
 const CORNER = [1, 0.62, 0.32, 0.12, 0].map((t) => [t, 1 - Math.sqrt(Math.max(0, 1 - (1 - t) ** 2))]);
 /** Finishes the end of a piece: `on` metres further, up to what lies there, and with rounded corners where nothing lies against it. */

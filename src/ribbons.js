@@ -1,5 +1,5 @@
 // Turns run outlines into ribbons that lie on the ground: a middle line, a direction across it, and a width.
-import { pieces } from './edges.js';
+import { pieces, gaps } from './edges.js';
 
 export function ribbons(W, runs) {
   const C = [], S = [], I = [], ix = []; let n = 0;
@@ -17,7 +17,12 @@ export function ribbons(W, runs) {
     r.lines.forEach((L, q) => { for (const l of pieces(L, r.e?.[q], r.tips?.[q])) { const n = l.length, pts = [...(l.round[0] ? cap(l[0], l[1], l[0][2]).reverse() : []), ...l, ...(l.round[1] ? cap(l[n - 1], l[n - 2], l[n - 1][2]) : [])]; strip(pts, (k) => L.zone + Math.max(0, Math.min(L.nz - 1, (pts[k][3] / (L.len || 1)) * L.nz - 0.5)), r.idx, woods); } });
     if (r.poly) { const P = [...r.poly, r.poly[0]], z = zoneIn(r), q = []; for (let k = 0; k + 1 < P.length; k++) { const l = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), m = Math.max(1, Math.round(l / 7)); for (let j = 0; j < m; j++) q.push([P[k][0] + ((P[k + 1][0] - P[k][0]) * j) / m, P[k][1] + ((P[k + 1][1] - P[k][1]) * j) / m, 1.5]); } q.push(q[0]); strip(q, (k) => z(q[k][0], q[k][1]), r.idx, woods, true); }
   }
-  return { C: new Float32Array(C), S: new Float32Array(S), I: new Float32Array(I), ix: new Uint32Array(ix) };
+  // where a run goes under another it is interrupted; when that other one is closed, a bridge joins it up again. They stand at the end of the list, each with who lies over whom.
+  const n0 = ix.length, bridges = []; for (const r of runs) r.lines.forEach((L, q) => { for (const g of gaps(L, r.e?.[q])) {
+    const m = g[g.length >> 1]; let best = null; for (const o of runs) for (const K of o.lines) { if (K === L) continue; for (let i = 0; i + 1 < K.p.length; i++) { const [ax, ay, aw] = K.p[i], [bx, by, bw] = K.p[i + 1], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((m[0] - ax) * dx + (m[1] - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(m[0] - ax - t * dx, m[1] - ay - t * dy) - aw - (bw - aw) * t; if (!best || d < best.d) best = { d, o }; } }
+    if (!best || best.d > 4 || best.o === r) continue; const at = ix.length; strip(g, (k) => L.zone + Math.max(0, Math.min(L.nz - 1, (g[k][3] / (L.len || 1)) * L.nz - 0.5)), r.idx, r.t ? 1 : 0); bridges.push({ zone: L.zone, over: best.o.first, at, n: ix.length - at });
+  } });
+  return { C: new Float32Array(C), S: new Float32Array(S), I: new Float32Array(I), ix: new Uint32Array(ix), n: n0, bridges };
 }
 const zoneIn = (r) => { const A = r.axis, vx = A[2][0] - A[0][0], vy = A[2][1] - A[0][1], vv = vx * vx + vy * vy || 1; return (x, y) => r.first + Math.max(0, Math.min(2, (((x - A[0][0]) * vx + (y - A[0][1]) * vy) / vv) * 2)); };
 

@@ -46,7 +46,7 @@ void main() {
   float cov = 1. - smoothstep(.70, 1.04, best), lit = clamp(.5 + .5 * dot(rb, vec2(.62, .72)), 0., 1.);
   vec3 fir = mix(vec3(.315, .435, .495), vec3(.385, .505, .555), id) * (.84 + .28 * lit); fir = mix(fir, vec3(.80, .87, .94), smoothstep(.45, 1., lit) * .20);
   vec3 bare = mix(vec3(.56, .60, .67), vec3(.64, .66, .72), id) * (.86 + .24 * lit);
-  c = mix(c, mix(fir, bare, asp), cov); c = mix(c, vec3(.60, .645, .71), g.g * .55 * (1. - cov)); c = mix(c, vec3(.46, .61, .76), g.r); o = vec4(c, 1.);
+  c = mix(c, mix(fir, bare, asp), cov); c = mix(c, vec3(.60, .645, .71), g.g * .55 * (1. - cov)); c = mix(c, vec3(.46, .61, .76), g.r); o = vec4(c, dens * (1. - g.g) * (1. - g.r));   /* how thick the woods are, for the floor between the trees close up */
 }`;
 
 // ---- painted when the sun moves: every spot looks toward the sun and asks whether ground or trees stand in the way
@@ -70,8 +70,12 @@ void main() {
   vP = vec3(p.x, h - aG.z * (10. + 6. * uStep), p.y); gl_Position = uVP * vec4(vP, 1.);
 }`;
 export const groundF = head + haze + noise + air + /* glsl */`
-in vec3 vP; out vec4 o; uniform sampler2D tAlb, tLight; uniform vec3 uWarm;
-void main() { vec2 uv = (vP.xz - uMap.xy) / uMap.zw; vec4 l = texture(tLight, uv); float g = l.r * gap(vP); vec3 c = gild(film(texture(tAlb, uv).rgb * (uSunCol * g + uSky * l.g + uWarm * l.b)), g + l.b * .12); float d = distance(uEye, vP); if (d < 800.) c *= 1. + (noise(vP.xz * .3) + noise(vP.xz * 1.1) - 1.) * .10 * (1. - smoothstep(200., 800., d)); o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
+in vec3 vP; out vec4 o; uniform sampler2D tAlb, tLight; uniform vec3 uWarm; uniform float uFloor;
+void main() {
+  vec2 uv = (vP.xz - uMap.xy) / uMap.zw; vec4 l = texture(tLight, uv), a = texture(tAlb, uv); float g = l.r * gap(vP), d = distance(uEye, vP), f = uFloor * (1. - smoothstep(520., 1000., d)) * smoothstep(.02, .22, a.a);
+  /* close up, where real trees stand, the painted treetops give way to snow in their shade */
+  if (f > .004) a.rgb = mix(a.rgb, mix(vec3(.925, .952, .988), vec3(.47, .575, .665), clamp(a.a * (.42 + .62 * (noise(vP.xz * .13) * .6 + noise(vP.xz * .41) * .4)), 0., 1.)), f);
+  vec3 c = gild(film(a.rgb * (uSunCol * g + uSky * l.g + uWarm * l.b)), g + l.b * .12); if (d < 800.) c *= 1. + (noise(vP.xz * .3) + noise(vP.xz * 1.1) - 1.) * .10 * (1. - smoothstep(200., 800., d)); o = vec4(calm(haze(c, vP, 1.)), 1.); }`;
 
 export const farV = head + /* glsl */`layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uVP; out vec3 vP, vN; void main() { vP = aP; vN = aN; gl_Position = uVP * vec4(aP, 1.); }`;
 export const farF = head + haze + noise + air + /* glsl */`in vec3 vP, vN; out vec4 o; uniform float uLake; uniform vec3 uWarm;
@@ -80,13 +84,13 @@ void main() { vec3 N = normalize(vN); float q = noise(vP.xz * .0021) * .42 + noi
 
 // ---- trees, near the eye only; they grow out of the painted forest as you come closer
 export const treeV = head + heights + air + /* glsl */`
-layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec4 aT; uniform mat4 uVP; uniform sampler2D tMask, tLight; uniform vec2 uTreeR; uniform vec3 uWarm; out vec3 vP, vC;
+layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec4 aT; uniform mat4 uVP; uniform sampler2D tMask, tLight; uniform vec2 uTreeR; uniform vec3 uWarm, uShift; out vec3 vP, vC;
 float ground(vec2 p) { vec2 q = (p - uMap.xy) / uMap.zw * (uHN - 1.); ivec2 i = ivec2(floor(q)); vec2 f = q - vec2(i); return mix(mix(hAt(i), hAt(i + ivec2(1, 0)), f.x), mix(hAt(i + ivec2(0, 1)), hAt(i + ivec2(1, 1)), f.x), f.y); }
 void main() {
-  vec2 rel = aT.xy * .2, uv = rel / uMap.zw, p = uMap.xy + rel; float asp = step(32768., aT.w), seed = (aT.w - asp * 32768.) / 32768.; vec4 m = texture(tMask, uv);
+  vec2 rel = aT.xy * .2 + uShift.xy, uv = rel / uMap.zw, p = uMap.xy + rel; float asp = step(32768., aT.w), seed = fract((aT.w - asp * 32768.) / 32768. + (1. - uShift.z) * 1.7); vec4 m = texture(tMask, uv);
   float g = ground(p), d = distance(uEye, vec3(p.x, g, p.y)), k = (1. - smoothstep(uTreeR.x, uTreeR.y, d)) * (1. - step(.35, m.r) * (1. - m.g * step(seed, .3)));
   if (k < .02) { gl_Position = vec4(2., 2., 2., 1.); vP = vC = vec3(0.); return; }
-  float h = aT.z / 256. * .5 * (.86 + .28 * seed), r = mix(.17 * h + .75, .15 * h + .55, asp) * 1.2, a = seed * 40.; mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a)); vec3 q = aV, N = aN; q.xz = R * q.xz; N.xz = R * N.xz; q.xz *= r * mix(1., mix(.55, 1.15, smoothstep(0., .45, aV.y)), asp); q.y = q.y * h - .4; q *= k; vP = vec3(p.x + q.x, g + q.y, p.y + q.z);
+  float h = aT.z / 256. * .5 * (.86 + .28 * seed) * uShift.z, r = mix(.17 * h + .75, .15 * h + .55, asp) * 1.2, a = seed * 40.; mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a)); vec3 q = aV, N = aN; q.xz = R * q.xz; N.xz = R * N.xz; q.xz *= r * mix(1., mix(.55, 1.15, smoothstep(0., .45, aV.y)), asp); q.y = q.y * h - .4; q *= k; vP = vec3(p.x + q.x, g + q.y, p.y + q.z);
   float lit = max(texture(tLight, uv).a, texture(tLight, uv + uSun.xz * h * 1.2 / uMap.zw).a * smoothstep(.3, 1., aV.y)) * gap(vP); vec3 c = mix(mix(vec3(.235, .355, .405), vec3(.315, .44, .485), seed), mix(vec3(.54, .58, .65), vec3(.62, .64, .70), seed), asp);
   c = mix(c, vec3(.88, .92, .97), smoothstep(.35, 1.05, aV.y + N.y * .35 - .1) * mix(.42, .28, asp) + max(N.y, 0.) * .12); vC = gild(film(c * (uSunCol * max(dot(N, uSun) * .75 + .25, 0.) * lit + uSky * (.55 + .45 * aV.y) + uWarm * 1.3 * max(dot(N, normalize(vec3(uSun.x, .2, uSun.z))), 0.) * (.4 + .6 * lit))), lit * .5); gl_Position = uVP * vec4(vP, 1.);
 }`;
