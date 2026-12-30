@@ -1,0 +1,22 @@
+DVAUR 1849 reports 1730 temperature 1730 humidity 1780 wind 2026-12-23T03:55:00.000Z
+DVE 1850 reports 1744 temperature 1733 humidity 1779 wind 2026-12-23T03:55:00.000Z
+DVB 1858 reports 1778 temperature 1767 humidity 1761 wind 2026-12-23T03:55:00.000Z
+DVVUL 1851 reports 1786 temperature 1785 humidity 1747 wind 2026-12-23T03:55:00.000Z
+SNV 1826 reports 1690 temperature 1688 humidity 0 wind 2026-12-23T03:55:00.000Z
+DVP 1856 reports 1784 temperature 1781 humidity 1762 wind 2026-12-23T03:55:00.000Z
+DVO 1594 reports 1471 temperature 1471 humidity 1395 wind 2026-12-23T03:55:00.000Z
+MBY 1885 reports 1760 temperature 1722 humidity 1070 wind 2026-12-23T03:55:00.000Z
+EMPUT 1871 reports 1725 temperature 1613 humidity 1369 wind 2026-12-23T03:55:00.000Z
+UTMFS 500 reports 478 temperature 478 humidity 483 wind 2026-12-23T16:40:00.000Z
+UTONM 787 reports 742 temperature 737 humidity 765 wind 2026-12-23T04:00:00.000Z
+G8160 629 reports 626 temperature 626 humidity 603 wind 2026-12-23T04:00:00.000Z
+G6314 1922 reports 1787 temperature 1787 humidity 1882 wind 2026-12-23T03:57:00.000Z
+G8159 637 reports 631 temperature 625 humidity 621 wind 2026-12-23T04:00:00.000Z
+PC065 935 reports 889 temperature 885 humidity 890 wind 2026-12-23T04:00:00.000Z
+PC061 932 reports 906 temperature 905 humidity 906 wind 2026-12-23T04:00:00.000Z
+THCU1 117 reports 117 temperature 0 humidity 0 wind 2026-12-23T05:00:00.000Z
+PC018 937 reports 816 temperature 793 humidity 914 wind 2026-12-23T04:00:00.000Z
+saved week.json 1552766
+{"@id":"https://api.weather.gov/stations/DVAUR/observations/2026-12-30T03:05:00+00:00","@type":"wx:ObservationStation","elevation":{"unitCode":"wmoUnit:m","value":1983.3},"station":"https://api.weather.gov/stations/DVAUR","stationId":"DVAUR","stationName":"DV - Aurora","provider":"MesoWest","subProvider":"DEERVLY","timestamp":"2026-12-30T03:05:00+00:00","rawMessage":"","textDescription":"","icon":null,"presentWeather":[],"temperature":{"unitCode":"wmoUnit:degC","value":-2.64,"qualityControl":"S"},"dewpoint":{"unitCode":"wmoUnit:degC","value":-9.93,"qualityControl":"S"},"windDirection":{"unitCode":"wmoUnit:degree_(angle)","value":245,"qualityControl":"S"},"windSpeed":{"unitCode":"wmoUnit:km_h-1","value":1.908,"qualityControl":"S"},"windGust":{"unitCode":"wmoUnit:km_h-1","value":5.364,"qualityControl":"S"},"barometricPressure":{"unitCode":"wmoUnit:Pa","value":null,"qualityControl":"Z"},"seaLevelPressure":{"unitCode":"wmoUnit:Pa","value":null,"qualityControl":"Z"},"visibility":{"unitCode":"wmoUnit:m","value":null,"qualityControl":"Z"},"maxTemperatureLast24Hours":{"unitCode":"wmoUnit:degC","value":null},"minTemperatureLast24Hours":{"unitCode":"wmoUnit:degC","value":null},"precipitationLast3Hours":{"unitCode":"wmoUnit:mm","value":null,"qualityControl":"Z"},"relativeHumidity":{"unitCode":"wmoUnit:percent","value":57.279016024496,"qualityControl":"S"},"windChill":{"unitCode":"wmoUnit:degC","value":null,"qualityControl":"S"},"heatIndex":{"unitCode":"wmoUnit:degC","value":null,"qualit
+three hours of one station: 94824 characters, 264 ms cache-control,public, max-age=300, s-maxage=120 ; content-encoding,gzip ; expires,Wed, 30 Dec 2026 04:00:46 GMT
+exit 0
