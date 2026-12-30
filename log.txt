@@ -1,0 +1,43 @@
+saved help.html 29746
+saved roads.json 971
+[{"id":"UT224","n":"SR-224 at Meadows Drive ","at":[-111.5211,40.6757],"z":2042},{"id":"UT248","n":"SR-248 ","at":[-111.3847,40.6339],"z":2114},{"id":"UT3","n":"PARLEYS SUMMIT ","at":[-111.625,40.753],"z":2129},{"id":"UTBTN","n":"SR-190 at MP 16 Brighton ","at":[-111.5826,40.604],"z":2653},{"id":"UTCDF","n":"Cardiff - Big Cottonwood Canyon  UT US UTAH DOT","at":[-111.6499,40.6503],"z":2223},{"id":"UTCOM","n":"SR-248 at MP 1 Comstock Dr ","at":[-111.4919,40.6679],"z":2051},{"id":"UTHEB","n":"US-40 Heber ","at":[-111.4288,40.5636],"z":1751},{"id":"UTMFS","n":"US-40 Mayflower Summit ","at":[-111.4569,40.6529],"z":2107},{"id":"UTMRN","n":"SR-32 at MP 16.5 Marion ","at":[-111.2809,40.6984],"z":1963},{"id":"UTONM","n":"SR-224 at MP 3 Ontario Mine ","at":[-111.4968,40.6253],"z":2354},{"id":"UTSCB","n":"US-40 at Silver Creek Bridge","at":[-111.497,40.73],"z":1965},{"id":"UTWLC","n":"White Pine - Little Cottonwood C UT US UTAH DOT","at":[-111.6819,40.576],"z":2335}]
+sample 21408 station,obtime,tmpf,dwpf,relh,sknt,gust
+UTMFS,2026-12-28 00:00:00,26.679201,16.249989,64.26,1.8991361,3.809935
+UTMFS,2026-12-28 00:10:00,26.599989,16.376001,64.78,2.0196545,3.4308856
+UTMFS,2026-12-28 00:20:00,24.999775,14.414009,63.58,0.40043196,2.2898488
+UTMFS,2026-12-28 00:30:00,25.26081,16.052015,67.53,2.2801297,5.3300214
+UTMFS,2026-12-28 00:40:00,24.8792,15.727974,67.7,3.399784,4.190929
+UTMFS,2026-12-28 00:50:00,24.360811,15.007984,67.02,2.7408206,3.809935
+UTMFS,2026-12-28 01:00:00,24.060225,15.277973,68.68,4.659395,5.899568
+UTMFS,2026-12-28 01:10:00,22.969393,15.169978,71.53,3.100432,5.709071
+UTMFS,2026-12-28 01:20:00,23.799189,14.702015,67.71,1.8291577,3.2403889
+UTMFS,2026-12-28 01:30: ... 08,3.049892
+UTMFS,2026-12-30 02:20:00,26.06001,10.706013,51.62,0.040820733,2.6708424
+UTMFS,2026-12-30 02:30:00,24.949404,10.58,53.75,0.3790497,1.7105832
+UTMFS,2026-12-30 03:00:00,22.749775,10.003986,57.45,0.66090715,2.2898488
+UTMFS,2026-12-30 03:10:00,22.029787,10.777973,61.29,0.110799134,2.4803455
+
+saved UTMFS.csv 2199381
+saved UTONM.csv 2341055
+saved UT248.csv 2178414
+saved UTCOM.csv 1060973
+saved UTHEB.csv 2390373
+saved UT224.csv 2300932
+saved UTBTN.csv 2368914
+saved UT3.csv 3788770
+saved UTMRN.csv 2364342
+saved UTSCB.csv 929843
+saved UTCDF.csv 2363710
+saved UTWLC.csv 2386104
+api 41043 {"schema":{"fields":[{"name":"index","type":"integer"},{"name":"utc_valid","type":"string","extDtype":"str"},{"name":"local_valid","type":"string","extDtype":"str"},{"name":"tmpf","type":"number"},{"name":"dwpf","type":"number"},{"name":"sknt","type":"number"},{"name":"drct","type":"number"},{"name":"vsby","type":"number"},{"name":"tfs0","type":"string"},{"name":"tfs1","type":"number"},{"name":"tfs2","type":"string"},{"name":"tfs3","type":"string"},{"name":"tfs0_text","type":"string"},{"name":"t ... cpn":null,"gust":2.2898488,"feel":22.749775,"relh":57.45},{"index":119,"utc_valid":"2026-12-30T03:10Z","local_valid":"2026-12-29T20:10","tmpf":22.029787,"dwpf":10.777973,"sknt":0.110799134,"drct":80.0,"vsby":9.997863,"tfs0":null,"tfs1":26.419977,"tfs2":null,"tfs3":null,"tfs0_text":null,"tfs1_text":"Dry","tfs2_text":null,"tfs3_text":null,"pcpn":null,"gust":2.4803455,"feel":22.029787,"relh":61.29}]}
+now 2026-12-30T03:49:22.607Z [["UTCDF","2026-12-30T03:10:00Z",28.000416,12.38,51.31,2.7699783,null],["UT248","2026-12-30T03:10:00Z",29.739222,12.38,47.79,10.059395,null],["UTONM","2026-12-30T03:10:00Z",29.179415,12.595991,49.39,0.66090715,null],["UTSCB","2026-12-30T03:10:00Z",null,null,null,null,null],["UTBTN","2026-12-30T03:10:00Z",29.3792,8.383998,40.57,1.5298057,null],["UTCOM","2026-12-30T03:10:00Z",null,null,null,null,null],["UTMRN","2026-12-30T03:10:00Z",35.439808,13.76598,40.41,14.419438,null],["UT3","2026-12-30T03:10:00Z",28.700575,11.857985,48.73,2.600864,null],["UTMFS","2026-12-30T03:10:00Z",22.029787,10.777973,61.29,0.110799134,null],["UTWLC","2026-12-30T03:10:00Z",31.350203,4.172004,30.88,7.950324,null],["UT224","2026-12-30T03:00:00Z",25.919605,12.956013,57.36,2.560043,null],["UTHEB","2026-12-30T03:10:00Z",27.51081,12.506013,52.67,0.8105832,null]]
+gfs_hrrr 2025-11-01 12
+gfs_hrrr 2026-11-01 12
+gfs_seamless 2025-11-01 12
+gfs_seamless 2026-11-01 12
+ncep_nbm_conus 2025-11-01 12
+ncep_nbm_conus 2026-11-01 12
+ecmwf_ifs 2025-11-01 12
+ecmwf_ifs 2026-11-01 12
+saved forecasts.json 7744857
+exit 0
