@@ -8,23 +8,26 @@ const STYLE = {   // font, size, light ink, light halo, dark ink, dark halo
   // a run you point at or choose wears the colour of its difficulty: green, blue or black; so do the runs of a way
   ...Object.fromEntries([['hot', 15.5], ['way', 13]].flatMap(([k, px]) => Object.entries(hue(px)).map(([d, s]) => [k + d, s]))),
   lift: [`600 {} ${RUN}`, 11, '#11553f', '#ffffffe6', '#a5e0ca', '#0a1428d9'], liftWay: [`650 {} ${RUN}`, 12.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'], liftHot: [`700 {} ${RUN}`, 15, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'],
-  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: [`700 {} ${RUN}`, 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], spot: [`650 {} ${RUN}`, 11.5, '#5b3208', '#ffffff', '#ffe0b0', '#0a1428'],
+  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: [`700 {} ${RUN}`, 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], spot: [`650 {} ${RUN}`, 11.5, '#5b3208', '#ffffff', '#ffe0b0', '#0a1428'], tag: [`650 {} ${RUN}`, 13.5],
 };
 /** Half the height of a rolled-out name, of the coloured disc in it, and of a badge at rest with its white rim. */
 export const ROUND = { tag: 15, disc: 12.5, rest: 11.5 };
 
 export function createWords(gl, SIZE = 2048) {
-  let tex = null, slots = new Map(), sx = 0, sy = 0, sh = 0, dpr = 1, dark = false, turn = 0; const box = document.createElement('canvas'), g = box.getContext('2d'), sans = (f, px) => `${f.replace('{}', px + 'px')}, system-ui, sans-serif`;
-  function reset(k, d) { dpr = k; dark = d; slots = new Map(); sx = sy = sh = 0; turn++; if (tex) gl.deleteTexture(tex); tex = texture(gl, 'rgba8', SIZE, SIZE, null); }
+  let tex = null, slots = new Map(), sx = 0, sy = 0, sh = 0, dpr = 1, dark = false, turn = 0, left = 0, owed = false; const sizes = new Map(), box = document.createElement('canvas'), g = box.getContext('2d', { willReadFrequently: true }), sans = (f, px) => `${f.replace('{}', px + 'px')}, system-ui, sans-serif`;
+  function reset(k, d) { dpr = k; dark = d; slots = new Map(); sx = sy = sh = 0; turn++; if (tex) gl.deleteTexture(tex); tex = texture(gl, 'rgba8', SIZE, SIZE, null);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); }
+  /** How large a name is, without painting it: `tw` the width of its words, `h` the height of its picture, `px` the size of its letters. */
+  function size(text, kind) { const key = `${kind}|${text}`; let s = sizes.get(key); if (!s) { const [font, px] = STYLE[kind]; g.font = sans(font, px * 2); s = { tw: g.measureText(text).width / 2 + px * 0.2, h: px * 1.55, px }; sizes.set(key, s); } return s; }
   /** Finds room in the shared picture, paints there, and remembers where. When the picture is full it starts over; `turn` tells. */
   function paint(key, w, h, draw, more = {}) {
     w = Math.ceil(w); h = Math.ceil(h); if (sx + w > SIZE) { sx = 0; sy += sh + 1; sh = 0; } if (sy + h > SIZE) { slots = new Map(); sx = sy = sh = 0; turn++; } box.width = w; box.height = h; draw(w, h);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, sx, sy, gl.RGBA, gl.UNSIGNED_BYTE, box); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     const s = { uv: [sx / SIZE, sy / SIZE, (sx + w) / SIZE, (sy + h) / SIZE], w: w / dpr, h: h / dpr, ...more }; slots.set(key, s); sx += w + 1; sh = Math.max(sh, h); return s;
   }
-  /** A name with a halo, so that it can be read on snow and on trees. `tw` is the width of the words alone. */
-  function word(text, kind) {
-    const key = `${kind}|${text}`, s = slots.get(key); if (s) return s; const [font, px, li, lh, di, dh] = STYLE[kind], p = px * dpr, f = sans(font, p); g.font = f; const wide = g.measureText(text).width;
+  /** A name with a halo, so that it can be read on snow and on trees. Only a few new ones are painted for each frame, unless one `must` be there at once; null means wait. */
+  function word(text, kind, must = true) {
+    const key = `${kind}|${text}`, s = slots.get(key); if (s) return s; if (!must && left-- <= 0) { owed = true; return null; } const [font, px, li, lh, di, dh] = STYLE[kind], p = px * dpr, f = sans(font, p); g.font = f; const wide = g.measureText(text).width;
     return paint(key, wide + p * 0.7, p * 1.55, (w) => { g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p * 0.34; g.strokeStyle = dark ? dh : lh; g.fillStyle = dark ? di : li; g.strokeText(text, w / 2, p * 0.79); g.fillText(text, w / 2, p * 0.79); }, { px, tw: wide / dpr + px * 0.2, f, text, wide });
   }
   /** Where its letters begin and end, as shares of its width, so that a name can bend between them. */
@@ -46,5 +49,7 @@ export function createWords(gl, SIZE = 2048) {
     const key = `pin|${k}|${text}`; if (slots.has(key)) return slots.get(key); const [font, px, li, lh, di, dh] = STYLE.spot, p = (px + 1) * dpr, r = 13 * dpr, m = 3 * dpr, f = sans(font, p); g.font = f; const wide = text ? g.measureText(text).width + p * 0.55 : 0, c = r + m;
     return paint(key, 2 * c + wide, 2 * c, (w) => { if (text) { g.font = f; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p * 0.34; g.strokeStyle = dark ? dh : lh; g.fillStyle = dark ? di : li; g.strokeText(text, 2 * c + p * 0.05, c * 1.05); g.fillText(text, 2 * c + p * 0.05, c * 1.05); } g.beginPath(); g.arc(c, c, r + 1.5 * dpr, 0, 7); g.fillStyle = rim(); g.fill(); icon(k, c, r, 2.1); void w; }, { cx: (2 * c + wide) / 2 / dpr - c / dpr });
   }
-  return { reset, word, letters, badge, disc, strip, tag, number, pin, get tex() { return tex; }, get turn() { return turn; } };
+  /** How wide a rolled-out name is. */
+  const tagWidth = (text) => size(text, 'tag').tw;
+  return { reset, size, tagWidth, begin(k) { left = k; owed = false; }, get owed() { return owed; }, word, letters, badge, disc, strip, tag, number, pin, get tex() { return tex; }, get turn() { return turn; } };
 }
