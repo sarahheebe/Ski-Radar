@@ -1,0 +1,42 @@
+saved inputs.json 32077160
+saved answer.json 299992
+{
+  resort: true,
+  satellite: true,
+  europe: true,
+  blend: true,
+  station: true,
+  stations: 12,
+  resumed: false,
+  days: 60
+} {
+  base: { t: 25, w: 0, g: 3, d: 'SE' },
+  mid: { t: 26, w: 5, g: 15, d: 'SSW' },
+  summit: { t: 20, w: 24, g: 28, d: 'SSE' }
+}
+saved live.json 300051
+gfs_hrrr ok
+gfs_seamless ok
+ncep_nbm_conus ok
+ecmwf_ifs ok
+ecmwf_ifs025 ok
+icon_seamless ok
+gem_seamless ok
+gfs_global ok
+best_match ok
+saved models.json 478565
+UT224 SR-224 at Meadows Drive 6 km 2041 m
+KHCR Heber Valley Airport 17 km 1706 m
+KSVR South Valley Regional Airport 43 km 1401 m
+KSLC Salt Lake City, Salt Lake City International Airport 44 km 1288 m
+KPVU Provo Municipal Airport 50 km 1370 m
+KTVY Bolinder Field-Tooele Valley Airport 74 km 1308 m
+UT224 SR-224 at Meadows Drive 500 2026-12-30T05:20:00+00:00 -1.03
+KHCR Heber Valley Airport 468 2026-12-30T05:35:00+00:00 1.5
+KSVR South Valley Regional Airport 349 2026-12-30T05:15:00+00:00 5
+KSLC Salt Lake City, Salt Lake City International Airport 500 2026-12-30T05:05:00+00:00 6
+KPVU Provo Municipal Airport 500 2026-12-30T05:05:00+00:00 4
+KTVY Bolinder Field-Tooele Valley Airport 361 2026-12-30T05:15:00+00:00 10
+saved stations.json 144592
+saved snotel.json 143826
+exit 0
