@@ -3,6 +3,7 @@ import { newState, step, regrid, top, PARAMS } from '../lib/model/snow.js';
 import { simulate, groom, unpack, STATE } from '../lib/model/ice.js';
 import { buildWeather, unstick, NAMES, STATIONS } from '../lib/model/weather.js';
 import { hoursOf, hourly } from '../lib/sources.js';
+import { STEPS, choose } from '../src/steps.js';
 import * as day from '../src/day.js';
 import { riseSet } from '../lib/model/sun.js';
 import { sunAt } from '../lib/model/sun.js'; import { table, slushTable } from './days.mjs';
@@ -63,4 +64,9 @@ test('a whole refresh, with every service answering and with only the forecast',
     down = true; const c = await refresh({ zones, runs, mem: {}, store: null, now }); assert.equal(c.ok.resort, false); assert.equal(c.runs, null);
     const R = readRuns(JSON.parse(fs.readFileSync(new URL('../public/data/runs.json', import.meta.url)))), D = open(a, R); for (const r of R) for (const h of [0, 12, 30.5, 60]) { const v = at(D, r.idx, h); assert.ok(v.p >= 0 && v.p <= 1 && v.s >= 0 && v.s <= 1 && word(v) && 'RMOWSPNDFTHBZ'.includes(v.why)); turns(D, r.idx, h); }
   } finally { globalThis.fetch = real; }
+});
+
+test('a quick phone gets a sharp mountain, a slow one a smooth one', () => {
+  const at = (ms, ratio, start) => { const seen = []; const s = choose(start, ratio, (k) => { seen.push(k); return ms * (Math.min(ratio, STEPS[k][0]) / 1.25) ** 2; }); assert.ok(seen.length < 6); return Math.min(ratio, STEPS[s][0]); };
+  assert.equal(at(1.5, 3, 2), 2, 'a new phone'); assert.equal(at(3.4, 3, 2), 2, 'a good phone'); assert.equal(at(4.2, 3, 2), 1.5, 'an ordinary phone'); assert.equal(at(8, 3, 2), 1.25, 'an older phone'); assert.equal(at(16, 2, 2), 1, 'an old phone'); assert.equal(at(90, 2, 2), 0.8, 'no graphics chip'); assert.equal(at(1, 1, 1), 1, 'a plain screen'); assert.equal(at(1, 2, 1), 2, 'a laptop');
 });

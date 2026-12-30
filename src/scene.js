@@ -1,4 +1,5 @@
 // The 3D mountain: real ground, real trees, runs coloured by what the snow is like, chairs on the lifts, and the sun, moon, clouds and snowfall of the hour on the clock.
+import { STEPS, choose } from './steps.js';
 import { openGL, openSheet, program, texture, target, shape } from './gl.js';
 import { createCamera } from './camera.js';
 import { ribbons, areas } from './ribbons.js';
@@ -9,8 +10,6 @@ import { finder, mainLine, ROWS } from './world.js';
 import * as G from './shaders.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, RAD = Math.PI / 180, TILE = 64;
-// how sharp, how many trees, how far trees reach: a machine is put on the first step it can hold
-const STEPS = [[2, 1, 2500], [1.5, 1, 2300], [1.25, 0.8, 1900], [1, 0.55, 1500], [0.8, 0.3, 1100], [0.6, 0, 0]];
 
 // what the sky does as the sun rises: [height of the sun, sky overhead, sky at the horizon, horizon under the sun, light from the sky, light from the sun]
 const SKY = [
@@ -180,7 +179,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
     /* the skier is painted once out of sight, so that he is there at once when he is called */ if (!man && runs.length) { man = { i: -2, L: mainLine(runs.find((r) => r.lines.length)), q: 0.5, to: 0.5, s: 1 }; draw(0, false); man = null; }
     if (force >= 0) return; const px = new Uint8Array(4), keep = { ...cam.c }, sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), cost = (n) => { let m = 1e9; for (let k = 0; k < n; k++) { const t = performance.now(); draw(0, true); sync(); m = Math.min(m, performance.now() - t); } return m; };
     cam.go({ x: 2350, z: 3300, d: 1500, pol: 62, az: 10 }, 0); cam.step(1); cost(2); let t = performance.now(); sync(); const idle = performance.now() - t; T = [];
-    for (;;) { const ms = cost(3) - idle; T.push(+ms.toFixed(1)); if (ms > 60) { step = STEPS.length - 2; size(); break; } if (ms > 12.5 && step < 3) { step++; size(); cost(1); continue; } if (ms < 5 && step === 1 && ratio > 1.6 && T.length === 1) { step = 0; size(); cost(1); const m2 = cost(3) - idle; T.push(+m2.toFixed(1)); if (m2 > 9) { step = 1; size(); } } break; }
+    const best = choose(step, ratio, (at) => { if (at !== step) { step = at; size(); cost(1); } const ms = cost(3) - idle; T.push(+ms.toFixed(1)); return ms; }); if (best !== step) { step = best; size(); }
     cam.go(keep, 0); cam.step(1);
   }
 
