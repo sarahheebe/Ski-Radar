@@ -182,15 +182,18 @@ void main() { vec4 c = uVP * vec4(aP.xyz, 1.); vec2 s = c.xy / c.w * uRes * .5 +
 export const nameF = /* glsl */`precision highp float; precision highp sampler2D; in vec2 vUv; in float vA; out vec4 o; uniform sampler2D tNames; void main() { o = texture(tNames, vUv) * vA; }`;
 
 export const skyV = /* glsl */`layout(location=0) in vec2 aP; uniform vec3 uFwd, uRight, uUp; out vec3 vD; void main() { vD = uFwd + uRight * aP.x + uUp * aP.y; gl_Position = vec4(aP, 1., 1.); }`;
-export const skyF = head + /* glsl */`in vec3 vD; out vec4 o; uniform vec3 uTop, uDisc, uSunT, uMoonT, uPuff, uBelly; uniform float uStars, uVeil, uMoon; uniform sampler2D tCloud; uniform vec4 uCl;
+export const skyF = head + /* glsl */`in vec3 vD; out vec4 o; uniform vec3 uTop, uDisc, uSunT, uMoonT, uPuff, uBelly; uniform float uStars, uVeil, uMoon, uPale; uniform vec3 uPaleC; uniform sampler2D tCloud; uniform vec4 uCl;
 float hash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main() {
-  vec3 d = normalize(vD); float h = max(d.y, 0.), s = max(dot(d, uSunT), 0.), clear = 1.; vec3 c = mix(mix(uHaze, uHazeSun, pow(s, 5.)), uTop, 1. - exp(-h * 3.4));
+  vec3 d = normalize(vD); float h = max(d.y, 0.), s = max(dot(d, uSunT), 0.), clear = 1., thick = 0.; vec3 c = mix(mix(uHaze, uHazeSun, pow(s, 5.)), uTop, 1. - exp(-h * 3.4));
   if (uStars > .01) { vec3 g = floor(d * 190.); float k = hash(g); c += vec3(.8, .88, 1.) * step(.9965, k) * uStars * smoothstep(.02, .3, h) * (.4 + .6 * hash(g + 3.)); }
   /* the moon, lit from where the sun really is */
   float m = dot(d, uMoonT); if (uMoon > .01 && m > .9998) { vec3 q = (d - uMoonT * m) / .00475; float r = dot(q, q); if (r < 1.) { vec3 n = normalize(q - uMoonT * sqrt(1. - r)); c = mix(c, vec3(.96, .96, .92), smoothstep(-.04, .14, dot(n, uSunT)) * uMoon * smoothstep(1., .86, r)); } }
-  if (uCl.z > .02 && d.y > .003) { vec2 q = (uEye.xz + d.xz / d.y * max(800., 4700. - uEye.y) + uCl.xy) / 15000.; float n = texture(tCloud, q).r + (texture(tCloud, q * 3.7 + .31).r - .5) * .13, th = 1. - uCl.z * 1.04, w = smoothstep(th - .04, th + .22, n), f = smoothstep(.003, .09, d.y); vec3 k = mix(mix(uPuff, uHazeSun, pow(s, 7.) * .8), uBelly, smoothstep(.15, 1., w)); c = mix(c, mix(uHaze, k, f), w * mix(.55, .96, f)); clear = 1. - w; }
-  c += uDisc * (smoothstep(.999984, .999991, s) * 2.6 * clear + (pow(s, 1400.) * .85 + pow(s, 60.) * .15) * (.12 + .88 * clear)) + uHazeSun * uGold * pow(s, 9.) * .30; o = vec4(calm(mix(c, uHaze, uVeil)), 1.);
+  if (uCl.z > .02 && d.y > .003) { vec2 q = (uEye.xz + d.xz / d.y * max(800., 4700. - uEye.y) + uCl.xy) / 15000.; float n = texture(tCloud, q).r + (texture(tCloud, q * 3.7 + .31).r - .5) * .13, th = 1. - uCl.z * 1.04, w = smoothstep(th - .04, th + .22, n), f = smoothstep(.003, .09, d.y); vec3 k = mix(mix(uPuff, uHazeSun, pow(s, 7.) * .8), uBelly, smoothstep(.15, 1., w)); c = mix(c, mix(uHaze, k, f), w * mix(.55, .96, f)); clear = 1. - w; thick = smoothstep(th + .1, th + .5, n); }
+  c += uDisc * (smoothstep(.999984, .999991, s) * 2.6 * clear + (pow(s, 1400.) * .85 + pow(s, 60.) * .15) * (.12 + .88 * clear)) + uHazeSun * uGold * pow(s, 9.) * .30; c = mix(c, uHaze, uVeil);
+  /* behind clouds the sun still shows: a pale, soft disc with a glow around it, that thicker clouds dim as they drift by */
+  if (uPale > .001 && s > .9) { float r = acos(min(s, 1.)) * 57.3, k = uPale * (1. - clear * (1. - uVeil)) * mix(1., .55, thick); c = mix(c, uPaleC, k * (.62 * (1. - smoothstep(1.2, 2.3, r)) + .30 * exp(-r * r / 14.) + .22 * exp(-r / 7.))); }
+  o = vec4(calm(c), 1.);
 }`;
 
 // ---- snow and rain in the air: a box of flakes in front of the eye that stays put in the world while you look around

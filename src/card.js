@@ -86,12 +86,6 @@ export function around(run, runs, lifts) {
 export function fromTop(l, runs) { const p = l.p.slice(-2), g = l.p.slice(0, 2); return runs.filter((r) => { const heads = r.poly ? [r.axis[0]] : r.lines.map((L) => L.p[0]); return heads.some((h) => Math.hypot(h[0] - p[0], h[1] - p[1]) < 190 && Math.hypot(h[0] - g[0], h[1] - g[1]) > 90); }); }
 /** Open runs close by, no harder than one step away, with clearly less ice at this hour. */
 export function calmer(run, runs, D, h) { const sum = (v) => Math.max(v.p, v.s), p0 = sum(ice.at(D, run.idx, h)), mid = (r) => [(r.box[0] + r.box[2]) / 2, (r.box[1] + r.box[3]) / 2], m = mid(run), lv = (d) => [0, 1, 1.5, 2, 3][d]; return runs.filter((r) => r !== run && ice.isOpen(D.status[r.idx]) && Math.abs(lv(r.diff) - lv(run.diff)) <= 1).map((r) => ({ r, v: ice.at(D, r.idx, h), p: sum(ice.at(D, r.idx, h)), d: Math.hypot(mid(r)[0] - m[0], mid(r)[1] - m[1]) })).filter((q) => q.d < 1500 && q.p < p0 - 0.15).sort((a, b) => a.p + a.d / 6000 - b.p - b.d / 6000).slice(0, 3); }
-/** The least and the most icy hour while the lifts run, both on one day: the day looked at (hour `h`), or the next one once its lift hours are over. The first such hour counts when several are alike. */
-export function picks(D, run, now, h = now) {
-  const days = new Map(), from = ice.dayKey(D.t0 + Math.round(h) * 3600e3); let on = false; for (let i = 0; i < D.n; i++) { const t = D.t0 + i * 3600e3, k = ice.dayKey(t), q = ice.hourOf(t); on ||= k === from; if (!on || i < now || q < 9 || q > 16) continue; if (!days.has(k)) days.set(k, []); days.get(k).push([D.rp[run.idx * D.n + i], t]); }
-  const o = [...days.values()].find((l) => l.length > 2); if (!o) return null; const a = Math.min(...o.map((x) => x[0])), b = Math.max(...o.map((x) => x[0]));
-  return b - a < 0.12 ? null : { lo: o.find((x) => x[0] < a + 0.015), hi: o.find((x) => x[0] > b - 0.015) };
-}
 /** When direct sun is on the run, on the day being looked at. */
 export function sunny(D, run, h) { if (!D.sunny) return null; const day = ice.dayKey(D.t0 + Math.round(h) * 3600e3), on = []; for (let i = 0; i < D.n; i++) if (ice.dayKey(D.t0 + i * 3600e3) === day && D.sunny[run.idx].charCodeAt(i) - 35 >= 3) on.push(i); return { day, on }; }
 export const faces = (a) => (a < 0 ? 'several ways' : WAY[Math.round(a / 45) % 8]);
