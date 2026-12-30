@@ -161,7 +161,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
   function wake() { need = true; if (!raf && alive) { raf = requestAnimationFrame(beat); } }
   /** The part of the window the skier takes up. */
   const frame = () => { if (!man) return null; const p = pose(), s = p.at[3], a = cam.project(p.at), b = cam.project(p.at.slice(0, 3).map((v, i) => v + p.u[i] * s * (p.up ? HANG : 2))); if (!a || !b) return null; const h = Math.hypot(a[0] - b[0], a[1] - b[1]), m = h * 0.4; return [Math.min(a[0], b[0]) - m, Math.min(a[1], b[1]) - 3, Math.max(a[0], b[0]) + m, Math.max(a[1], b[1]) + 6]; };
-  const seat = (moving = false) => { nameDue = labels.choose({ sel, hov, shown, open, all, lift: selL, hovLift: hovL, area, quiet, kinds, spot, hovSpot: hovS, way: onWay, liftsFirst, him: frame(), holes: holes() }) || moving; };
+  const seat = (moving = false) => { nameDue = labels.choose({ sel, hov, shown, open, all, lift: selL, hovLift: hovL, area, quiet, kinds, spot, hovSpot: hovS, way: onWay, liftsFirst, him: frame(), holes: holes(), resting: !moving }) || moving; };
   /** Chairs keep a calm pace, the same on screen at every zoom. With directions on, only the lifts of the way turn. */
   let spun = 0, told = 0; function chairs(dt) {
     const go = (dt / 1000) * 1.6 * Math.max(1, cam.c.d / 430); for (const l of lift) { const to = l.run && (!onWay || onWay.lifts.has(l.row)) ? 1 : 0; l.v ??= to; l.v = Math.abs(to - l.v) < 0.01 ? to : l.v + (to - l.v) * (1 - Math.exp(-dt / 420)); if (l.v) l.gone = (l.gone + go * l.v * (l.t ? 1.15 : 1)) % (2 * l.len); }

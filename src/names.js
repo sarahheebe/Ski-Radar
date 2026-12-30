@@ -34,8 +34,9 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   // ---- finding seats. The window is divided into small cells; a name takes the ones it covers
   let grid = new Uint8Array(0), gw = 0, gh = 0;
-  function free(x, y, w, h, ang, put, held) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / CELL)), ny = Math.max(2, Math.ceil(h / CELL)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put) return false; continue; } const k = Y * gw + X; if (put) grid[k] = 1; else if (grid[k]) return false; } return true; }
-  /** A new name must fit into the free part of the window with room to spare; one that is there already stays until it touches the edge or a panel. */
+  let rests = true;   /* while the view moves, a name that is there may slide out of the window or under a panel, so that none blinks; once it rests, such a name finds another seat or goes */
+  function free(x, y, w, h, ang, put, held) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / CELL)), ny = Math.max(2, Math.ceil(h / CELL)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put && !(held && !rests)) return false; continue; } const k = Y * gw + X; if (put) grid[k] = +put; else if (grid[k] && !(grid[k] === 2 && held && !rests)) return false; } return true; }
+  /** A new name must fit into the free part of the window with room to spare. */
   const lies = (x, y, ex, ey, held) => { const [w, h] = cam.size, q = cam.now; return held ? x + ex > q.l && x - ex < w - q.r && y + ey > q.t && y - ey < h - q.b : x - ex > q.l + 8 && x + ex < w - q.r - 8 && y - ey > q.t + 8 && y + ey < h - q.b - 8; };
 
   /** The name of a peak or a lodge moves in from the edge of the window, or of a panel, while its spot is in view, so that it is never cut off: by how much. */
@@ -51,8 +52,8 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   const SEATS = [0, 1, 2, 3, 4]; let again = false;
   /** Decides which names show, and where. Runs a few times a second while the view moves; what is there already keeps its seat while it can. */
-  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null, holes = [] }) {
-    const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false; for (const [a, b, c, z] of holes) free((a + c) / 2, (b + z) / 2, c - a - 2, z - b - 2, 0, true);   /* buttons and panels on the map keep their space */
+  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null, holes = [], resting = true }) {
+    const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false; rests = resting; for (const [a, b, c, z] of holes) free((a + c) / 2, (b + z) / 2, c - a - 2, z - b - 2, 0, 2);   /* buttons and panels on the map keep their space */
     for (const i of flat) { i.want = false; i.hot = !quiet && !!i.id && (i.id === hovSpot || i.id === spot); if (!quiet && !(i.id && way?.ends?.has(i.id)) && !(i.kind === 'peak' && d < 1200 && !i.hot) && !(i.kind === 'lodge' && (way || kinds?.has('lodge')))) L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
     for (const i of line) {
       i.want = false; if (i.lift) { const on = way?.lifts.has(i.lift.row); i.kind = on ? 'liftWay' : 'lift'; if (on || !(quiet || way || all || d > (liftsFirst ? 5600 : 3800) * (i.on ? 1.06 : 1))) L.push([on ? -2e8 : liftsFirst ? -10 - i.lift.len / 1e4 : 5, i]); continue; }
