@@ -119,7 +119,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
   /** Where the skier is and how he stands: swinging left and right down the run, leaning into every turn. */
   let man = null; function pose() {
     const L = man.L, s = man.q * L.len, k = clamp((cam.c.d / 34) ** 0.93, 1, 400) * 0.62, swing = clamp(k * 5.2, 34, L.len * 0.4), ph = (s / swing) * 2 * Math.PI, a = along(L, s), lifted = L.y ? riding(L, s) : null, wide = lifted ? 0 : Math.min(a.w * 0.62, swing * 0.17), off = Math.sin(ph) * wide, x = a.x - a.dy * off, z = a.y + a.dx * off, b = Math.atan((Math.cos(ph) * wide * 2 * Math.PI) / swing) * (man.q > 0.005 && man.q < 0.995 ? 1 : 0.3), c = Math.cos(b), n = Math.sin(b), dx = a.dx * c - a.dy * n, dz = a.dy * c + a.dx * n, g = 14, y = lifted ?? W.at(x, z), sl = lifted ? 0 : (W.at(x + dx * g, z + dz * g) - W.at(x - dx * g, z - dz * g)) / (2 * g), l = Math.hypot(1, sl), f = [dx / l, sl / l, dz / l], lean = lifted ? 0 : -Math.sin(ph) * 0.42 * smooth(0, 0.02, man.q) * smooth(1, 0.98, man.q);
-    let rr = [-dz, 0, dx]; const u = [rr[1] * f[2] - rr[2] * f[1], rr[2] * f[0] - rr[0] * f[2], rr[0] * f[1] - rr[1] * f[0]], cl = Math.cos(lean), sn = Math.sin(lean); return { at: [x, y + 0.4, z, k], f, u: u.map((v, i) => v * cl + rr[i] * sn), r: rr.map((v, i) => v * cl - u[i] * sn) };
+    let rr = [-dz, 0, dx]; const u = [rr[1] * f[2] - rr[2] * f[1], rr[2] * f[0] - rr[0] * f[2], rr[0] * f[1] - rr[1] * f[0]], cl = Math.cos(lean), sn = Math.sin(lean); const pop = man.s - 1; return { at: [x, y + 0.4, z, k * (1 + 2.7 * pop ** 3 + 1.7 * pop ** 2)], f, u: u.map((v, i) => v * cl + rr[i] * sn), r: rr.map((v, i) => v * cl - u[i] * sn) };
   }
   /** Height in the air while riding a lift, or null on the ground. */
   function riding(L, s) { let k = 1; while (k < L.s.length - 1 && L.s[k] < s) k++; const a = L.y[k - 1], b = L.y[k]; if (a == null || b == null) return null; const f = clamp((s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1), 0, 1); return a + (b - a) * f + U.uL[1] - 4.6 * U.uL[0]; }
@@ -137,7 +137,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
   const seat = (moving = false) => { nameDue = R.names.choose({ sel, hov, shown, open, all, lift: selL, hovLift: hovL, area, quiet, kinds, spot, hovSpot: hovS, way: onWay, liftsFirst }) || moving; };
   function beat(t) {
     raf = 0; if (!alive || !R) return; const dt = last ? clamp(t - last, 1, 200) : 16; last = t; const moving = cam.step(dt); clock += dt / 1000; { const go = (dt / 1000) * 5 * Math.max(1, cam.c.d / 430); for (const l of lift) if (l.run && !still) l.gone = (l.gone + go * (l.t ? 1.15 : 1)) % (2 * l.len); } if (!still) { air.x = (air.x - air.vx * dt * 0.004) % CLOUDS; air.z = (air.z - air.vz * dt * 0.004) % CLOUDS; U.uCl[0] = air.x; U.uCl[1] = air.z; }   /* the same pace on screen at every zoom, whether or not the view is moving */ const g = all ? 1 : 0; if (grey !== g) { grey = still ? g : Math.abs(g - grey) < 0.01 ? g : grey + (g - grey) * (1 - Math.exp(-dt / 170)); need = true; }
-    if (shine(t)) need = true; if (man && Math.abs(man.to - man.q) > 1e-5) { const d = man.to - man.q; man.q = still || Math.abs(d) < 2e-4 ? man.to : man.q + d * (1 - Math.exp(-dt / 110)); need = true; } if (moving) { rested = t; nameDue = true; } else if (astir) point(); astir = moving; if (nameDue && (t - nameAt > (moving ? 110 : 40))) { seat(moving); nameAt = t; need = true; }
+    if (shine(t)) need = true; if (man && Math.abs(man.to - man.q) > 1e-5) { const d = man.to - man.q; man.q = still || Math.abs(d) < 2e-4 ? man.to : man.q + d * (1 - Math.exp(-dt / 110)); need = true; } if (man && man.s < 1) { man.s = still ? 1 : Math.min(1, man.s + dt / 280); need = true; } /* he pops up where the picture was clicked */ if (moving) { rested = t; nameDue = true; } else if (astir) point(); astir = moving; if (nameDue && (t - nameAt > (moving ? 110 : 40))) { seat(moving); nameAt = t; need = true; }
     if (moving || need || nameDue || (!still && t - drew > (air.on && step < 4 ? 10 : 30))) { const was = need; need = false; const fading = draw(dt, moving || t - rested < 160); drew = t; if (fading || (was && t - rested < 200)) need = true; if (moving) { onMove?.(cam); pace(dt); } else times.length = 0; }
     if (!still || moving || need || nameDue || lightDue) raf = requestAnimationFrame(beat); else last = 0;
   }
@@ -201,7 +201,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
     /** Draws a way over the mountain with its two ends, or takes it away. */
     route(list, names) { layWay(list); wayNames = names ?? wayNames; const p = list?.length ? [list[0].pts[0], list[list.length - 1].pts[list[list.length - 1].pts.length - 1]] : [null, null]; R?.names.ends(...p, wayNames); if (!list && man?.i === 'way') man = null; nameDue = true; wake(); },
     /** Puts the skier a share `q` along a whole way; `L` is its line, with heights where it hangs from a cable. */
-    follow(L, q) { if (!L) { if (man?.i === 'way') man = null; } else if (man?.i === 'way' && man.L === L) man.to = q; else man = { i: 'way', L, q, to: q }; wake(); },
+    follow(L, q) { if (!L) { if (man?.i === 'way') man = null; } else if (man?.i === 'way' && man.L === L) man.to = q; else man = { i: 'way', L, q, to: q, s: 0 }; wake(); },
     /** Height of a lift's cable along its line, for drawing a ride on it. */
     cable(key) { const l = lift.find((q) => q.k === key), o = []; for (let i = 0; i <= 14; i++) { const k = (l.row * R.L.N * 2 + 2 * Math.round((i / 14) * l.half)) * 4; o.push([R.L.path[k], R.L.path[k + 2], R.L.path[k + 1]]); } return o; },
     /** Goes to a place, near enough to tell it from the ones next to it. */
@@ -211,9 +211,9 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
     chase(p) { cam.chase(p); wake(); },
     /** How near the view can be with all these spots in the free part of the window, and going there. */
     reach: (P, { pol = 50, az = cam.c.az } = {}) => cam.frame(P, pol, az).d, flyPoints(P, { pol = 50, az = cam.c.az } = {}) { cam.go(cam.frame(P, pol, az), 950); wake(); },
-    /** Puts the skier a share `q` (0 top, 1 bottom) of the way down run `i`; -1 sends him home. */
-    ski(i, q = 0) { const L = i >= 0 ? mainLine(runs[i]) : null; if (!L) man = null; else if (man?.i === i) man.to = q; else man = { i, L, q, to: q }; wake(); },
-    screen(i) { const r = runs[i], L = r.lines.slice().sort((p, q) => q.len - p.len)[0], m = r.poly ? r.axis[1] : L.p[L.p.length >> 1]; const p = cam.project([m[0], W.at(m[0], m[1]), m[1]]); return p; }, under, what, info: () => ({ travel: lift.reduce((a, l) => a + l.gone, 0), step, dpr, trial: T, names: R?.names.count(), seen: () => R?.names.seen(), px: [canvas.width, canvas.height] }), cam, draw: (dt = 16) => { if (nameDue) seat(); return draw(dt, false); },
+    /** Puts the skier a share `q` (0 top, 1 bottom) of the way down run `i`; -1 sends him home, unless he is on a way. */
+    ski(i, q = 0) { const L = i >= 0 ? mainLine(runs[i]) : null; if (!L) { if (man?.i !== 'way') man = null; } else if (man?.i === i) man.to = q; else man = { i, L, q, to: q, s: 0 }; wake(); },
+    screen(i) { const r = runs[i], L = r.lines.slice().sort((p, q) => q.len - p.len)[0], m = r.poly ? r.axis[1] : L.p[L.p.length >> 1]; const p = cam.project([m[0], W.at(m[0], m[1]), m[1]]); return p; }, under, what, info: () => ({ travel: lift.reduce((a, l) => a + l.gone, 0), step, dpr, trial: T, names: R?.names.count(), seen: () => R?.names.seen(), skier: man ? { on: man.i, at: man.to } : null, px: [canvas.width, canvas.height] }), cam, draw: (dt = 16) => { if (nameDue) seat(); return draw(dt, false); },
     dispose() { alive = false; cancelAnimationFrame(raf); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
   gl.clearColor(0, 0, 0, 1); size(); make(); light(); cam.go(home(), 0); cam.step(1); shine(0, true); trial(); return api;
