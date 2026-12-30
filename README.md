@@ -12,7 +12,7 @@ How icy or slushy every Deer Valley run is, on a 3D mountain. Free, no accounts.
 - `tools/map/`: how the run shapes were traced from aerial photos and measured, and how places, lift facts, and connecting trails were put together. After a change to the shapes run `trim.py`, then `edges.mjs`, so that no run is drawn over its neighbour
 - `tools/data/`: the jobs that fetched the terrain, photos, and test data. Write job names into `JOBS` and push to `data/run`; results land on `out/<job>`
 
-`npm test` runs the checks. `npm run build` makes `dist/`. A push to `main` goes live by itself.
+`npm test` runs the checks. `npm run build` makes `dist/`. A push to `main` goes live by itself on GitHub Pages. Vercel no longer builds this project: `deploymentEnabled` is off in `vercel.json`.
 
 ## The scale
 
