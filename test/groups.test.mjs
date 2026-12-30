@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ladder, groups } from '../src/groups.js';
+import { ladder, groups, face } from '../src/groups.js';
 
-const { spots } = JSON.parse(readFileSync(new URL('../public/data/spots.json', import.meta.url))), RANK = { lodge: 0, stay: 1, eat: 2, shop: 3, park: 4 }, rank = (s) => RANK[s.t], far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const { spots } = JSON.parse(readFileSync(new URL('../public/data/spots.json', import.meta.url))), rank = (s) => face(s.t), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 test('every place is behind exactly one badge, and badges keep their distance, at every zoom', () => {
   for (const kinds of [['lodge', 'stay', 'eat', 'shop', 'park'], ['eat'], ['stay', 'park']]) {

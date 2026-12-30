@@ -1,6 +1,8 @@
 // Which places share one badge. Everything here goes by distance on the ground, never by how the view is turned or slid, so a badge does not come and go while the
 // mountain moves; only a closer look opens a group, and it never takes a badge away again.
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Who speaks for a group: a lodge first, then a hotel, then what is usually inside one. */
+export const face = (kind) => ['lodge', 'stay', 'eat', 'shop', 'park'].indexOf(kind);
 
 /** The places in the order they get a badge of their own, each with the distance in metres from all before it. The next one is always (about) the farthest from those already
  * there; of several close together the main one (`rank` lowest) speaks for the rest. The distances only ever fall, so for any spacing the ones to show are the first few. */

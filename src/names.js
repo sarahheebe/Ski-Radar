@@ -3,10 +3,10 @@
 // Every place always has a badge: its own, or one it shares with its neighbours until the view comes closer.
 import { shape } from './gl.js';
 import { createWords, ROUND } from './words.js';
-import { ladder, groups } from './groups.js';
+import { ladder, groups, face } from './groups.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const LEVEL = [0, 1, 1, 3, 3], FACE = { lodge: 0, stay: 1, eat: 2, shop: 3, park: 4 }, CELL = 4, GHOST = 0.66;
+const LEVEL = [0, 1, 1, 3, 3], CELL = 4, GHOST = 0.66;
 
 export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [], rope = () => [1, 0, 3.2, 1], touch = false }) {
   const MAX = 1600, live = new Float32Array(MAX * 13), words = createWords(gl), { word } = words; let dpr = 1, n = 0;
@@ -39,7 +39,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   /** Which badges there are at this distance. Only the distance and the chosen kinds matter, not where the view points. */
   const G = { key: '', steps: [], gap: 0, n: -1 }; function gather(kinds) {
-    const key = kinds ? [...kinds].sort().join() : ''; if (key !== G.key) { G.key = key; G.n = -1; for (const i of dots) i.live = !!kinds?.has(i.badge); G.steps = ladder(dots.filter((i) => i.live), (i) => FACE[i.badge]); } if (!G.steps.length) return;
+    const key = kinds ? [...kinds].sort().join() : ''; if (key !== G.key) { G.key = key; G.n = -1; for (const i of dots) i.live = !!kinds?.has(i.badge); G.steps = ladder(dots.filter((i) => i.live), (i) => face(i.badge)); } if (!G.steps.length) return;
     const need = ((touch ? 40 : 34) * (1 + 1.3 * smooth(60, 82, cam.pitch))) / scale(cam.c.d);   /* seen from the side the ground is squeezed, so neighbours share sooner */
     if (need > G.gap * 1.06 || need < G.gap / 1.06) G.gap = need; else if (G.n >= 0) return; const { n: k, by } = groups(G.steps, G.gap); if (k === G.n) return; G.n = k; const size = new Map(); for (const l of by.values()) size.set(l, (size.get(l) ?? 0) + 1);
     for (const { s: i } of G.steps) { const l = by.get(i); i.main = l === i; if (!i.main) { i.from = l.p; i.lead = l; } if (i.a < 0.03) i.out = i.main ? 1 : 0; const z = size.get(i) ?? 1; if (z !== i.size && i.main && i.a > 0.5) i.bump = 1; i.size = z; }

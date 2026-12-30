@@ -147,13 +147,20 @@ function plot() { const e = $('card'), i = S.sel, D = S.D, c = e.querySelector('
 
 // ---- the clock
 function heat() { const c = $('heat'), D = S.D, w = c.clientWidth; if (!D || !w) return; const k = Math.min(2, devicePixelRatio || 1); c.width = w * k; c.height = 14 * k; const g = c.getContext('2d'), on = S.runs.filter((r) => ice.isOpen(D.status[r.idx])), gr = g.createLinearGradient(12 * k, 0, (w - 12) * k, 0), use = on.length ? on : S.runs; for (let h = 0; h < D.n; h++) { let p = 0, wet = 0; for (const r of use) { p += D.rp[r.idx * D.n + h]; wet += D.rc[r.idx * D.n + h] === 4; } gr.addColorStop(h / (D.n - 1), ice.css(ice.tint(p / use.length, wet > use.length / 2 ? 4 : 1, look))); } g.beginPath(); g.roundRect(0, 0, c.width, c.height, 7 * k); g.clip(); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); for (let h = 0; h < D.n; h++) if (ice.hourOf(D.t0 + h * H) === 0) { g.fillStyle = look === 'dark' ? 'rgba(6,12,28,.6)' : 'rgba(255,255,255,.95)'; g.fillRect((12 + ((w - 24) * h) / (D.n - 1)) * k - k, 0, 2 * k, c.height); } }
-new ResizeObserver(() => heat()).observe($('heat'));
+new ResizeObserver(() => { heat(); fitMarks(); }).observe($('heat'));
 $('legend').onclick = (e) => { e.stopPropagation(); const m = $('scale'); if (m.hidden) m.innerHTML = ice.SCALE.map(([a, b, w, t]) => `<div><b>${a === b ? a : `${a}–${b}`}</b><i style="background:${ice.css(ice.tint((a + b) / 20, 1, look))}"></i><span><strong>${w}</strong>${t}</span></div>`).join(''); m.hidden = !m.hidden; $('legend').setAttribute('aria-expanded', String(!m.hidden)); }; addEventListener('pointerdown', (e) => { if (!$('scale').hidden && !e.target.closest('#scale,#legend')) { $('scale').hidden = true; $('legend').setAttribute('aria-expanded', 'false'); } });
 /** Slush is only explained while some open run has it. */
 /** Lines on the time bar where the first lift opens and the last one closes, each day it covers. */
 let markKey = ''; function marks() {
   const D = S.D, box = $('marks'); if (!D) return; const end = D.t0 + (D.n - 1) * H, today = ice.dayKey(ms()), key = `${D.at}|${today}`; if (key === markKey) return; markKey = key; const o = []; let seen = '';
-  for (let t = day.midnight(D.t0); t <= end; t += 24 * H) { const d = ice.dayKey(t + 6 * H); if (d === seen) continue; seen = d; const s = day.span(D.lifts, t + 12 * H); if (!s) continue; for (const [k, x] of [['First lift', s.first], ['Last lift', s.last]]) { if (x.t < D.t0 || x.t > end) continue; const q = (x.t - D.t0) / (end - D.t0), left = k === 'First lift' ? q > 0.16 : q > 0.84; o.push(`<i style="--x:${q.toFixed(4)}" class="${d === today ? 'on ' : ''}${left ? 'wl' : 'wr'}" title="${k}: ${esc(x.n)}, ${day.at(x.t)}"><b><span>${k}</span> ${day.at(x.t)}</b></i>`); } } box.innerHTML = o.join('');
+  for (let t = day.midnight(D.t0); t <= end; t += 24 * H) { const d = ice.dayKey(t + 6 * H); if (d === seen) continue; seen = d; const s = day.span(D.lifts, t + 12 * H); if (!s) continue; for (const [k, x] of [['First lift', s.first], ['Last lift', s.last]]) { if (x.t < D.t0 || x.t > end) continue; const q = (x.t - D.t0) / (end - D.t0); o.push(`<i style="--x:${q.toFixed(4)}" class="${d === today ? 'on' : ''}" title="${k}: ${esc(x.n)}, ${day.at(x.t)}"><b><span>${k.slice(0, -5)}<em> lift</em> </span>${day.at(x.t)}</b></i>`); } } box.innerHTML = o.join(''); fitMarks();
+}
+/** The two labels of a day lean away from each other where there is room, and use fewer words where there is not. */
+function fitMarks() {
+  const box = $('marks'), l = [...box.querySelectorAll('.on')]; for (const few of ['', 'few', 'none']) {
+    box.dataset.words = few; l.forEach((e) => { const w = e.firstChild.offsetWidth, first = e.title.startsWith('First'), x = e.offsetLeft, left = first ? x + 19 >= w : x - 7 + w > box.clientWidth + 12; e.classList.toggle('wl', left); e.classList.toggle('wr', !left); });
+    const r = l.map((e) => e.firstChild.getBoundingClientRect()); if (r.length < 2 || r[0].right + 7 < r[1].left || r[1].right + 7 < r[0].left) return;
+  }
 }
 /** Tells the mountain which lifts run today, and which are turning at the hour shown. */
 let liftKey = ''; function liftsNow() { const D = S.D; if (!M || !D) return; const t = ms(), o = {}; for (const k in D.lifts ?? {}) { const l = D.lifts[k], open = day.runsNow(l); o[k] = { open, run: S.real ? day.turning(l, t) : open }; } const key = Object.entries(o).map(([k, v]) => k + +v.open + +v.run).join(); if (key === liftKey) return; liftKey = key; M.lifts(D.lifts ? o : null); }
