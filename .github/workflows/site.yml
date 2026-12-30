@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 12
     environment:
       name: github-pages
-      url: ${{ steps.go.outputs.page_url }}
+      url: ${{ steps.go.outputs.page_url || steps.again.outputs.page_url }}
     env:
       BASE: /${{ github.event.repository.name }}
       SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
@@ -50,7 +50,14 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" record
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
+      # now and then GitHub does not find the package it stored a second ago; then wait and try once more
       - id: go
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: steps.go.outcome == 'failure'
+        run: sleep 30
+      - id: again
+        if: steps.go.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - name: Say so when the numbers are more than six hours old
         if: steps.now.outputs.old == 'true'
