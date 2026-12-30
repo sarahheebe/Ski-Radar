@@ -1,0 +1,25 @@
+gfs_hrrr 6 1752 time 1752, temperature_2m 1752, relative_humidity_2m 1752, dew_point_2m 1752, precipitation 1752, surface_pressure 1752, cloud_cover 1752, shortwave_radiation 1752, wind_speed_10m 1752, wind_direction_10m 1752
+gfs_seamless 6 1752 time 1752, temperature_2m 1752, relative_humidity_2m 1752, dew_point_2m 1752, precipitation 1752, surface_pressure 1752, cloud_cover 1752, shortwave_radiation 1752, wind_speed_10m 1752, wind_direction_10m 1752
+ncep_nbm_conus 6 1752 time 1752, temperature_2m 1752, relative_humidity_2m 1752, dew_point_2m 1752, precipitation 1752, surface_pressure 0, cloud_cover 1752, shortwave_radiation 1752, wind_speed_10m 1752, wind_direction_10m 1752
+ecmwf_ifs 6 1752 time 1752, temperature_2m 1752, relative_humidity_2m 1752, dew_point_2m 1752, precipitation 1752, surface_pressure 1752, cloud_cover 1752, shortwave_radiation 1752, wind_speed_10m 1752, wind_direction_10m 1752
+ecmwf_ifs025 6 1752 time 1752, temperature_2m 1752, relative_humidity_2m 1752, dew_point_2m 1752, precipitation 1752, surface_pressure 1752, cloud_cover 1752, shortwave_radiation 1752, wind_speed_10m 1752, wind_direction_10m 1752
+noaa_goes16 400 https://satellite-api.open-meteo.com/v1/archive?latitude=40.6379,40.6205,40.6128,40.619,40.6135,40.6235&longitude=-111.4
+noaa_goes18 TypeError: fetch failed https://satellite-api.open-meteo.com/v1/archive?latitude=40.6379,40.6205,40.6128,40.619,40.6135,40.6235&longitude=-111.4
+satellite_radiation_seamless 0
+snotel [
+  [ 'PREC', 1729 ],
+  [ 'SNWD', 1729 ],
+  [ 'TOBS', 1729 ],
+  [ 'WTEQ', 1729 ]
+]
+file:///home/runner/work/Ski-Radar/Ski-Radar/tools/data/winter25.mjs:5
+const get = async (u) => { for (let k = 0; ; k++) { const r = await fetch(u, { signal: AbortSignal.timeout(120e3) }).catch((e) => ({ ok: false, status: String(e) })); if (r.ok) return r; if (k > 3) throw new Error(`${r.status} ${u.slice(0, 120)}`); await new Promise((q) => setTimeout(q, 15e3)); } };
+                                                                                                                                                                                                            ^
+
+Error: TypeError: fetch failed https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=UTMFS&data=tmpf&data=dwpf&data=relh&data=sknt&data=gus
+    at get (file:///home/runner/work/Ski-Radar/Ski-Radar/tools/data/winter25.mjs:5:205)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/runner/work/Ski-Radar/Ski-Radar/tools/data/winter25.mjs:10:57
+
+Node.js v24.24.0
+exit 1
