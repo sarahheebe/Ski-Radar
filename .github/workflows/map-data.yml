@@ -42,5 +42,5 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp /tmp/log.txt /tmp/out/log.txt 2>/dev/null || true
-          cd /tmp/out && git init -q -b out && git add -A && git -c user.name=ski-radar-data -c user.email=actions@github.com commit -qm "Data: ${{ matrix.job }}"
+          cd /tmp/out && echo '{"git":{"deploymentEnabled":false}}' > vercel.json && git init -q -b out && git add -A && git -c user.name=ski-radar-data -c user.email=actions@github.com commit -qm "Data: ${{ matrix.job }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "out:refs/heads/out/${{ matrix.job }}"

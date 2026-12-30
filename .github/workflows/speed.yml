@@ -17,5 +17,5 @@ jobs:
       - run: mkdir -p /tmp/out && OUT=/tmp/out python -u tools/data/speed.py 2>&1 | tee /tmp/out/log.txt
       - if: always()
         run: |
-          cd /tmp/out && git init -q -b out && git add -A && git -c user.name=ski-radar-data -c user.email=actions@github.com commit -qm "Speed check"
+          cd /tmp/out && echo '{"git":{"deploymentEnabled":false}}' > vercel.json && git init -q -b out && git add -A && git -c user.name=ski-radar-data -c user.email=actions@github.com commit -qm "Speed check"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "out:refs/heads/out/speed"
