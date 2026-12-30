@@ -1,0 +1,57 @@
+# Publishes Ski Radar on GitHub Pages: the page and the ice on every run, worked out anew each time.
+# Every 20 minutes while people ski (6 a.m. to 6 p.m. in Utah, 7 to 7 in summer time) and once an hour at night: 48 times a day.
+name: Publish the site
+on:
+  schedule:
+    - cron: '7,27,47 13-23,0 * * *'
+    - cron: '37 1-12 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    env:
+      BASE: /${{ github.event.repository.name }}
+      SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      NOW: file
+      RECORD: /tmp/record
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Fetch what earlier runs wrote down
+        run: |
+          mkdir -p "$RECORD"
+          if git ls-remote --exit-code origin refs/heads/record > /dev/null; then
+            git fetch -q --depth 1 origin record && git archive FETCH_HEAD | tar -x -C "$RECORD"
+          fi
+      - run: npm run build
+      - name: Work out the ice
+        id: now
+        run: node tools/site/now.mjs
+      - name: Write it down for the next run
+        run: |
+          cd "$RECORD" && echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          rm -rf .git && git init -q -b record && git add -A
+          git -c user.name=ski-radar -c user.email=actions@github.com commit -qm "Grooming, readings, and the state of the snow"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" record
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+      - id: go
+        uses: actions/deploy-pages@v5
+      - name: Say so when the numbers are more than six hours old
+        if: steps.now.outputs.old == 'true'
+        run: echo "::error::The weather services have not answered for more than six hours." && exit 1

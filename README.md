@@ -1,17 +1,18 @@
 # Ski Radar
 
-How icy or slushy every Deer Valley run is, on a 3D mountain. Free, no accounts. Live at https://ski-radar.vercel.app
+How icy or slushy every Deer Valley run is, on a 3D mountain. Free, no accounts. Live at https://sarahheebe.github.io/Ski-Radar/
 
 - `src/`: the page. `main.js` is the list, cards, and clock, `go.js` the directions, `scene.js` and `shaders.js` the 3D mountain
 - `src/route.js`: finds the way: only open lifts and runs, timed, for a level, around ice if asked
 - `src/names.js`, `words.js`, `groups.js`: names and places on the mountain: where they sit, how they move, and which places share a badge
 - `src/camera.js`, `wheel.js`: moving the view by mouse, trackpad, and touch; `src/glide.js`: how buttons move; `src/skier.js`: the skier, on the mountain and on the graphs
-- `api/now.js`: everything the page shows, worked out at most every 20 minutes
+- `.github/workflows/site.yml` and `tools/site/now.mjs`: GitHub works out the ice 48 times a day, every 20 minutes from 6 a.m. to 6 p.m. and once an hour at night, and publishes the page with the numbers as a file, `now.json`. The grooming of the last days, the stations' readings, and the state of the snow are carried over on the branch `record`
+- `api/now.js`: everything the page shows when it is served from Vercel instead, worked out at most every 20 minutes for all visitors together (the last answer is shared through the runtime cache)
 - `lib/model/`: weather at any spot (`weather.js`), the snow surface layer by layer (`snow.js`), what skis and groomers do to it (`ice.js`), sun and moon (`sun.js`)
 - `tools/map/`: how the run shapes were traced from aerial photos (`trace.py`, `edges2.py`), steadied and led back to the mapped line where the photo is unclear (`shape.py`), and measured (`blind.py`, `readings/`), and how places, lift facts, and connecting trails were put together. After a change to the shapes run `export1.py`, `export2.py`, `export3.py`, `liftfacts.py`, `trim.py`, `edges.mjs`, and `joins.py`, in that order. `parts.json` keeps the numbering of the stretches, which saved snow and pages opened earlier go by
 - `tools/data/`: the jobs that fetched the terrain, photos, and test data. Write job names into `JOBS` and push to `data/run`; results land on `out/<job>`
 
-`npm test` runs the checks. `npm run build` makes `dist/`. A push to `main` goes live by itself.
+`npm test` runs the checks. `npm run build` makes `dist/`. A push to `main` goes live by itself on GitHub Pages. Vercel no longer builds this project: `deploymentEnabled` is off in `vercel.json`.
 
 ## The scale
 
