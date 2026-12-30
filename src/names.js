@@ -107,7 +107,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   }
 
   // ---- drawing: each piece is a small picture at a spot on the mountain, moved from there by so many pixels
-  const quad = (p, a, x, y, w, h, u, r = 0) => { if (n >= MAX || a < 0.01) return; live.set([p[0], p[1], p[2], Math.min(1, a), x * dpr, y * dpr, w * dpr, h * dpr, u[0], u[1], u[2], u[3], r], n * 13); n++; }, part = (u, a, b) => [mix(u[0], u[2], a), u[1], mix(u[0], u[2], b), u[3]];
+  let here = null; const quad = (p, a, x, y, w, h, u, r = 0) => { if (n >= MAX || a < 0.01) return; live.set([p[0], p[1], p[2], Math.min(1, a), x * dpr, y * dpr, w * dpr, h * dpr, u[0], u[1], u[2], u[3], r], n * 13); n++; }, part = (u, a, b) => [mix(u[0], u[2], a), u[1], mix(u[0], u[2], b), u[3]];
   function name(i) {
     const q = look(i, i.at, true); if (!q) return; i.turn = q.turn; const g = i.g; if (!g) { const s = word(i.text, i.kind, i.seen >= frame - 1); if (!s) { i.a = 0.02; return; } i.seen = frame; quad(q.m, i.a, -Math.sin(q.turn) * q.o, Math.cos(q.turn) * q.o, s.w, s.h, s.uv, q.turn); return; } const B = word(i.text, i.loud), high = rise(i, q.o); if (g.still) { quad(q.m, i.f, 0, high, B.w, B.h, B.uv); return; }
     // in motion the name is a ribbon: each letter leans its own way and the next one starts where it ends, so they never bunch up
@@ -129,7 +129,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     for (const i of D) if (i.h < 0.01) { const s = words.badge(i.badge), k = 0.55 + 0.45 * smooth(0, 1, i.a); quad(i.P, i.A, 0, 0, s.w * k, s.h * k, s.uv); number(i, k); }
     for (const i of D) if (i.ta > 0.01) { const s = word(i.text, 'spot', i.seen >= frame - 1); if (!s) { i.ta = 0.02; continue; } i.seen = frame; quad(i.P, i.ta * i.A, i.side * (ROUND.rest + 1 + s.tw / 2 + (i.side > 0 && i.size > 1 ? 7 : 2)), 0, s.w, s.h, s.uv); }
     for (const i of pins) if (i.a > 0.01) { const s = words.pin(i.badge, i.long ? i.text : ''); quad(i.p, i.a, s.cx, 13, s.w, s.h, s.uv); }
-    for (const i of D) if (i.h >= 0.01 && !i.over) rolled(i); for (const i of line) if (i.g) name(i); for (const i of D) if (i.h >= 0.01 && i.over) rolled(i);
+    for (const i of D) if (i.h >= 0.01 && !i.over) rolled(i); for (const i of line) if (i.g) name(i); for (const i of D) if (i.h >= 0.01 && i.over) rolled(i); if (here) { const s = words.here(); quad(here, 1, 0, 0, s.w, s.h, s.uv); }
   }
   /** Moves everything on and draws it. Returns true while anything is still in motion. */
   function draw(dt, U, still) {
@@ -155,5 +155,5 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   const apart = (id) => { const s = dots.find((i) => i.id === id); return s ? Math.min(...dots.filter((i) => i !== s).map((i) => Math.hypot(i.x - s.x, i.y - s.y))) : 1e9; };
   /** What is in the window now, for tests. */
   const seen = () => [...flat, ...line].filter((i) => i.on || i.hot).map((i) => { const q = i.seats ? look(i, i.at, true) : null, p = q ? q.p : i.p && cam.project(i.p); return { k: i.lift ? 'lift' : i.kind === 'peak' || i.kind === 'lodge' ? i.kind : 'run', id: i.run ?? i.text, t: i.text, at: i.at, hot: i.hot, dim: i.dim, turn: q?.turn ?? 0, wave: i.g ? [...i.g.h] : null, x: q?.x ?? p?.[0], y: q?.y ?? p?.[1] }; }).concat(dots.filter((i) => i.live && i.main).map((i) => { const p = cam.project(i.p); return { k: 'spot', id: i.id, t: i.text, short: !i.say, size: i.size, a: i.A, hot: i.hot, x: p?.[0], y: p?.[1] }; }));
-  return { reset(k, dark) { dpr = k; words.reset(Math.min(4, k * 2), dark); /* letters are kept at twice the sharpness of the screen, so that they stay crisp when they lie at an angle */ }, choose, draw, under, ends, apart, seen, place: (id) => dots.find((i) => i.id === id)?.p, count: () => line.filter((i) => i.on && i.run !== undefined).length };
+  return { /** Where the reader stands, or null. */ me(p) { here = p; }, reset(k, dark) { dpr = k; words.reset(Math.min(4, k * 2), dark); /* letters are kept at twice the sharpness of the screen, so that they stay crisp when they lie at an angle */ }, choose, draw, under, ends, apart, seen, place: (id) => dots.find((i) => i.id === id)?.p, count: () => line.filter((i) => i.on && i.run !== undefined).length };
 }

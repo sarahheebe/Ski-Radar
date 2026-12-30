@@ -4,7 +4,7 @@ import { perspective, lookAt, multiply } from './gl.js';
 import { hand } from './wheel.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180, turn = (d) => ((((d % 360) + 540) % 360) - 180);
-const BOX = [-1500, -100, 6900, 6600], NEAR = 230, FAR = 15000, STEEP = [1.5, 82];
+const BOX = [-1500, -100, 6900, 6600], NEAR = 230, STEEP = [1.5, 82]; let FAR = 15000;
 
 export function createCamera({ canvas, W, still, onStart }) {
   const c = { x: 2700, z: 2900, d: 9000, az: 0, pol: 58, y: 2450 }, size = [1, 1], inset = { l: 0, r: 0, t: 0, b: 0 }, now = { l: 0, r: 0, t: 0, b: 0 };
@@ -62,6 +62,8 @@ export function createCamera({ canvas, W, still, onStart }) {
   }
   function end(e) { if (!P.has(e.pointerId)) return null; P.delete(e.pointerId); const t = tap; tap = null; if (P.size === 1) { mode = 'pan'; at = [...P.values()][0]; grab = hit(...at); vx = vz = 0; } else if (!P.size) { if (mode !== 'pan' || performance.now() - stop > 60 || still) vx = vz = 0; mode = null; } const quick = t && e.timeStamp - t.t < 700; if (quick && !t.twice) lastTap = { x: t.x, y: t.y, at: e.timeStamp }; return quick ? t : null; }
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  // the computer's own double-click speed counts as well, since some people set it slower
+  canvas.addEventListener('mousedown', (e) => { if (e.detail === 2 && !e.button && P.size === 1 && mode === 'pan' && tap && !tap.twice) { mode = tap.mode = 'orbit'; tap.twice = true; lastTap = null; } });
   // two fingers on a trackpad slide the mountain, a pinch zooms, a twist turns it where the browser tells (Safari); with Option or Shift two fingers tilt and turn. A mouse wheel zooms.
   const read = hand(); let twist = null, grip = null, last = -1e9; const begin = () => { fly = aim = lure = null; vx = vz = spin = lean = 0; if (pitch < c.pol) c.pol = pitch; onStart?.(); };
   /** Moves the ground with two fingers. The spot taken hold of stays under them; when it has slid out of reach another one is taken. */
@@ -108,7 +110,7 @@ export function createCamera({ canvas, W, still, onStart }) {
     },
     fit(bx, pol, az = 0) { const fw = Math.max(200, size[0] - inset.l - inset.r), fh = Math.max(160, size[1] - inset.t - inset.b), f = clamp(38 * (fw / fh < 1 ? 1.18 : 1), 30, 50) * RAD, k = 1 / (2 * Math.tan(f / 2)), co = Math.abs(Math.cos(az * RAD)), s = Math.abs(Math.sin(az * RAD)), w = (bx[2] - bx[0]) * co + (bx[3] - bx[1]) * s, d = (bx[2] - bx[0]) * s + (bx[3] - bx[1]) * co; return Math.max((w * size[1] * k) / fw, ((d * Math.cos(pol * RAD) + 260 * Math.sin(pol * RAD)) * size[1] * k) / fh); },
 /** Heads for a tilt, distance or heading while a slider is being dragged. */
-    aim(o) { fly = null; vx = vz = zoom = 0; if (pitch < c.pol && o.pol == null) c.pol = pitch; aim = { ...aim, ...o }; if (aim.pol != null) aim.pol = clamp(aim.pol, ...STEEP); if (aim.d) aim.d = clamp(aim.d, NEAR, FAR); moving = true; api.wake?.(); }, near: NEAR, far: FAR,
+    aim(o) { fly = null; vx = vz = zoom = 0; if (pitch < c.pol && o.pol == null) c.pol = pitch; aim = { ...aim, ...o }; if (aim.pol != null) aim.pol = clamp(aim.pol, ...STEEP); if (aim.d) aim.d = clamp(aim.d, NEAR, FAR); moving = true; api.wake?.(); }, near: NEAR, get far() { return FAR; }, /** How far back anyone can stand: farther in a tall, narrow window, so that all of the resort fits. */ limit(v) { FAR = v; },
   };
   return api;
 }

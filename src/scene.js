@@ -65,7 +65,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
     stateDue = nameDue = true; lightKey = '';
   }
   /** The names, on their own sheet. */
-  let labels = null; const label = () => { const n = createNames({ gl: top, prog: program(top, G.nameV, G.nameF, 'name'), runs, places, lifts: lift, W, cam, spots, rope: ropes, touch: small }); n.reset(sharp, dark); return n; };
+  let labels = null, mine = null; const label = () => { const n = createNames({ gl: top, prog: program(top, G.nameV, G.nameF, 'name'), runs, places, lifts: lift, W, cam, spots, rope: ropes, touch: small }); n.reset(sharp, dark); n.me(mine); return n; };
 
   // ---- light and colour for a moment in time
   let moment = { el: 30, az: 180, real: false }, air = { x: 0, z: 0, vx: 0, vz: 0, snow: 0, rain: 0, on: false, m: [0, 0, 0], was: null };
@@ -174,7 +174,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
   }
   /** Keeps movement smooth: if pictures come too slowly, draw a little less. */
   function pace(dt) { if (force >= 0) return; times.push(dt); if (times.length < 30) return; const s = times.slice().sort((a, b) => a - b), mid = s[15], slow = s[25]; times.length = 0; if ((mid > 23 || slow > 40) && step < STEPS.length - 1) { if (++bad >= 1) { bad = 0; step++; good = -99; size(); } } else bad = 0; void good; }
-  function size() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, q = ratios(); if (q !== ratio) { ratio = q; sharp = Math.min(3, q); labels?.reset(sharp, dark); nameDue = true; } const k = Math.min(ratio, STEPS[step][0]), sw = Math.round(w * sharp), sh = Math.round(h * sharp), blank = sheet.width !== sw || sheet.height !== sh; if (blank) { sheet.width = sw; sheet.height = sh; } cam.size[0] = w; cam.size[1] = h; dpr = k; const pw = Math.round(w * dpr), ph = Math.round(h * dpr); const wiped = canvas.width !== pw || canvas.height !== ph; if (wiped) { canvas.width = pw; canvas.height = ph; } if (R && (wiped || blank)) { cam.build(); draw(0, true); /* a new size wipes both sheets, so the picture is drawn again in the same moment and nothing flashes */ } wake(); }
+  function size() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, q = ratios(); if (q !== ratio) { ratio = q; sharp = Math.min(3, q); labels?.reset(sharp, dark); nameDue = true; } const k = Math.min(ratio, STEPS[step][0]), sw = Math.round(w * sharp), sh = Math.round(h * sharp), blank = sheet.width !== sw || sheet.height !== sh; if (blank) { sheet.width = sw; sheet.height = sh; } cam.size[0] = w; cam.size[1] = h; cam.limit(w < h * 0.75 ? 19000 : 15000); dpr = k; const pw = Math.round(w * dpr), ph = Math.round(h * dpr); const wiped = canvas.width !== pw || canvas.height !== ph; if (wiped) { canvas.width = pw; canvas.height = ph; } if (R && (wiped || blank)) { cam.build(); draw(0, true); /* a new size wipes both sheets, so the picture is drawn again in the same moment and nothing flashes */ } wake(); }
   /** Times a few hidden pictures at a demanding spot, and starts at the sharpest step this machine can hold. */
   function trial() {
     /* the skier is painted once out of sight, so that he is there at once when he is called */ if (!man && runs.length) { man = { i: -2, L: mainLine(runs.find((r) => r.lines.length)), q: 0.5, to: 0.5, s: 1 }; draw(0, false); man = null; }
@@ -217,9 +217,11 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
 
   /** The distance from which two places `m` metres apart have room for a badge each. */
   const lone = (m) => (m * cam.size[1]) / (2 * Math.tan(cam.fov / 2) * (small ? 40 : 34)) / 1.12;
-  const home = (pol = 60) => { const [w, h] = cam.size, tall = w - cam.inset.l - cam.inset.r < h - cam.inset.t - cam.inset.b, bx = tall ? [700, 300, 4700, 5600] : [-1250, 200, 6500, 6200]; return { x: tall ? 2650 : 2700, z: 2950, az: 0, pol, d: clamp(cam.fit(bx, pol) * 1.02, 4200, 15000) }; };
+  const every = runs.flatMap((r) => (r.lines.length ? r.lines.map((L) => L.p) : [r.axis])).flatMap((P) => P.filter((_, k) => k % 5 === 0 || k === P.length - 1).map((p) => [p[0], W.at(p[0], p[1]), p[1]]));
+  /** The view it opens with. A tall window looks from the northeast, the way the resort is longest from top to bottom, so that every run is on the screen. */
+  const home = (pol = 60) => { const [w, h] = cam.size, tall = w - cam.inset.l - cam.inset.r < (h - cam.inset.t - cam.inset.b) * 0.9; if (tall) return cam.frame(every, 44, 64, 14, 22); return { x: 2700, z: 2950, az: 0, pol, d: clamp(cam.fit([-1250, 200, 6500, 6200], pol) * 1.02, 4200, 15000) }; };
   const api = {
-    state, light, get dusk() { return U.uNight; }, resize: size, invalidate: wake, pose: () => ({ pol: cam.c.pol, az: cam.c.az, d: cam.c.d }), near: cam.near, far: cam.far, colors() { stateDue = true; wake(); },
+    state, light, get dusk() { return U.uNight; }, resize: size, invalidate: wake, pose: () => ({ pol: cam.c.pol, az: cam.c.az, d: cam.c.d }), near: cam.near, get far() { return cam.far; }, colors() { stateDue = true; wake(); },
     /** A spot on a lift's loop, 0 to 1, as the chairs travel it. */ chairAt(l, u) { const { path, N } = R.L, i = Math.floor(u * N) % N, o = (l.row * N * 2 + 2 * i) * 4; return [path[o] + path[o + 4] * U.uL[2], path[o + 2] + U.uL[1], path[o + 1] + path[o + 5] * U.uL[2]]; },
     select(i) { sel = i; U.uSel = i >= 0 ? i : -9; U.uFocus = i >= 0 && !all ? 1 : 0; nameDue = true; wake(); }, hover(i) { if (i === hov) return; hov = i; U.uHov = i >= 0 ? i : -9; nameDue = true; wake(); }, show(o) { ({ shown = shown, open = open, area = area, quiet = quiet, kinds = kinds, spot = spot, onWay = onWay, liftsFirst = liftsFirst } = o); nameDue = true; wake(); }, hoverSpot(id) { if (id === hovS) return; hovS = id; nameDue = true; wake(); },
     selectLift(k) { selL = k; if (k >= 0) hovL = -1; nameDue = true; wake(); }, hoverLift(k) { if (k === hovL) return; hovL = k; nameDue = true; wake(); }, liftOf: (key) => lift.findIndex((l) => l.k === key), lift: (row) => lift[row],
@@ -231,6 +233,7 @@ export function createScene({ canvas, W, runs, places, spots = [], small, still,
     intro() { const h = home(); cam.go(still ? h : { ...h, d: h.d * 1.28, pol: 66, az: -14 }, 0); cam.step(1); if (!still) cam.go(h, 3000, true); wake(); }, insets(o) { Object.assign(cam.inset, o); wake(); }, /** `s` tells for each lift whether it runs today and whether it is turning at this moment. */
     lifts(s) { let was = lift.map((l) => +l.open).join(''); lift.forEach((l) => { const x = s?.[l.k]; l.open = s ? !!x?.open : true; l.run = s ? !!x?.run : true; }); if (was !== lift.map((l) => +l.open).join('')) R?.relabel(); wake(); },
     /** Draws a way over the mountain with its two ends, or takes it away. */
+    /** The dot that shows where someone is, and the run under it. */ me(p) { mine = p ? [p.x, W.at(p.x, p.y) + 5, p.y] : null; labels?.me(mine); wake(); }, runAt: (x, y, r) => find(x, y, r), flyMe(p) { cam.go({ x: p.x, z: p.y, d: clamp(cam.c.d, 900, 1700), pol: clamp(cam.c.pol, 40, 60) }, 1000); wake(); },
     route(list, names) { layWay(list); wayNames = names ?? wayNames; const p = list?.length ? [list[0].pts[0], list[list.length - 1].pts[list[list.length - 1].pts.length - 1]] : [null, null]; labels?.ends(...p, wayNames); if (!list && man?.i === 'way') man = null; nameDue = true; wake(); },
     /** Puts the skier a share `q` along a whole way; `L` is its line, with heights where it hangs from a cable. */
     follow(L, q) { if (!L) { if (man?.i === 'way') man = null; } else if (man?.i === 'way' && man.L === L) man.to = q; else man = { i: 'way', L, q, to: q, s: 0 }; nameDue = true; wake(); },

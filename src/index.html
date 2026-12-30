@@ -30,13 +30,14 @@
 <aside id="side" class="glass side" aria-label="Runs, lifts, places, and directions">
   <div class="grab" id="grab" aria-hidden="true"><i></i></div>
   <header class="top">
-    <button class="ic" id="toggle" aria-label="Show or hide the list" aria-expanded="true" aria-controls="sidebody"><svg><use href="#i-side"/></svg></button>
+    <button class="ic two" id="toggle" aria-label="Show or hide the list" aria-expanded="true" aria-controls="sidebody"><svg class="grow"><use href="#i-grow"/></svg><svg class="shrink"><use href="#i-shrink"/></svg></button>
     <h1>Ski Radar</h1>
+    <button class="ic" id="keyb" aria-label="What the colors mean" aria-expanded="false" aria-controls="scale"><i class="keyi"></i></button>
     <button class="ic" id="more" aria-label="Settings" aria-expanded="false" aria-controls="menu"><svg><use href="#i-gear"/></svg></button>
   </header>
   <div id="sidebody" class="sidebody">
     <div id="wx" class="wx"></div>
-    <div id="tabbar" class="tabbar"><div class="tabs" role="tablist" aria-label="Look for"><button role="tab" data-tab="runs" aria-selected="true" aria-controls="list">Runs</button><button role="tab" data-tab="lifts" aria-selected="false" aria-controls="list">Lifts</button><button role="tab" data-tab="spots" aria-selected="false" aria-controls="list">Places</button><button role="tab" data-tab="go" aria-selected="false" aria-controls="trip">Directions</button></div></div>
+    <div id="tabbar" class="tabbar"><div class="tabs" role="tablist" aria-label="Look for"><button role="tab" data-tab="runs" aria-selected="true" aria-controls="list">Runs</button><button role="tab" data-tab="lifts" aria-selected="false" aria-controls="list">Lifts</button><button role="tab" data-tab="spots" aria-selected="false" aria-controls="list">Places</button><button role="tab" data-tab="go" aria-selected="false" aria-controls="trip">Directions</button></div><button class="ic" id="seek" aria-label="Search" aria-expanded="false" aria-controls="q"><svg><use href="#i-search"/></svg></button></div>
     <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
     <div id="kinds" class="kinds" role="group" aria-label="Kinds of places"></div>
     <div class="way" id="way">
@@ -50,7 +51,7 @@
     </div>
     <div class="chips forruns" role="group" aria-label="Filter runs">
       <button class="chip" data-f="open" aria-pressed="true">Open</button><button class="chip" data-f="groomed" aria-pressed="false">Groomed</button>
-      <button class="chip sq" data-d="0" aria-pressed="false" aria-label="Green runs"><svg><use href="#d-0"/></svg></button><button class="chip sq" data-d="1" aria-pressed="false" aria-label="Blue runs"><svg><use href="#d-1"/></svg></button><button class="chip sq" data-d="3" aria-pressed="false" aria-label="Black runs"><svg><use href="#d-3"/></svg></button><button class="chip sq" data-f="fav" aria-pressed="false" aria-label="My runs"><svg><use href="#i-star"/></svg></button>
+      <button class="chip sq" data-d="0" aria-pressed="false" aria-label="Green runs"><svg><use href="#d-0"/></svg></button><button class="chip sq" data-d="1" aria-pressed="false" aria-label="Blue runs"><svg><use href="#d-1"/></svg></button><button class="chip sq" data-d="3" aria-pressed="false" aria-label="Black runs"><svg><use href="#d-3"/></svg></button><button class="chip sq" data-f="fav" aria-pressed="false" aria-label="My runs"><svg><use href="#i-star"/></svg></button><button class="chip" id="capb" aria-expanded="false" aria-controls="cap">Ice up to <b>100%</b></button>
     </div>
     <label class="cap forruns"><span>Ice up to <b id="capv">100%</b></span><input id="cap" type="range" min="0" max="100" step="1" value="100" aria-label="Most ice to show, in percent"></label>
     <div class="lhead"><button id="area" class="area" hidden aria-label="Show every mountain again"><span></span><svg><use href="#i-close"/></svg></button><span id="count"></span><label class="sort forruns"><span class="sr">Order</span><select id="sort"><option value="mountain">By mountain</option><option value="least">Least ice</option><option value="most">Most ice</option><option value="wet">Most slush</option><option value="name">A to Z</option></select></label></div>
@@ -72,7 +73,9 @@
 <div id="time" class="glass time"><div class="in" id="timein">
   <button id="now" class="nowb">Now</button>
   <div class="slot"><div class="say"><output id="when" for="t"></output><span id="cond" class="cond"></span><span id="runs" class="runs" hidden><em>Ski runs </em>open</span><span id="day" class="day"></span></div><div class="track"><canvas id="heat" aria-hidden="true"></canvas><div id="marks" class="marks"></div><input id="t" type="range" min="0" max="60" step="0.25" value="12" aria-label="Time"></div></div>
-</div><button id="clock" class="clock" aria-controls="timein" aria-expanded="true"><span id="clockt"></span><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="13.500"/><path d="M22 11.500v1.600M32.500 22h-1.600M22 32.500v-1.600M11.500 22h1.600" class="tk"/><path id="hh" d="M22 22v-6"/><path id="mm" d="M22 22v-9"/></svg></button></div>
+</div><button id="clock" class="clock" aria-controls="timein" aria-expanded="true"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="13.500"/><path d="M22 11.500v1.600M32.500 22h-1.600M22 32.500v-1.600M11.500 22h1.600" class="tk"/><path id="hh" d="M22 22v-6"/><path id="mm" d="M22 22v-9"/></svg></button></div>
+
+<button id="me" class="glass spotme" aria-label="Where am I?" aria-pressed="false"><svg><use href="#i-here"/></svg></button>
 
 <div class="tools">
   <div class="glass scale" id="scale" hidden></div>
@@ -91,7 +94,8 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-logo" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/><path d="M10 44 25 22l7 9 6-8 16 21a28 28 0 0 1-44 0Z" fill="currentColor"/><path class="sweep" d="M32 32 32 4A28 28 0 0 1 56.2 18Z" fill="currentColor" opacity=".45"/></symbol>
-<symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 5v14" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-grow" viewBox="0 0 24 24"><path d="M14.500 4.500h5v5M19.300 4.700l-5.800 5.800M9.500 19.500h-5v-5M4.700 19.300l5.800-5.800" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M18.500 10.500h-5v-5M13.700 10.300l5.800-5.800M5.500 13.500h5v5M10.300 13.700l-5.800 5.800" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.29 5.16 10.46 2.78 13.54 2.78 13.71 5.16 15.63 5.95 17.44 4.39 19.61 6.56 18.05 8.37 18.84 10.29 21.22 10.46 21.22 13.54 18.84 13.71 18.05 15.63 19.61 17.44 17.44 19.61 15.63 18.05 13.71 18.84 13.54 21.22 10.46 21.22 10.29 18.84 8.37 18.05 6.56 19.61 4.39 17.44 5.95 15.63 5.16 13.71 2.78 13.54 2.78 10.46 5.16 10.29 5.95 8.37 4.39 6.56 6.56 4.39 8.37 5.95Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="#f5b52e"/><path d="M12 3.200v2.300M12 18.500v2.300M3.200 12h2.300M18.500 12h2.300M5.800 5.800l1.600 1.600M16.600 16.600l1.600 1.600M18.200 5.800l-1.600 1.600M7.400 16.600l-1.600 1.600" stroke="#f5b52e" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-gold" viewBox="0 0 24 24"><path d="M6.800 16.500a5.200 5.200 0 0 1 10.400 0Z" fill="#f08a1d"/><path d="M12 5.200v2.600M4.700 8.900l1.800 1.700M19.300 8.900l-1.800 1.700M2.800 16.500h18.400M7 20h10" stroke="#f08a1d" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
@@ -124,7 +128,7 @@
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.700 6.500v11M15.300 6.500v11" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 19V5.500M4.800 8.700 8 5.500l3.200 3.200M16 5v13.500M12.800 15.300l3.200 3.200 3.200-3.200" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13.300" cy="4.700" r="1.900" fill="currentColor"/><path d="M12.600 8.600 10.800 14l3.300 2.600.900 4.200M10.800 14l-1.100 3.600-2.600 3M12.600 8.600 9.100 10.200l-1 3M12.600 8.600l2 2.900 2.800.700" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-here" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.900"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></symbol>
+<symbol id="i-here" viewBox="0 0 24 24"><path d="M19.900 4.700a.7.7 0 0 0-.9-.6L3.900 10.300a.9.9 0 0 0 .1 1.700l6.300 1.700 1.700 6.300a.9.9 0 0 0 1.700.1Z" fill="var(--sf,none)" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></symbol>
 <symbol id="i-groom" viewBox="0 0 24 24"><path d="M5 18V8.5M9.7 18V6M14.3 18V6M19 18V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="d-0" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#1d9a58"/></symbol>
 <symbol id="d-1" viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.4" fill="#2273dd"/></symbol>

@@ -5,6 +5,7 @@ import { network, route } from './route.js';
 import { kindOf, rank, say } from './spots.js';
 import { skier } from './skier.js';
 import { size } from './size.js';
+import { local, away } from './here.js';
 import { liftIcon } from './holds.js';
 import { along } from './world.js';
 
@@ -12,7 +13,6 @@ import { along } from './world.js';
 export const LV = [['beginner', 'Beginner', 0], ['intermediate', 'Intermediate', 1], ['advanced', 'Advanced', 3], ['expert', 'Expert', 4]];
 const H = 3600e3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fold = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), SIDE = { l: 57, r: 21 };
 /** A phone's position in metres on this map; good to half a metre over the whole resort. */
-const local = (la, lo) => { const e = lo + 111.48, n = la - 40.62; return [2900.16 + 84583.45 * e + 607.4 * n, 2714.04 + 455.24 * e - 110982.83 * n]; };
 
 export function createGo(X) {
   if (!LV.some((l) => l[0] === X.S.go.level)) X.S.go.level = 'intermediate'; const { S, $, svg, badge, esc, put, dist, drop, alt, ms, phone, toast } = X, G = S.go; let net = null, res = null, field = null, on = false, now = 0, out = false, L = null, T = null, opts = [], busy = false, drawn = '', shown = '';
@@ -102,7 +102,7 @@ export function createGo(X) {
   function set(k, w) { G[k] = w; const next = k === 'from' ? 'to' : 'from'; field = null; $(k).blur(); run({ frame: true }); if (w && !G[next] && !phone()) $(next).focus(); if (phone()) X.setSnap(G.from && G.to ? 'half' : 'half'); }
   function choose(w) { const k = field ?? (!G.from ? 'from' : 'to'); if (w.at) return locate(k); set(k, w); }
   function locate(k) {
-    if (busy) return; busy = true; $(k).value = 'Finding you…'; navigator.geolocation.getCurrentPosition((p) => { busy = false; const [x, y] = local(p.coords.latitude, p.coords.longitude); if (x < -1500 || x > 7600 || y < -500 || y > 7000) { toast('You are not at Deer Valley right now.'); field = null; view(); return; } set(k, { at: [x, y] }); }, (e) => { busy = false; toast(e.code === 1 ? 'Your browser is not sharing your location.' : 'Your location could not be found.'); field = null; view(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 });
+    if (busy) return; busy = true; $(k).value = 'Finding you…'; navigator.geolocation.getCurrentPosition((p) => { busy = false; const [x, y] = local(p.coords.latitude, p.coords.longitude); if (away(x, y)) { toast('You are not at Deer Valley right now.'); field = null; view(); return; } set(k, { at: [x, y] }); }, (e) => { busy = false; toast(e.code === 1 ? 'Your browser is not sharing your location.' : 'Your location could not be found.'); field = null; view(); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 });
   }
 
   // ---- hands on the panel

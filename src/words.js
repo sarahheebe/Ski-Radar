@@ -40,6 +40,8 @@ export function createWords(gl, WIDE = 2048, HIGH = 2048) {
   function disc(k) { const key = `disc|${k}`, r = ROUND.disc * dpr; return slots.get(key) ?? paint(key, 2 * r + 2, 2 * r + 2, (w) => icon(k, w / 2, r, 2.1)); }
   /** The rounded strip a name rolls out on. Its two halves are its ends, and its middle column can be stretched. */
   function strip() { const key = 'strip', r = ROUND.tag * dpr, m = 6 * dpr; return slots.get(key) ?? paint(key, 2 * (r + m), 2 * (r + m), (w) => { shade(); g.beginPath(); g.arc(w / 2, w / 2, r, 0, 7); g.fillStyle = rim(); g.fill(); }, { m: 6 }); }
+  /** The blue dot that shows where you are. */
+  function here() { const key = 'here', r = 8 * dpr, m = 9 * dpr; return slots.get(key) ?? paint(key, 2 * (r + m), 2 * (r + m), (w) => { const c = w / 2, a = g.createRadialGradient(c, c, r, c, c, r + m); a.addColorStop(0, 'rgba(31,111,255,.42)'); a.addColorStop(1, 'rgba(31,111,255,0)'); g.fillStyle = a; g.beginPath(); g.arc(c, c, r + m, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(c, c, r + 1.2 * dpr, 0, 7); g.fill(); g.fillStyle = '#1f6fff'; g.beginPath(); g.arc(c, c, r - 1.4 * dpr, 0, 7); g.fill(); }); }
   /** The name on that strip. */
   function tag(text) { const key = `tag|${text}`, px = 13.5, p = px * dpr, f = sans(`650 {} ${RUN}`, p); if (slots.has(key)) return slots.get(key); g.font = f; return paint(key, g.measureText(text).width + 2, p * 1.4, (w, h) => { g.font = f; g.textBaseline = 'middle'; g.fillStyle = dark ? '#eaf1ff' : '#0a1f4d'; g.fillText(text, 1, h * 0.53); }); }
   /** How many places share a badge. */
@@ -51,5 +53,5 @@ export function createWords(gl, WIDE = 2048, HIGH = 2048) {
   }
   /** How wide a rolled-out name is. */
   const tagWidth = (text) => size(text, 'tag').tw;
-  return { reset, size, tagWidth, begin(k) { left = k; owed = false; }, get owed() { return owed; }, word, letters, badge, disc, strip, tag, number, pin, get tex() { return tex; }, get turn() { return turn; } };
+  return { reset, size, tagWidth, begin(k) { left = k; owed = false; }, get owed() { return owed; }, word, letters, badge, disc, strip, here, tag, number, pin, get tex() { return tex; }, get turn() { return turn; } };
 }
