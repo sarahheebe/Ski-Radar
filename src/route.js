@@ -44,19 +44,19 @@ export function ends(net, what, start, reach = 0.22) {
  * The quickest way. `open(run, part)` says whether a run may be skied at a share `part` of the way down, `iceAt(zone, ms)` gives 0..1, `hours(lift, ms)` gives
  * [opens, closes] when that lift runs on the day of `ms`, or null.
  */
-export function route(net, { from, to, at, level = 'intermediate', avoid = false, open, iceAt, hours }) {
+export function route(net, { from, to, at, level = 'intermediate', avoid = false, open, iceAt, wetAt = () => 0, hours }) {
   const lv = LEVELS[level], goal = new Set(), { X, Y, Z, run, zone, part, rate, out, lineOf } = net, n = X.length, go = (block) => {
     const cost = new Float64Array(n).fill(Infinity), time = new Float64Array(n), via = new Array(n), done = new Uint8Array(n), heap = [], push = (c, k) => { heap.push([c, k]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const r = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let i = 0; for (;;) { let m = i; const a = 2 * i + 1, b = a + 1; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return r; };
     for (const k of ends(net, from, true)) { cost[k] = 0; time[k] = 0; push(0, k); }
     while (heap.length) {
       const [c, a] = pop(); if (done[a]) continue; done[a] = 1; if (goal.has(a)) return trace(a, via, time); const t = time[a];
       for (const e of out[a]) {
-        const b = e.to; if (done[b]) continue; let dt, w = 1, more = 0, ice = 0, pause = 0; if (lineOf[b] >= 0 && e.kind !== 'walk' && (rate[b] > lv.max || (run[b] >= 0 && !open(run[b], part[b])))) continue;
-        if (e.kind === 'ski') { if (lineOf[a] !== lineOf[b]) more = run[b] < 0 ? 40 : 9; const g = (Z[a] - Z[b]) / Math.max(e.len, 1); ice = iceAt(zone[b], at + t * 1e3); dt = e.len / (lv.v * Math.max(0.42, Math.min(1, 0.5 + 4 * g)) * (g > 0.45 ? 0.8 : 1) * (1 - 0.28 * Math.max(0, ice - 0.35))); const q = 10 * ice; if (avoid) { if (block && q >= 5.5) continue; w = 1 + 0.35 * Math.max(0, q - 1.5) ** 1.7; } else w = 1 + 0.03 * q; }
+        const b = e.to; if (done[b]) continue; let dt, w = 1, more = 0, ice = 0, wet = 0, pause = 0; if (lineOf[b] >= 0 && e.kind !== 'walk' && (rate[b] > lv.max || (run[b] >= 0 && !open(run[b], part[b])))) continue;
+        if (e.kind === 'ski') { if (lineOf[a] !== lineOf[b]) more = run[b] < 0 ? 40 : 9; const g = (Z[a] - Z[b]) / Math.max(e.len, 1); ice = iceAt(zone[b], at + t * 1e3); wet = wetAt(zone[b], at + t * 1e3); dt = e.len / (lv.v * Math.max(0.42, Math.min(1, 0.5 + 4 * g)) * (g > 0.45 ? 0.8 : 1) * (1 - 0.28 * Math.max(0, ice - 0.35))); const q = 10 * ice; if (avoid) { if (block && q >= 5.5) continue; w = 1 + 0.35 * Math.max(0, q - 1.5) ** 1.7; } else w = 1 + 0.03 * q; }
         else if (e.kind === 'skate') { const up = Z[b] - Z[a]; dt = e.len / SKATE + Math.max(0, up) * 3; }
         else if (e.kind === 'walk') { dt = e.len / WALK + Math.max(0, Z[b] - Z[a]) * 2.4; w = 1.5; }
         else { const h = hours(e.ref, at + t * 1e3); if (!h) continue; const now = at + t * 1e3, wait = Math.max(0, h[0] - now) / 1e3; if (now + wait * 1e3 >= h[1]) continue; dt = wait + net.liftBy.get(e.ref).m * 60 + 60; more = 75; pause = wait; }
-        const q = c + dt * w + more; if (q < cost[b]) { cost[b] = q; time[b] = t + dt; via[b] = { from: a, e, dt, ice, pause }; push(q, b); }
+        const q = c + dt * w + more; if (q < cost[b]) { cost[b] = q; time[b] = t + dt; via[b] = { from: a, e, dt, ice, wet, pause }; push(q, b); }
       }
     } return null;
   };
@@ -67,17 +67,17 @@ export function route(net, { from, to, at, level = 'intermediate', avoid = false
 
 /** Turns the chain of little hops into steps a person can follow. */
 function tell(net, hops, secs, first, last) {
-  const { X, Y, Z, run } = net, steps = [], pt = (k, up = 0) => [X[k], Z[k] + up, Y[k]]; let s = null; const start = (kind, extra, k) => { s = { kind, len: 0, down: 0, up: 0, secs: 0, ice: 0, sum: 0, pts: [pt(k)], a: k, b: k, ...extra }; steps.push(s); };
+  const { X, Y, Z, run } = net, steps = [], pt = (k, up = 0) => [X[k], Z[k] + up, Y[k]]; let s = null; const start = (kind, extra, k) => { s = { kind, len: 0, down: 0, up: 0, secs: 0, ice: 0, sum: 0, wet: 0, soak: 0, pts: [pt(k)], a: k, b: k, ...extra }; steps.push(s); };
   for (const h of hops) {
     const { e, from: a, to: b, dt } = h, kind = e.kind === 'ski' ? 'ski' : e.kind === 'lift' || e.kind === 'down' ? 'lift' : 'walk';
     if (kind === 'lift') { const l = net.liftBy.get(e.ref); start('lift', { lift: e.ref, back: e.kind === 'down' }, a); const P = l.p, q = []; for (let i = 0; i < P.length; i += 2) q.push([P[i], P[i + 1]]); if (e.kind === 'down') q.reverse(); s.pts = q.map(([x, y]) => [x, y]); s.up = Math.max(0, Z[b] - Z[a]); s.drop = Math.max(0, Z[a] - Z[b]); s.secs = dt; s.wait = h.pause; s.b = b; for (let i = 1; i < q.length; i++) s.len += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); s = null; continue; }
-    if (kind === 'ski') { if (!s || s.kind !== 'ski' || s.run !== run[b]) start('ski', { run: run[b] }, a); s.ice = Math.max(s.ice, h.ice); s.sum += h.ice * e.len; s.down += Math.max(0, Z[a] - Z[b]); }
+    if (kind === 'ski') { if (!s || s.kind !== 'ski' || s.run !== run[b]) start('ski', { run: run[b] }, a); s.ice = Math.max(s.ice, h.ice); s.sum += h.ice * e.len; s.wet = Math.max(s.wet, h.wet); s.soak += h.wet * e.len; s.down += Math.max(0, Z[a] - Z[b]); }
     else if (!s || s.kind !== 'walk') { if (s?.kind === 'ski' && e.kind === 'skate') { s.len += e.len; s.secs += dt; s.pts.push(pt(b)); s.b = b; continue; } start('walk', { skate: e.kind === 'skate' }, a); }
     s.len += e.len; s.secs += dt; s.pts.push(pt(b)); s.b = b;
   }
   // a few metres across another run, or from the lift to the snow, are not worth a step of their own
-  for (let i = 0; i < steps.length; i++) { const q = steps[i], p = steps[i - 1], f = steps[i + 1]; const small = (q.kind === 'ski' && q.len < (q.run < 0 ? 140 : 70) && (p?.kind === 'ski' || f?.kind === 'ski')) || (q.kind === 'walk' && (q.len < 45 || (q.skate && q.len < 150)) && (p || f)); if (!small) continue; const into = f && f.kind === 'ski' ? f : p ?? f; if (!into) continue; into.secs += q.secs; if (into.kind === 'ski') { into.len += q.len; into.down += q.down; if (q.kind === 'ski') { into.ice = Math.max(into.ice, q.ice); into.sum += q.sum; } if (into === f) { into.pts = [...q.pts, ...into.pts.slice(1)]; into.a = q.a; } else { into.pts.push(...q.pts.slice(1)); into.b = q.b; } } steps.splice(i, 1); i = Math.max(-1, i - 2); }
-  for (let i = 1; i < steps.length; i++) if (steps[i].kind === 'ski' && steps[i - 1].kind === 'ski' && steps[i].run === steps[i - 1].run) { const p = steps[i - 1], q = steps[i]; for (const k of ['len', 'secs', 'down', 'sum']) p[k] += q[k]; p.ice = Math.max(p.ice, q.ice); p.pts.push(...q.pts.slice(1)); p.b = q.b; steps.splice(i--, 1); }
+  for (let i = 0; i < steps.length; i++) { const q = steps[i], p = steps[i - 1], f = steps[i + 1]; const small = (q.kind === 'ski' && q.len < (q.run < 0 ? 140 : 70) && (p?.kind === 'ski' || f?.kind === 'ski')) || (q.kind === 'walk' && (q.len < 45 || (q.skate && q.len < 150)) && (p || f)); if (!small) continue; const into = f && f.kind === 'ski' ? f : p ?? f; if (!into) continue; into.secs += q.secs; if (into.kind === 'ski') { into.len += q.len; into.down += q.down; if (q.kind === 'ski') { into.ice = Math.max(into.ice, q.ice); into.sum += q.sum; into.wet = Math.max(into.wet, q.wet); into.soak += q.soak; } if (into === f) { into.pts = [...q.pts, ...into.pts.slice(1)]; into.a = q.a; } else { into.pts.push(...q.pts.slice(1)); into.b = q.b; } } steps.splice(i, 1); i = Math.max(-1, i - 2); }
+  for (let i = 1; i < steps.length; i++) if (steps[i].kind === 'ski' && steps[i - 1].kind === 'ski' && steps[i].run === steps[i - 1].run) { const p = steps[i - 1], q = steps[i]; for (const k of ['len', 'secs', 'down', 'sum', 'soak']) p[k] += q[k]; p.ice = Math.max(p.ice, q.ice); p.wet = Math.max(p.wet, q.wet); p.pts.push(...q.pts.slice(1)); p.b = q.b; steps.splice(i--, 1); }
   const ski = steps.filter((q) => q.kind === 'ski'), lifts = steps.filter((q) => q.kind === 'lift'), worst = ski.slice().sort((a, b) => b.ice - a.ice)[0] ?? null;
   return { secs, steps, skied: ski.reduce((a, q) => a + q.len, 0), down: ski.reduce((a, q) => a + q.down, 0), up: lifts.reduce((a, q) => a + q.up, 0), lifts: lifts.length, walked: steps.filter((q) => q.kind === 'walk').reduce((a, q) => a + q.len, 0), worst, first, last };
 }
