@@ -49,7 +49,7 @@ export function createGo(X) {
   }
   /** The whole way as one line for the skier (metres) and for the picture from the side (seconds). */
   function walk(r) { const p = [], s = [0], y = []; T = []; let m = 0, t = 0; r.steps.forEach((q, k) => { const P = q.path ?? []; let l = 0; const d = [0]; for (let i = 1; i < P.length; i++) d.push((l += Math.hypot(P[i][0] - P[i - 1][0], P[i][2] - P[i - 1][2]))); if (q.wait > 30) { T.push({ t, z: P[0][1], k, m }); t += q.wait; } const secs = q.secs - (q.wait > 30 ? q.wait : 0), lift = q.kind === 'lift'; P.forEach((v, i) => { if (p.length) s.push(s[s.length - 1] + (i ? d[i] - d[i - 1] : 0.01)); p.push([v[0], v[2], q.kind === 'ski' ? 13 : 0.01]); y.push(lift ? v[1] : null); T.push({ t: t + (secs * d[i]) / (l || 1), z: S.W.at(v[0], v[2]), k, m: s[s.length - 1] }); }); t += secs; m += l; }); L = { p, s, len: s[s.length - 1], y }; T.end = t; void m; }
-  function fly() { if (res?.r) X.frame(res.r.steps.flatMap((s) => s.path), { pol: 48, az: 0 }); }
+  function fly() { const P = (res?.r?.steps ?? []).flatMap((s) => s.path ?? []); if (P.length > 1) X.frame(P, { pol: 48, az: 0 }); }   /* there is nothing to show while a start or an end is being picked */
   /** Shows the spot reached after a share `q` of the time in the picture, and on the mountain once the picture has been clicked or the ride started (`out`). */
   function spot(q) { now = clamp(q, 0, 1); if (!T || !L) return; const t = now * T.end; let i = 1; while (i < T.length - 1 && T[i].t < t) i++; const a = T[i - 1], b = T[i], f = clamp((t - a.t) / (b.t - a.t || 1), 0, 1), m = a.m + (b.m - a.m) * f; X.M?.follow?.(out ? L : null, m / L.len); side(); return m; }
   // ---- skiing the way: the skier sets off, and the view goes with him
