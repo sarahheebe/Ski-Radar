@@ -15,7 +15,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   // ---- what can be named. Every run and lift has a few seats for its name along its way
   const up3 = (x, y, k = 7) => [x, W.at(x, y) + k, y], runSeats = (r) => { if (r.poly) return [{ m: up3(...r.axis[1]), a: up3(...r.axis[0]), b: up3(...r.axis[2]) }]; const L = r.lines.slice().sort((a, b) => b.len - a.len)[0], at = (s) => { let k = 1; while (k < L.s.length - 1 && L.s[k] < s) k++; const f = (s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1), a = L.p[k - 1], b = L.p[k]; return up3(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); }; return [0.5, 0.34, 0.66, 0.2, 0.82].map((q) => { const h = Math.min(L.len * 0.16, 130); return { m: at(q * L.len), a: at(Math.max(0, q * L.len - h)), b: at(Math.min(L.len, q * L.len + h)) }; }); };
   const flat = [...places.peaks.map(([text, x, y]) => ({ kind: 'peak', text, p: up3(x, y, 30), dy: 5 })), ...places.lodges.map(([text, x, y]) => ({ kind: 'lodge', text, p: up3(x, y, 22), dy: 0 }))];
-  const line = [...runs.map((r) => ({ kind: 'run', run: r.idx, text: r.name, seats: runSeats(r), loud: `hot${LEVEL[r.diff]}` })), ...lifts.map((l) => ({ kind: 'lift', lift: l, text: l.n, seats: l.seats, loud: 'liftHot' }))]; for (const i of [...flat, ...line]) Object.assign(i, { on: false, want: false, hot: false, dim: false, a: 0, f: 0, turn: 0, at: 0, seen: 0, up: 0, clear: 0, g: null });
+  const line = [...runs.map((r) => ({ kind: 'run', run: r.idx, text: r.name, seats: runSeats(r), loud: `hot${LEVEL[r.diff]}` })), ...lifts.map((l) => ({ kind: 'lift', lift: l, text: l.n, seats: l.seats, loud: 'liftHot' }))]; for (const i of [...flat, ...line]) Object.assign(i, { on: false, want: false, hot: false, dim: false, a: 0, f: 0, turn: 0, at: 0, seen: 0, push: 0, pushed: 0, up: 0, clear: 0, g: null });
   const dots = spots.map((s) => ({ id: s.i, text: s.n, badge: s.t, x: s.x, y: s.y, p: up3(s.x, s.y, 14), live: false, main: false, from: null, size: 1, bump: 0, out: 0, a: 0, h: 0, v: 0, hot: false, over: false, kept: false, say: false, side: 1, ta: 0, seen: 0, roll: 1, A: 0 }));
   const pins = ['a', 'b'].map((k) => ({ badge: k, text: '', p: [0, 0, 0], off: true, long: false, a: 0 }));
 
@@ -29,7 +29,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   const hung = (i, q) => (i.lift ? [q[0], q[1] + rope()[1], q[2]] : q);
   /** One seat as it lies in the window now: its spot, the angle of the name, how far beside its line the name runs, and the middle of the name. */
   function look(i, k, held) { const q = i.seats[k], m = hung(i, q.m), p = cam.project(m), a = p && cam.project(hung(i, q.a)), b = a && cam.project(hung(i, q.b)); if (!b) return null; const turn = upright(Math.atan2(a[1] - b[1], b[0] - a[0]), held ? i.turn : 0), o = i.lift ? 9 + rope()[2] * scale(p[2]) * 0.8 : 0; return { p, m, turn, o, x: p[0] - Math.sin(turn) * o, y: p[1] - Math.cos(turn) * o }; }
-  const rise = (i, o) => (i.lift ? 14 + o * 0.7 : 19);   /* how high above its spot a level name floats */
+  const rest = (i, o) => (i.lift ? 14 + o * 0.7 : 19), rise = (i, o) => rest(i, o) + i.pushed;   /* how high above its spot a level name floats */
 
   // ---- finding seats. The window is divided into small cells; a name takes the ones it covers
   let grid = new Uint8Array(0), gw = 0, gh = 0;
@@ -47,7 +47,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   const SEATS = [0, 1, 2, 3, 4]; let again = false;
   /** Decides which names show, and where. Runs a few times a second while the view moves; what is there already keeps its seat while it can. */
-  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false }) {
+  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null }) {
     const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false;
     for (const i of flat) { i.want = false; if (!quiet && !(i.kind === 'peak' && d < 1200) && !(i.kind === 'lodge' && (way || kinds?.has('lodge')))) L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
     for (const i of line) {
@@ -64,9 +64,9 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
       }
     }
     // what is pointed at or chosen floats level above everything; a name under it steps back until it is gone
-    const over = []; for (const i of line) {
-      const was = i.hot; i.hot = !quiet && (i.lift ? i.lift.row === lift || i.lift.row === hovLift : i.run === sel || i.run === hov); if (!i.hot) continue; const fine = (k) => { if (k >= i.seats.length) return null; const q = look(i, k, k === i.at), n1 = cam.now; return q && q.p[0] > n1.l + 14 && q.p[0] < w - n1.r - 14 && q.p[1] > n1.t + 32 && q.p[1] < h - n1.b - 14 && behind(q.m) < 26 ? q : null; };
-      let q = was || i.want || i.g ? fine(i.at) : null; if (!q) { const k = SEATS.find(fine); i.lost = k === undefined; if (i.lost) continue; if (k !== i.at || !i.g) { i.at = k; i.f = 0; } q = look(i, k, false); i.turn = q.turn; } i.lost = false; const s = words.size(i.text, i.loud), y = q.p[1] - rise(i, q.o); over.push([q.p[0] - s.tw / 2, y - 9, q.p[0] + s.tw / 2, y + 9]);
+    const over = him ? [him] : [], covers = (x0, y0, x1, y1, m) => him && x0 < him[2] + m && x1 > him[0] - m && y0 < him[3] + m && y1 > him[1] - m; for (const i of line) {
+      const was = i.hot; i.hot = !quiet && (i.lift ? i.lift.row === lift || i.lift.row === hovLift : i.run === sel || i.run === hov); if (!i.hot) continue; const s = words.size(i.text, i.loud), fine = (k, alone = true) => { if (k >= i.seats.length) return null; const q = look(i, k, k === i.at), n1 = cam.now; if (q && alone) { const y = q.p[1] - rest(i, q.o); if (covers(q.p[0] - s.tw / 2, y - 9, q.p[0] + s.tw / 2, y + 9, k === i.at ? -5 : 6)) return null; } /* not where the skier stands */ return q && q.p[0] > n1.l + 14 && q.p[0] < w - n1.r - 14 && q.p[1] > n1.t + 32 && q.p[1] < h - n1.b - 14 && behind(q.m) < 26 ? q : null; };
+      let q = was || i.want || i.g ? fine(i.at) : null; if (!q) { const k = SEATS.find((k) => fine(k)) ?? SEATS.find((k) => fine(k, false)); i.lost = k === undefined; if (i.lost) continue; if (k !== i.at || !i.g) { i.at = k; i.f = 0; } q = look(i, k, false); i.turn = q.turn; } i.lost = false; let y = q.p[1] - rest(i, q.o); i.push = 0; if (covers(q.p[0] - s.tw / 2, y - 9, q.p[0] + s.tw / 2, y + 9, -5)) { const up = y - (him[1] - 12), down = him[3] + 12 - y; i.push = him[3] + 24 < h - cam.now.b && down < up ? -down : up; y -= i.push; } /* nowhere else to go: just above his hat or below his skis */ over.push([q.p[0] - s.tw / 2, y - 9, q.p[0] + s.tw / 2, y + 9]);
     }
     for (const i of flat) i.dim = i.want && over.some((r) => under1(i, r, i.dim ? 5 : 0)); for (const i of line) i.dim = i.want && !i.hot && over.some((r) => under1(i, r, i.dim ? 5 : 0)); for (const i of flat) i.on = i.want; for (const i of line) i.on = i.want;
     // places: the badges stay where they are; a name goes beside one only where it covers nothing
@@ -82,8 +82,8 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     // a name that rolls out goes to the side where there is room, and stays on it
     for (const i of dots) if (i.hot && !i.roll) { const p = cam.project(i.p), t = words.tagWidth(i.text) + 34; i.roll = i.ta > 0.4 ? i.side : p && p[0] + t > w - cam.now.r - 8 && p[0] - t > cam.now.l + 8 ? -1 : 1; }
     // a name half under a rolled-out one steps back too
-    const R = dots.filter((i) => i.hot).map((i) => { const p = cam.project(i.p), t = words.tagWidth(i.text) + 34; return p && [i, i.roll > 0 ? p[0] - 15 : p[0] + 15 - t, p[1] - 15, i.roll > 0 ? p[0] - 15 + t : p[0] + 15, p[1] + 15]; }).filter(Boolean); for (const i of dots) { i.under = false; if (!i.say || !R.length) continue; const p = cam.project(i.p), t = words.size(i.text, 'spot').tw + 20, a = i.side > 0 ? p[0] : p[0] - t, b = i.side > 0 ? p[0] + t : p[0]; i.under = R.some(([o, x0, y0, x1, y1]) => o !== i && a < x1 && b > x0 && p[1] + 7 > y0 && p[1] - 7 < y1); }
-    for (const i of pins) if (!i.off) { const p = cam.project(i.p), s = words.pin(i.badge, i.text); i.long = !!i.text && !!p && lies(p[0] + s.cx, p[1] - 13, s.w / 2, 14, i.long); }
+    const R = dots.filter((i) => i.hot).map((i) => { const p = cam.project(i.p), t = words.tagWidth(i.text) + 34; return p && [i, i.roll > 0 ? p[0] - 15 : p[0] + 15 - t, p[1] - 15, i.roll > 0 ? p[0] - 15 + t : p[0] + 15, p[1] + 15]; }).filter(Boolean); if (him) R.push([null, ...him]); for (const i of dots) { i.under = false; if (!i.say || !R.length) continue; const p = cam.project(i.p), t = words.size(i.text, 'spot').tw + 20, a = i.side > 0 ? p[0] : p[0] - t, b = i.side > 0 ? p[0] + t : p[0]; i.under = R.some(([o, x0, y0, x1, y1]) => o !== i && a < x1 && b > x0 && p[1] + 7 > y0 && p[1] - 7 < y1); }
+    for (const i of pins) if (!i.off) { const p = cam.project(i.p), s = words.pin(i.badge, i.text); i.long = !!i.text && !!p && lies(p[0] + s.cx, p[1] - 13, s.w / 2, 14, i.long) && !covers(p[0] + 14, p[1] - 25, p[0] + s.cx + s.w / 2, p[1] - 1, i.long ? -4 : 6); }
     return again;
   }
   /** Does a name reach into this part of the window? */
@@ -99,8 +99,8 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     if (!busy) { if (to) { g.h.fill(1); g.v.fill(0); g.still = true; } else i.g = null; } return busy;
   }
   function move(dt, still) {
-    let busy = false; const set = (o, k, to, tau) => { if (o[k] === to) return; const v = still ? to : o[k] + (to - o[k]) * (1 - Math.exp(-dt / tau)); o[k] = Math.abs(to - v) < (k === 'up' ? 0.4 : 0.012) ? to : v; if (o[k] !== to) busy = true; };
-    for (const i of flat) { set(i, 'a', i.on && !i.dim ? 1 : 0, 80); set(i, 'up', i.clear, 90); } for (const i of line) { set(i, 'a', i.on && !i.dim ? 1 : 0, 80); if (i.hot || i.g) { set(i, 'f', i.lost ? 0 : 1, 55); if (wave(i, dt, still)) busy = true; } } for (const i of pins) set(i, 'a', i.off ? 0 : 1, 75);
+    let busy = false; const set = (o, k, to, tau) => { if (o[k] === to) return; const v = still ? to : o[k] + (to - o[k]) * (1 - Math.exp(-dt / tau)); o[k] = Math.abs(to - v) < (k === 'up' || k === 'pushed' ? 0.4 : 0.012) ? to : v; if (o[k] !== to) busy = true; };
+    for (const i of flat) { set(i, 'a', i.on && !i.dim ? 1 : 0, 80); set(i, 'up', i.clear, 90); } for (const i of line) { set(i, 'a', i.on && !i.dim ? 1 : 0, 80); if (i.hot || i.g) { set(i, 'f', i.lost ? 0 : 1, 55); set(i, 'pushed', i.hot ? i.push : 0, 90); if (wave(i, dt, still)) busy = true; } } for (const i of pins) set(i, 'a', i.off ? 0 : 1, 75);
     for (const i of dots) { set(i, 'a', i.live ? 1 : 0, 90); set(i, 'out', i.main ? 1 : 0, 105); set(i, 'ta', i.say && !i.hot && !i.under ? 1 : 0, 80); set(i, 'bump', 0, 130); const to = i.hot ? 1 : 0; if (i.h !== to || i.v) { if (still) { i.h = to; i.v = 0; } else { for (let left = dt; left > 0; left -= 8) { const s = Math.min(8, left) / 1000; i.v += ((to - i.h) * (to ? 230 : 260) - i.v * (to ? 21 : 32)) * s; i.h += i.v * s; } if (Math.abs(to - i.h) < 0.003 && Math.abs(i.v) < 0.04) { i.h = to; i.v = 0; } else busy = true; } } }
     return busy;
   }

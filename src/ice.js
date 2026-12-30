@@ -32,6 +32,8 @@ const WD = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekda
 export const dayShort = (ms) => WD.format(ms);
 export const hourOf = (ms) => +H24.format(ms) % 24, clock = (ms, m = false) => (m ? TM : TIME).format(ms), dayKey = (ms) => KEY.format(ms);
 export function dayName(ms, now = Date.now()) { const k = dayKey(ms); return k === dayKey(now) ? 'Today' : k === dayKey(now + 864e5) ? 'Tomorrow' : k === dayKey(now - 864e5) ? 'Yesterday' : DAY.format(ms); }
+/** The same inside a sentence: today and tomorrow are small, Thursday keeps its capital. */
+export const dayWord = (ms) => dayName(ms).replace(/^To|^Yes/, (w) => w.toLowerCase());
 
 /** When this run next softens or freezes, if it does within a day of the hour shown. */
 export function turns(D, i, h) {

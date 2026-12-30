@@ -2,6 +2,7 @@
 //
 // Nearly everything that is the same from one frame to the next is painted once: the ground with its forests, and the light
 // lying on it. Drawing a frame then only has to look those pictures up, which is what keeps moving around smooth.
+import { EYES } from './skier.js';
 const head = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uSun, uSunCol, uSky, uHaze, uHazeSun, uEye; uniform vec3 uTint; uniform float uNight, uFogD, uGrey, uGold; uniform vec4 uMap;
@@ -157,8 +158,19 @@ void main() {
 }`;
 
 // ---- the skier who shows where on a run you are
-export const manV = head + steel + /* glsl */`layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; uniform mat4 uVP; uniform vec4 uMan; uniform vec3 uAlong, uUpward, uAcross; uniform float uBias; out vec3 vP, vC;
-void main() { vP = uMan.xyz + (uAlong * aV.x + uUpward * aV.y + uAcross * aV.z) * uMan.w; vec3 N = uAlong * aN.x + uUpward * aN.y + uAcross * aN.z; float far = distance(uEye, vP); vec4 q = uVP * vec4(vP, 1.), B = uVP * vec4(vP + (uEye - vP) / far * min(uBias * 1.5 + uMan.w * 2., far * .4), 1.); q.z = B.z / B.w * q.w; vC = lamp(aC, N) + aC * .12; gl_Position = q; }`;
+export const manV = head + steel + /* glsl */`layout(location=0) in vec3 aV; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; uniform mat4 uVP; uniform vec4 uMan, uRim, uLive; uniform vec3 uAlong, uUpward, uAcross; uniform vec2 uRes; uniform float uBias; out vec3 vP, vC;
+void main() {   // uLive: the clock, how open the eyes are, how much the scarf flutters, how stretched he is; uRim: colour of the outline and its width, 0 for the skier himself
+  vec3 v = aV; float m = aC.a; if (m > 1.5) v.y = ${EYES} + (v.y - ${EYES}) * uLive.y; else if (m > 0.) { v.y += m * uLive.z * (.10 * sin(uLive.x * 9. + v.x * 7.) + .035 * sin(uLive.x * 17. + v.x * 11.)); v.z += m * uLive.z * .13 * sin(uLive.x * 6.5 + v.x * 6. + 1.); } v *= vec3(2. - uLive.w, uLive.w, 2. - uLive.w);
+  vP = uMan.xyz + (uAlong * v.x + uUpward * v.y + uAcross * v.z) * uMan.w; vec3 N = normalize(uAlong * aN.x + uUpward * aN.y + uAcross * aN.z); float far = distance(uEye, vP); vec4 q = uVP * vec4(vP, 1.), B = uVP * vec4(vP + (uEye - vP) / far * min(uBias * 1.5 + uMan.w * 2., far * .4), 1.); q.z = B.z / B.w * q.w;
+  if (uRim.a > 0.) { vec2 n = (uVP * vec4(N, 0.)).xy * uRes; q.xy += n / max(length(n), 1e-4) * uRim.a / uRes * 2. * q.w; vC = uRim.rgb; } else { vec3 c = lamp(aC.rgb, N) + aC.rgb * (.1 + .3 * uNight); float edge = 1. - abs(dot(N, (uEye - vP) / far)); vC = c + aC.rgb * .22 * edge * edge * edge; } gl_Position = q; }`;
+export const manF = /* glsl */`precision highp float; in vec3 vP, vC; out vec4 o; void main() { o = vec4(vC, 1.); }`;
+/** A soft shadow on the snow under him. */
+export const blobV = head + /* glsl */`layout(location=0) in vec2 aQ; uniform mat4 uVP; uniform vec4 uMan; uniform vec3 uAlong, uAcross; uniform float uBias; out vec2 vQ;
+void main() { vQ = aQ; vec3 s = normalize(vec3(-uSun.x, 0., -uSun.z) + 1e-4) * .3 * smoothstep(.02, .2, uSun.y), p = uMan.xyz + (uAlong * (aQ.x * 1.3 + .08) + uAcross * aQ.y * .9 + s) * uMan.w; float far = distance(uEye, p); vec4 q = uVP * vec4(p, 1.), B = uVP * vec4(p + (uEye - p) / far * min(uBias * 1.5 + uMan.w * 1.5, far * .4), 1.); q.z = B.z / B.w * q.w; gl_Position = q; }`;
+export const trackV = head + /* glsl */`layout(location=0) in vec4 aP; uniform mat4 uVP; uniform float uBias; out float vA;
+void main() { vA = aP.w; float far = distance(uEye, aP.xyz); vec4 q = uVP * vec4(aP.xyz, 1.), B = uVP * vec4(aP.xyz + (uEye - aP.xyz) / far * min(uBias * 1.5 + 10., far * .4), 1.); q.z = B.z / B.w * q.w; gl_Position = q; }`;
+export const trackF = /* glsl */`precision highp float; in float vA; out vec4 o; uniform float uFade; void main() { o = vec4(1., 1., 1., vA * vA * uFade); }`;
+export const blobF = /* glsl */`precision highp float; in vec2 vQ; out vec4 o; uniform float uDark; void main() { float r = max(0., 1. - dot(vQ, vQ)); o = vec4(.03, .09, .24, uDark * r * r); }`;
 
 // ---- names: little pictures of words, always facing the reader
 export const nameV = head + /* glsl */`layout(location=0) in vec2 aQ; layout(location=1) in vec4 aP; layout(location=2) in vec4 aB; layout(location=3) in vec4 aU; layout(location=4) in float aR; uniform mat4 uVP; uniform vec2 uRes; uniform float uSnap; out vec2 vUv; out float vA;
