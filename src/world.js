@@ -1,6 +1,6 @@
 // The mountain as numbers: loading it, asking it for heights, and finding the run at a spot.
 
-const gunzip = async (r) => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+export const gunzip = async (r) => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
 function unpack(b, o, nx, ny) {   // heights were stored as the change of the change along each row
   const n = nx * ny, a = new Float32Array(n), lo = o, hi = o + n; let first = 0;

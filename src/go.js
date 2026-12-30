@@ -87,7 +87,7 @@ export function createGo(X) {
   function view({ frame = false } = {}) {
     for (const k of ['from', 'to']) { const e = $(k); if (document.activeElement !== e || field !== k) e.value = G[k] ? name(G[k]) : ''; e.parentNode.classList.toggle('full', !!G[k]); }
     for (const b of $('level').children) b.setAttribute('aria-pressed', String(b.dataset.v === G.level)); $('avoid').setAttribute('aria-checked', String(G.avoid)); const listing = !!field || !G.from || !G.to; $('list').hidden = !listing; $('trip').hidden = listing || !res; if (listing || !res?.r) $('avoidv').textContent = '';
-    if (listing) suggest(); const fresh = lay(); if (!listing && res) { const ok = !!res.r; for (const k of ['tt', 'ts', 'tf', 'tfine']) $(k).hidden = !ok; $('tw').hidden = $('tr').hidden = !ok; if (ok) { head(); steps(); spot(now); } else put($('tn'), `<span>${res.msg}</span>${res.up ? `<button class="mini1" data-up="${res.up[0]}">Show ${res.up[1].toLowerCase()}</button>` : ''}`); }
+    if (listing) suggest(); const fresh = lay(); if (!listing && res) { const ok = !!res.r; for (const k of ['tt', 'ts', 'tf', 'tfine']) $(k).hidden = !ok; $('tt').parentNode.hidden = !ok; $('tw').hidden = $('tr').hidden = !ok; if (ok) { head(); steps(); spot(now); } else put($('tn'), `<span>${res.msg}</span>${res.up ? `<button class="mini1" data-up="${res.up[0]}">Show ${res.up[1].toLowerCase()}</button>` : ''}`); }
     if (fresh) { X.colours(); X.insets(); } if (frame && res?.r) { $('trip').scrollTop = 0; X.toTop(); fly(); } X.address();
   }
   /** `frame`: this was asked for by hand, so the view goes to the way, and the clock to the hour it sets off. */
