@@ -1,6 +1,7 @@
 // The page: list, search, one run's card, the clock, and keeping it all in step with the mountain.
 import { readRuns, ask, FINE, MARKS } from './world.js';
 import * as ice from './ice.js';
+import { FEED, read, fresher } from '../lib/resort.js';
 import { hours, degrees, strip, COL, hourAt, shape, side, SIDE, slopeAt, values, around, calmer, picks, sunny, faces, fromTop } from './card.js';
 import { size } from './size.js';
 import { liftIcon } from './holds.js';
@@ -229,7 +230,7 @@ function address() { try { const u = new URL(location.href); for (const k of ['r
 /** On a wide window the buttons sit in a corner: a way is framed above them or beside them, whichever brings it closer. */
 let corner = 'b'; function frame(P, o) { if (!M?.flyPoints) return; if (!phone() && !tight && $('card').hidden) { const d = ['b', 'r'].map((k) => { corner = k; insets(); return M.reach(P, o); }); corner = d[0] <= d[1] ? 'b' : 'r'; } insets(); M.flyPoints(P, o); }
 function insets() { if (!M) return; const p = phone(), c = !$('card').hidden, shut = $('side').classList.contains('shut'), w = S.tab === 'go' && S.way && !c && !tight; if (p) { const w1 = flat() ? Math.min(380, innerWidth * 0.46) + 8 : 0; M.insets({ l: w1, r: 0, t: flat() ? 0 : 56, b: flat() ? 0 : Math.min(innerHeight * 0.6, c ? cardH() : sheetH()) }); } else M.insets({ l: shut ? 0 : 368 * K, r: c && !cover ? 376 * K : w && corner === 'r' ? 302 * K : 0, t: 0, b: (w && corner === 'b' ? 246 : over ? 152 : 100) * K }); }
-const toast = (s) => { if (document.body.classList.contains('loading')) { toast.due = s; return; } const e = $('toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2600); };
+const toast = (s) => { if (document.body.classList.contains('loading')) { toast.due = s; return; } toast.due = null; const e = $('toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2600); };
 
 // ---- settings and about
 function menu() {
@@ -328,13 +329,21 @@ darkQ.addEventListener('change', setLook); let rs = 0; addEventListener('resize'
 // ---- keeping it fresh
 async function pull(first = false) {
   let d = null; try { const r = await fetch(__NOW__, { signal: AbortSignal.timeout(45000), ...(first ? {} : { cache: 'no-cache' }) }); d = await r.json(); if (!r.ok || !d.ice || d.v < 7) throw 0; store.set('last', d); S.stale = false; } catch { d = first ? store.get('last', null) : null; if (d?.v < 7) d = null; if (!d) { if (first) $('wx').textContent = 'The weather services are not answering. Trying again soon.'; return false; } S.stale = true; toast(`Offline. Showing the estimate from ${ice.clock(d.at, true)}.`); }
-  if (d.ice.length !== d.n * S.runs.reduce((a, r) => Math.max(a, r.first + r.count), 0)) return false; const keep = S.D && !S.live ? ms() : null; S.D = ice.open(d, S.runs); $('t').max = d.n - 1; liftKey = markKey = ''; if (Date.now() - d.at > (__PAGES__ ? 150 : 75) * 60e3 && !S.stale) toast(`${navigator.onLine ? '' : 'No signal. '}Showing the estimate from ${ice.clock(d.at, true)}.`); heat(); setHour(keep ? (keep - d.t0) / H : nowH(), !keep); list(); return true;
+  if (d.ice.length !== d.n * S.runs.reduce((a, r) => Math.max(a, r.first + r.count), 0)) return false; const keep = S.D && !S.live ? ms() : null; S.D = ice.open(d, S.runs); hear(true); $('t').max = d.n - 1; liftKey = markKey = ''; if (Date.now() - d.at > (__PAGES__ ? 150 : 75) * 60e3 && !S.stale) toast(`${navigator.onLine ? '' : 'No signal. '}Showing the estimate from ${ice.clock(d.at, true)}.`); heat(); setHour(keep ? (keep - d.t0) / H : nowH(), !keep); list(); return true;
+}
+/** What is open, groomed and running comes straight from the resort's own public feed, asked every few minutes, so that it never waits for the next estimate of the ice. */
+let fed = null, fedAt = 0; async function askResort() {
+  if (Date.now() - fedAt < 2.5 * 60e3) return; fedAt = Date.now(); try { const r = await fetch(FEED, { signal: AbortSignal.timeout(12000) }); if (!r.ok) return; const f = read(await r.json()); if (Object.keys(f.runs).length < 50) return; fed = { f, at: Date.now() }; } catch { return; } hear();
+}
+function hear(quiet = false) {
+  const D = S.D; if (!D || !fed || fed.at < D.at || Date.now() - fed.at > 30 * 60e3) return; const q = fresher(D, fed.f, S.runs.map((r) => r.name)), was = JSON.stringify([D.runs, D.lifts, D.snow, D.here, D.since]); if (JSON.stringify([q.runs, q.lifts, q.snow, q.here, q.since]) === was) return;
+  Object.assign(D, q, { status: q.runs.map((x) => +x[0]), groomed: q.runs.map((x) => +x[1]) }); if (quiet) return; liftKey = markKey = ''; heat(); marks(); liftsNow(); colours(); weather(); list(); card(); if (S.tab === 'go') Go?.time();
 }
 /** The mountain is unpacked by a helper, so the list can be used meanwhile. */
 const mountain = () => new Promise((yes, no) => { const w = new Worker(URLS.worker); w.onmessage = ({ data }) => { w.terminate(); if (data.error) no(new Error(data.error)); else yes(ask(data.W)); }; w.onerror = (e) => { w.terminate(); no(new Error(e.message || 'worker')); }; w.postMessage({ url: URLS.terrain }); });
 async function start() {
   setLook(); layout(); const built = (p) => window.__dust?.postMessage({ p }), js = await (await fetch(URLS.runs)).json(); S.runs = readRuns(js); list(); built(0.3); performance.mark('list'); const want = new URLSearchParams(location.search).get('run'), wi = S.runs.findIndex((r) => r.id === want), wl = new URLSearchParams(location.search).get('lift'), wp = new URLSearchParams(location.search); if (wi >= 0) select(wi, { fly: false, push: false });
-  const got = pull(true).then((ok) => { if (!__PAGES__ && ok && S.D && Date.now() - S.D.at > 35 * 60e3) setTimeout(() => pull(), 9000); return ok; });
+  askResort(); const got = pull(true).then((ok) => { if (!__PAGES__ && ok && S.D && Date.now() - S.D.at > 35 * 60e3) setTimeout(() => pull(), 9000); return ok; });
   try {
     const Q = new URLSearchParams(location.search), t = document.createElement('canvas'); if (Q.has('flat') || !t.getContext('webgl2')) throw new Error('no 3D'); t.width = 0;
     const spotsJson = fetch(URLS.spots).then((r) => r.json()); const [W, places, ways, { createScene }] = await Promise.all([mountain().then((w) => (built(0.72), performance.mark('ground'), w)), fetch(URLS.places).then((r) => r.json()), spotsJson, import('./scene.js'), ...['600 12px "Public Sans"', '700 12px "Public Sans"', '500 13px Newsreader'].map((f) => document.fonts?.load?.(f).catch(() => 0))]);
@@ -343,7 +352,7 @@ async function start() {
     performance.mark('scene');
   } catch (e) { console.warn(e); const { createFlat } = await import('./flat.js'); $('map').hidden = true; $('mts').hidden = true; S.places ??= null; S.ways ??= await fetch(URLS.spots).then((r) => r.json()); S.spots = S.ways.spots; M = createFlat({ box: $('flat'), runs: S.runs, spots: S.spots, places: (S.places = await fetch(URLS.places).then((r) => r.json())), onPick: (w) => { if (S.tab === 'go' && Go?.wants && w) return Go.choose(w); if (w?.spot) pickSpot(w.spot, { fly: false }); else if (S.spot && !w) pickSpot(null); else select(w?.run ?? -1, { fly: false }); } }); }
   if (!S.peaks.length && S.places?.peaks) S.peaks = peaksOf(S.places.peaks); window.__sr = { S, get M() { return M; }, select, setHour }; layout(); if (S.D) { liftsNow(); sky(); colours(); card(); } else sky(); M.select(S.sel); list(); leaning(); if (wl && liftBy(wl)) { pickLift(wl, { fly: false, push: false }); setTimeout(() => S.lift && M.flyLift?.(M.liftOf(S.lift)), still ? 0 : 3000); } if (wp.get('place') && spotBy(wp.get('place'))) { pickSpot(wp.get('place'), { fly: false, push: false }); setTimeout(() => S.spot && M.flySpot?.(spotBy(S.spot)), still ? 0 : 3000); } if (S.sel >= 0) setTimeout(() => S.sel >= 0 && M.flyTo(S.sel), still ? 0 : 3000); if (wp.has('from') || wp.has('to')) going().then(async (g) => { await got; if (/^(beginner|intermediate|advanced|expert)$/.test(wp.get('level'))) S.go.level = wp.get('level'); if (wp.has('avoid')) S.go.avoid = true; S.go.from = g.read(wp.get('from')); S.go.to = g.read(wp.get('to')); await new Promise((r) => setTimeout(r, still ? 0 : 3000)); chooseTab('go'); }).catch(() => 0); else if (S.tab === 'go') chooseTab('go'); { const w = $('wait'), d = window.__dust; let left = false; const leave = () => { if (left) return; left = true; arrive(); setTimeout(() => { if (!handled) { handled = true; tuck(true); } }, still ? 3400 : 5600); w.classList.add('off'); M.intro?.(); d?.postMessage({ fade: 1 }); setTimeout(() => { d?.postMessage({ stop: 1 }); w.remove(); }, still ? 0 : d ? 9000 : 1500); }; if (d) { d.onmessage = ({ data }) => { if (data === 'built') leave(); else if (data === 'gone') w.remove(); }; d.postMessage({ p: 1 }); setTimeout(leave, 6000); } else leave(); } await got;
-  setInterval(() => { if (document.visibilityState !== 'visible' || !S.D) return; if (S.live) setHour(nowH(), true); if (Date.now() - S.D.at > 25 * 60e3 && Date.now() - (pull.t ?? 0) > 5 * 60e3) { pull.t = Date.now(); pull(); } }, 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.D) { if (S.live) setHour(nowH(), true); if (Date.now() - S.D.at > 25 * 60e3) pull(); } });
+  setInterval(() => { if (document.visibilityState !== 'visible' || !S.D) return; if (S.live) setHour(nowH(), true); askResort(); if (Date.now() - S.D.at > 25 * 60e3 && Date.now() - (pull.t ?? 0) > 5 * 60e3) { pull.t = Date.now(); pull(); } }, 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.D) { if (S.live) setHour(nowH(), true); askResort(); if (Date.now() - S.D.at > 25 * 60e3) pull(); } });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(`${__BASE__}/sw.js`).catch(() => 0);
 }
 /** The panels come in once the mountain stands. */
