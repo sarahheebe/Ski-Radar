@@ -8,7 +8,7 @@ from geo import BX
 N4=np.load('/home/claude/data/now4.npz'); Z=N4['z'].astype('float32'); T=N4['t'].astype('float32')/4; H,W=Z.shape
 _w=np.load('/home/claude/data/terrain/dem_wide.npz'); ZW=_w['z'].astype('float32')/10; WB=_w['bounds']; WR=float(_w['res'])
 E0,N0=456500.0,4499400.0
-F=pickle.load(open('/home/claude/data/final.pkl','rb')); R=runs()
+F=pickle.load(open('/home/claude/data/shape.pkl','rb')); R=runs()
 def samp(a,x,y):
     c=(np.asarray(x)-BX[0])/4-.5; r=(BX[3]-np.asarray(y))/4-.5; c0=np.clip(np.floor(c).astype(int),0,W-2); r0=np.clip(np.floor(r).astype(int),0,H-2); fc=c-c0; fr=r-r0
     return a[r0,c0]*(1-fc)*(1-fr)+a[r0,c0+1]*fc*(1-fr)+a[r0+1,c0]*(1-fc)*fr+a[r0+1,c0+1]*fc*fr
@@ -104,5 +104,7 @@ for e in ents:
     out.append(o)
 print('zones',len(zones),'total run length km',sum(o['l'] for o in out)/1000)
 json.dump(dict(areas=areas,runs=out),open('/home/claude/ski-radar/public/data/runs.json','w'),separators=(',',':'))
-json.dump(zones,open('/home/claude/ski-radar/lib/data/zones.json','w'),separators=(',',':'))
-for f in ('/home/claude/ski-radar/public/data/runs.json','/home/claude/ski-radar/lib/data/zones.json'): print(f,os.path.getsize(f)//1024,'KB')
+J=lambda v: json.dumps(v,separators=(',',':'),ensure_ascii=False)
+open('/home/claude/ski-radar/lib/data/zones.js','w').write('// Made by tools/map. Slope, facing, skyline and tree shade of every stretch of every run.\nexport default '+J(zones)+';\n')
+open('/home/claude/ski-radar/lib/data/runs.js','w').write('// Made by tools/map. The part of the run list the server needs.\nexport default '+J([{k:o[k] for k in ('i','n','d','m','t','x','z') if k in o} for o in out])+';\n')
+for f in ('public/data/runs.json','lib/data/zones.js','lib/data/runs.js'): print(f,os.path.getsize('/home/claude/ski-radar/'+f)//1024,'KB')

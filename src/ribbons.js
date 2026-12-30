@@ -14,7 +14,7 @@ export function ribbons(W, runs) {
   const cap = (a, b, hw) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1; return [[0.3, 0.955], [0.57, 0.82], [0.8, 0.6], [0.95, 0.31], [1, 0.05]].map(([f, g]) => [a[0] + (dx / l) * hw * f, a[1] + (dy / l) * hw * f, hw * g, a[3]]); };
   for (const r of runs) {
     const woods = r.t ? 1 : 0;
-    r.lines.forEach((L, q) => { for (const l of pieces(L, r.e?.[q])) { const n = l.length, pts = [...(l.round[0] ? cap(l[0], l[1], l[0][2]).reverse() : []), ...l, ...(l.round[1] ? cap(l[n - 1], l[n - 2], l[n - 1][2]) : [])]; strip(pts, (k) => L.zone + Math.max(0, Math.min(L.nz - 1, (pts[k][3] / (L.len || 1)) * L.nz - 0.5)), r.idx, woods); } });
+    r.lines.forEach((L, q) => { for (const l of pieces(L, r.e?.[q], r.tips?.[q])) { const n = l.length, pts = [...(l.round[0] ? cap(l[0], l[1], l[0][2]).reverse() : []), ...l, ...(l.round[1] ? cap(l[n - 1], l[n - 2], l[n - 1][2]) : [])]; strip(pts, (k) => L.zone + Math.max(0, Math.min(L.nz - 1, (pts[k][3] / (L.len || 1)) * L.nz - 0.5)), r.idx, woods); } });
     if (r.poly) { const P = [...r.poly, r.poly[0]], z = zoneIn(r), q = []; for (let k = 0; k + 1 < P.length; k++) { const l = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), m = Math.max(1, Math.round(l / 7)); for (let j = 0; j < m; j++) q.push([P[k][0] + ((P[k + 1][0] - P[k][0]) * j) / m, P[k][1] + ((P[k + 1][1] - P[k][1]) * j) / m, 1.5]); } q.push(q[0]); strip(q, (k) => z(q[k][0], q[k][1]), r.idx, woods, true); }
   }
   return { C: new Float32Array(C), S: new Float32Array(S), I: new Float32Array(I), ix: new Uint32Array(ix) };

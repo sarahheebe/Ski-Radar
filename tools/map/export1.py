@@ -4,7 +4,7 @@ from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 import trace as TR
 from runs_cfg import *
 from geo import DEM, BX, elev
-F=pickle.load(open('/home/claude/data/final.pkl','rb')); R=runs()
+F=pickle.load(open('/home/claude/data/shape.pkl','rb')); R=runs()
 res=4.0; H,W=DEM.shape
 def px(x,y): return (np.asarray(x)-BX[0])/res-.5,(BX[3]-np.asarray(y))/res-.5
 num=np.zeros((H,W),'float64'); den=np.zeros((H,W),'float64'); run=np.zeros((H,W),'uint8')
