@@ -1,0 +1,25 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+firefox 3D
+  before the click None
+  after {"on": 222, "at": 0.36328125, "p": [2577.5845365897994, 2424.4715706300926, 1602.1408635910966, 45.36797833860941]}
+  riding {"on": "way", "at": 0.0358292097269391, "p": [2960.2483788319846, 2149.968142567825, 760.8839517794715, 25.21513868236549]}
+  logs []
+webkit 3D
+  before the click None
+  after {"on": 222, "at": 0.36328125, "p": [2577.5845365897994, 2424.4715706300926, 1602.1408635910966, 45.36797833860942]}
+  riding {"on": "way", "at": 0.024375476484052527, "p": [2977.7531651746694, 2200.8276944854615, 762.5825583927412, 29.607478352816337]}
+  logs []
+exit 0
