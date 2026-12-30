@@ -31,7 +31,7 @@ function sheet(c, D, look, h) {
 const between = (f, h, n) => { const a = Math.floor(clamp(h, 0, n - 2)); return f(a) + (f(a + 1) - f(a)) * clamp(h - a, 0, 1); };
 /** Ice and slush by the hour: one line in the colours of the scale, ice above zero and slush below it. */
 export function hours(c, { D, run, h, look }) {
-  const s = sheet(c, D, look, h); if (!s) return; const { g, n, L, R, T, B, X, ink } = s, U = Array.from({ length: n }, (_, i) => D.rv[run.idx * n + i]), low = Math.min(...U) < -0.03 ? -1 : 0, Y = (p) => B - ((B - T) * (p - low)) / (1 - low), paint = level(g, Y, low, 1);
+  const s = sheet(c, D, look, h); if (!s) return; const { g, n, L, R, T, B, X, ink } = s, U = Array.from({ length: n }, (_, i) => D.rv[run.idx * n + i]), low = Math.min(...U) < -0.08 ? -1 : 0, Y = (p) => B - ((B - T) * (p - low)) / (1 - low), paint = level(g, Y, low, 1);
   for (const [p, w] of low ? [[1, 'Ice'], [0.5, ''], [0, 'Soft'], [-0.5, ''], [-1, 'Slush']] : [[1, 'Ice'], [0.75, ''], [0.5, ''], [0.25, ''], [0, 'Soft']]) s.rule(Y(p), w); s.axis();
   const path = () => { g.beginPath(); g.moveTo(X(0), Y(U[0])); for (let i = 1; i < n; i++) { const m = (X(i - 1) + X(i)) / 2; g.bezierCurveTo(m, Y(U[i - 1]), m, Y(U[i]), X(i), Y(U[i])); } }; path(); g.lineTo(R, Y(0)); g.lineTo(L, Y(0)); g.closePath(); g.fillStyle = paint; g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1; path(); g.strokeStyle = paint; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke(); if (low) { g.fillStyle = ink; g.globalAlpha = 0.5; g.fillRect(L, Math.round(Y(0)) - 0.5, R - L, 1); g.globalAlpha = 1; }
   const p = between((i) => U[i], s.at, n); s.hour([[Y(p), ice.hue(p)]]);
