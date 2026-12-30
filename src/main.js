@@ -158,7 +158,7 @@ let markKey = ''; function marks() {
 /** The two labels of a day lean away from each other where there is room, and use fewer words where there is not. */
 function fitMarks() {
   const box = $('marks'), l = [...box.querySelectorAll('.on')]; for (const few of ['', 'few', 'none']) {
-    box.dataset.words = few; l.forEach((e) => { const w = e.firstChild.offsetWidth, first = e.title.startsWith('First'), x = e.offsetLeft, left = first ? x + 19 >= w : x - 7 + w > box.clientWidth + 12; e.classList.toggle('wl', left); e.classList.toggle('wr', !left); });
+    box.dataset.words = few; l.forEach((e) => { const w = e.firstChild.offsetWidth, first = e.title.startsWith('First'), x = e.offsetLeft, left = first ? x + 28 >= w : x - 7 + w > box.clientWidth + 12; e.classList.toggle('wl', left); e.classList.toggle('wr', !left); });
     const r = l.map((e) => e.firstChild.getBoundingClientRect()); if (r.length < 2 || r[0].right + 7 < r[1].left || r[1].right + 7 < r[0].left) return;
   }
 }
