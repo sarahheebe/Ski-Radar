@@ -1,83 +1,156 @@
-// Names on the mountain. Each word is drawn once into a shared picture; a frame only moves it around. Names fade in and out, keep
-// their place while the view moves, and never cover one another.
-import { texture, shape } from './gl.js';
-import { BADGE } from './spots.js';
+// Names and places on the mountain. Names find their seats as if nothing were pointed at and no places were shown, so neither ever pushes them around. A run's name lies along
+// the run and a lift's along its ropes; when one is pointed at, its letters swing level one after another, grow and take their colour, and swing back afterwards.
+// Every place always has a badge: its own, or one it shares with its neighbours until the view comes closer.
+import { shape } from './gl.js';
+import { createWords, ROUND } from './words.js';
+import { ladder, groups } from './groups.js';
 
-const STYLE = {   // font, light ink, light halo, dark ink, dark halo
-  run: ['600 {} "Public Sans"', 11.5, '#0a1f4d', '#fffffff2', '#f1f6ff', '#0a1428ee'], shut: ['600 {} "Public Sans"', 10.5, '#5d6c8a', '#ffffffd9', '#9aa9c6', '#0a1428d9'],
-  // a run you point at or choose wears the colour of its difficulty: green, blue or black
-  pick0: ['700 {} "Public Sans"', 15.5, '#0c7a43', '#ffffff', '#6ee7a6', '#0a1428'], pick1: ['700 {} "Public Sans"', 15.5, '#1a5fd0', '#ffffff', '#8fbfff', '#0a1428'], pick3: ['700 {} "Public Sans"', 15.5, '#0a0f1c', '#ffffff', '#ffffff', '#000000'],
-  hover0: ['700 {} "Public Sans"', 13, '#0c7a43', '#ffffff', '#6ee7a6', '#0a1428'], hover1: ['700 {} "Public Sans"', 13, '#1a5fd0', '#ffffff', '#8fbfff', '#0a1428'], hover3: ['700 {} "Public Sans"', 13, '#0a0f1c', '#ffffff', '#ffffff', '#000000'],
-  spot: ['650 {} "Public Sans"', 11.5, '#5b3208', '#ffffff', '#ffe0b0', '#0a1428'], spotPick: ['700 {} "Public Sans"', 14, '#5b3208', '#ffffff', '#ffe0b0', '#0a1428'],
-  liftWay: ['650 {} "Public Sans"', 12.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'], liftPick: ['700 {} "Public Sans"', 14.5, '#0b4a37', '#ffffff', '#a5e0ca', '#0a1428'],
-  peak: ['500 {} Newsreader', 13.5, '#12244a', '#ffffffe6', '#eaf2ff', '#0a1428e6'], lodge: ['700 {} "Public Sans"', 12, '#7a3f06', '#ffffffee', '#ffd9a0', '#0a1428e6'], lift: ['600 {} "Public Sans"', 11, '#11553f', '#ffffffe6', '#a5e0ca', '#0a1428d9'],
-};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const LEVEL = [0, 1, 1, 3, 3], FACE = { lodge: 0, stay: 1, eat: 2, shop: 3, park: 4 }, CELL = 4, GHOST = 0.66;
 
-export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [] }) {
-  const SIZE = 2048, MAX = 420, live = new Float32Array(MAX * 13), quad = new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]); let tex = null, slots = new Map(), sx = 0, sy = 0, sh = 0, dpr = 1, dark = false; const box = document.createElement('canvas'), g = box.getContext('2d');
-  const vao = (() => { const s = shape(gl, [[0, 2, quad]]), b = gl.createBuffer(); gl.bindVertexArray(s.v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, live.byteLength, gl.DYNAMIC_DRAW); let o = 0; for (const [at, n] of [[1, 4], [2, 4], [3, 4], [4, 1]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, n, gl.FLOAT, false, 52, o); gl.vertexAttribDivisor(at, 1); o += n * 4; } gl.bindVertexArray(null); return { v: s.v, b }; })();
-  function reset(k, d) { dpr = k; dark = d; slots = new Map(); sx = sy = sh = 0; if (tex) gl.deleteTexture(tex); tex = texture(gl, 'rgba8', SIZE, SIZE, null); }
-  /** The picture of one name: where it is in the shared picture, and its size on screen. */
-  function word(text, kind, badge = null) {
-    const key = kind + '|' + (badge ?? '') + '|' + text; let s = slots.get(key); if (s) return s; if (badge) return marker(text, kind, badge, key); const [font, px, li, lh, di, dh] = STYLE[kind], p = px * dpr, f = font.replace('{}', p + 'px') + ', system-ui, sans-serif'; g.font = f; const w = Math.ceil(g.measureText(text).width + p * 0.7), h = Math.ceil(p * 1.55);
-    const q = room(w, h); box.width = w; box.height = h; g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p * 0.34; g.strokeStyle = dark ? dh : lh; g.fillStyle = dark ? di : li; g.strokeText(text, w / 2, p * 0.79); g.fillText(text, w / 2, p * 0.79);
-    return put(key, q, w, h, { tw: (w - p * 0.5) / dpr });
-  }
+export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [], rope = () => [1, 0, 3.2, 1], touch = false }) {
+  const MAX = 1600, live = new Float32Array(MAX * 13), words = createWords(gl), { word } = words; let dpr = 1, n = 0;
+  const vao = (() => { const s = shape(gl, [[0, 2, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1])]]), b = gl.createBuffer(); gl.bindVertexArray(s.v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, live.byteLength, gl.DYNAMIC_DRAW); let o = 0; for (const [at, k] of [[1, 4], [2, 4], [3, 4], [4, 1]]) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, k, gl.FLOAT, false, 52, o); gl.vertexAttribDivisor(at, 1); o += k * 4; } gl.bindVertexArray(null); return { v: s.v, b }; })();
 
-  /** A round badge with a little picture, and the name of the place beside it when there is room. */
-  function marker(text, kind, badge, key) {
-    const [font, px, li, lh, di, dh] = STYLE[kind], big = kind === 'spotPick' || badge === 'a' || badge === 'b', p = px * dpr, r = (big ? 13 : 10) * dpr, f = font.replace('{}', p + 'px') + ', system-ui, sans-serif', pad = 3 * dpr; g.font = f; const tw = text ? g.measureText(text).width + p * 0.55 : 0, w = Math.ceil(2 * (r + pad) + tw), h = Math.ceil(2 * (r + pad)); let q = room(w, h); box.width = w; box.height = h; const [col, path] = BADGE[badge], c = r + pad;
-    if (text) { g.font = f; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p * 0.34; g.strokeStyle = dark ? dh : lh; g.fillStyle = dark ? di : li; g.strokeText(text, 2 * c + p * 0.05, c + p * 0.05); g.fillText(text, 2 * c + p * 0.05, c + p * 0.05); }
-    g.beginPath(); g.arc(c, c, r + 1.5 * dpr, 0, 7); g.fillStyle = dark ? '#0a1428' : '#fff'; g.fill(); g.beginPath(); g.arc(c, c, r, 0, 7); g.fillStyle = col; g.fill(); g.save(); g.translate(c, c); g.scale((r * 1.18) / 12, (r * 1.18) / 12); g.translate(-12, -12); g.lineWidth = big ? 2.1 : 2.3; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.stroke(new Path2D(path)); g.restore();
-    return put(key, q, w, h, { cx: (c - w / 2) / dpr, tw: w / dpr });
-  }
-  /** Finds space for a picture in the shared one. */
-  function room(w, h) { if (sx + w > SIZE) { sx = 0; sy += sh + 1; sh = 0; } if (sy + h > SIZE) { slots = new Map(); sx = sy = sh = 0; } const q = [sx, sy]; sx += w + 1; sh = Math.max(sh, h); return q; }
-  function put(key, [x, y], w, h, more) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, box); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const s = { uv: [x / SIZE, y / SIZE, (x + w) / SIZE, (y + h) / SIZE], w: w / dpr, h: h / dpr, cx: 0, ...more }; slots.set(key, s); return s; }
+  // ---- what can be named. Every run and lift has a few seats for its name along its way
+  const up3 = (x, y, k = 7) => [x, W.at(x, y) + k, y], runSeats = (r) => { if (r.poly) return [{ m: up3(...r.axis[1]), a: up3(...r.axis[0]), b: up3(...r.axis[2]) }]; const L = r.lines.slice().sort((a, b) => b.len - a.len)[0], at = (s) => { let k = 1; while (k < L.s.length - 1 && L.s[k] < s) k++; const f = (s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1), a = L.p[k - 1], b = L.p[k]; return up3(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); }; return [0.5, 0.34, 0.66, 0.2, 0.82].map((q) => { const h = Math.min(L.len * 0.16, 130); return { m: at(q * L.len), a: at(Math.max(0, q * L.len - h)), b: at(Math.min(L.len, q * L.len + h)) }; }); };
+  const flat = [...places.peaks.map(([text, x, y]) => ({ kind: 'peak', text, p: up3(x, y, 30), dy: 5 })), ...places.lodges.map(([text, x, y]) => ({ kind: 'lodge', text, p: up3(x, y, 22), dy: 0 }))];
+  const line = [...runs.map((r) => ({ kind: 'run', run: r.idx, text: r.name, seats: runSeats(r), loud: `hot${LEVEL[r.diff]}` })), ...lifts.map((l) => ({ kind: 'lift', lift: l, text: l.n, seats: l.seats, loud: 'liftHot' }))]; for (const i of [...flat, ...line]) Object.assign(i, { on: false, want: false, hot: false, dim: false, a: 0, f: 0, turn: 0, at: 0, up: 0, clear: 0, g: null });
+  const dots = spots.map((s) => ({ id: s.i, text: s.n, badge: s.t, x: s.x, y: s.y, p: up3(s.x, s.y, 14), live: false, main: false, from: null, size: 1, bump: 0, out: 0, a: 0, h: 0, v: 0, hot: false, over: false, kept: false, say: false, side: 1, ta: 0, roll: 1, A: 0 }));
+  const pins = ['a', 'b'].map((k) => ({ badge: k, text: '', p: [0, 0, 0], off: true, long: false, a: 0 }));
 
-  // every run can carry its name at one of five places along its way
-  const lift3 = (x, y, k = 7) => [x, W.at(x, y) + k, y], seats = runs.map((r) => { if (r.poly) return [{ m: lift3(...r.axis[1]), a: lift3(...r.axis[0]), b: lift3(...r.axis[2]) }]; const L = r.lines.slice().sort((a, b) => b.len - a.len)[0], at = (s) => { let k = 1; while (k < L.s.length - 1 && L.s[k] < s) k++; const f = (s - L.s[k - 1]) / (L.s[k] - L.s[k - 1] || 1), a = L.p[k - 1], b = L.p[k]; return lift3(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); }; return [0.5, 0.34, 0.66, 0.2, 0.82].map((q) => { const h = Math.min(L.len * 0.16, 130); return { m: at(q * L.len), a: at(Math.max(0, q * L.len - h)), b: at(Math.min(L.len, q * L.len + h)) }; }); });
-  const items = []; places.peaks.forEach(([n, x, y]) => items.push({ kind: 'peak', text: n, p: lift3(x, y, 30), dy: 5, flat: true })); places.lodges.forEach(([n, x, y]) => items.push({ kind: 'lodge', text: n, p: lift3(x, y, 22), dy: 0, flat: true })); spots.forEach((s) => items.push({ kind: 'spot', text: s.n, spot: s.i, badge: s.t, p: lift3(s.x, s.y, 14), dy: 0, flat: true })); const pins = ['a', 'b'].map((k) => { const i = { kind: 'spot', text: '', pin: true, badge: k, p: [0, 0, 0], dy: 13, flat: true, off: true }; items.push(i); return i; }); lifts.forEach((l) => items.push({ kind: 'lift', text: l.n, p: l.mid, dy: 10, flat: true, lift: l }));
-  runs.forEach((r) => items.push({ kind: 'run', text: r.name, run: r.idx, spots: seats[r.idx], at: 0, len: r.len })); for (const i of items) Object.assign(i, { on: false, a: 0, turn: 0 });
-
-  const hidden = (q) => { const [ex, ey, ez] = cam.eye; for (let k = 1; k < 18; k++) { const f = (k / 18) ** 0.8, x = ex + (q[0] - ex) * f, z = ez + (q[2] - ez) * f; if (f < 0.982 && W.at(x, z) > ey + (q[1] - ey) * f + 10) return true; } return false; };
-  const slope = (s) => { const a = cam.project(s.a), b = cam.project(s.b); return a && b ? Math.atan2(-(b[1] - a[1]), b[0] - a[0]) : 0; };
+  // ---- looking: where things are in the window, and whether a mountain is in the way
+  let top = 0; for (let k = 0; k < W.h.length; k += 7) if (W.h[k] > top) top = W.h[k]; top += 15;
+  /** How many metres of ground rise above the line of sight to a spot; below zero when it is in the open. */
+  function behind(q) { const [ex, ey, ez] = cam.eye, f0 = ey > top ? Math.min(0.9, (ey - top) / Math.max(1, ey - q[1])) : 0; let m = -1e9; for (let k = 0; k < 22; k++) { const f = f0 + (0.965 - f0) * ((k + 0.5) / 22); m = Math.max(m, W.at(ex + (q[0] - ex) * f, ez + (q[2] - ez) * f) - ey - (q[1] - ey) * f); } return m; }
+  const scale = (w) => cam.size[1] / (2 * Math.tan(cam.fov / 2) * Math.max(1, w));   /* pixels to the metre at that depth */
   /** Keeps text the right way up, without flickering between two ways when a run points straight up. */
-  const upright = (ang, was) => { let k = ang; while (k > Math.PI / 2) k -= Math.PI; while (k < -Math.PI / 2) k += Math.PI; if (Math.abs(k - was) > 2 && Math.abs(k) > 1.36) k += k > 0 ? -Math.PI : Math.PI; return k; };
-  const CELL = 5; let grid = new Uint8Array(0), gw = 0, gh = 0;
-  function free(x, y, w, h, ang, put) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / 5)), ny = Math.max(2, Math.ceil(h / 5)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put) return false; continue; } const k = Y * gw + X; if (put) grid[k] = 1; else if (grid[k]) return false; } return true; }
-  /** Decides which names show. Runs a few times a second while moving; what is already there keeps its place if it can. */
-  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null }) {
-    const [w, h] = cam.size, n = cam.now, d = cam.c.d; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); let again = false;
-    const inside = (p) => p[0] > n.l + 8 && p[0] < w - n.r - 8 && p[1] > n.t + 8 && p[1] < h - n.b - 8, L = [], reach = all ? 1e9 : d < 6400 ? 4600 : 0;
-    for (const i of items) {
-      i.want = false; if (i.run !== undefined) {
-        const on = way?.runs.has(i.run); if (way && !on && i.run !== sel && i.run !== hov) continue;
-        const r = runs[i.run], up = !open || open[i.run]; i.kind = i.run === sel ? 'pick' + [0, 1, 1, 3, 3][r.diff] : i.run === hov || on ? 'hover' + [0, 1, 1, 3, 3][r.diff] : up ? 'run' : 'shut'; if (on && i.run !== sel && i.run !== hov) { L.push([-1e8 - r.len, i]); continue; } if (quiet || (area && r.area !== area && i.run !== sel && i.run !== hov)) continue; if (i.run !== sel && i.run !== hov && !all && ((shown && !shown[i.run]) || !reach)) continue; const m = i.spots[0].m, e = cam.eye, far = Math.hypot(e[0] - m[0], e[1] - m[1], e[2] - m[2]); if (i.run !== sel && i.run !== hov && far > (up ? reach : all ? reach : 1900)) continue;
-        L.push([i.run === sel ? -3e9 : i.run === hov ? -2e9 : (all ? 1 : far / 1000) / Math.sqrt(300 + r.len) * (up ? 1 : 2.2) * (i.on ? 0.55 : 1), i]);
-      } else if (i.pin) { if (!i.off) L.push([-9e9, i]); } else if (i.spot) { const p = i.spot === spot || i.spot === hovSpot; i.kind = p ? 'spotPick' : 'spot'; if (!p && (quiet || all || way || !kinds?.has(i.badge))) continue; const e = cam.eye; L.push([p ? -5e9 : (i.badge === 'lodge' ? -2e5 : 2 + Math.hypot(e[0] - i.p[0], e[1] - i.p[1], e[2] - i.p[2]) / 9000) * (i.on ? 1.1 : 1), i]); } else { if (i.lift) { const p = i.lift.row === lift || i.lift.row === hovLift, on = way?.lifts.has(i.lift.row); i.kind = p ? 'liftPick' : on ? 'liftWay' : 'lift'; if (!p && !on && (d > 3800 || all || quiet || way)) continue; L.push([p ? -4e9 : on ? -2e8 : 5, i]); continue; } if (quiet || (i.kind === 'peak' && d < 1200) || (i.kind === 'lodge' && (way || kinds?.has('lodge')))) continue; L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
+  const upright = (ang, was) => { let k = ang; while (k > Math.PI / 2) k -= Math.PI; while (k < -Math.PI / 2) k += Math.PI; if (Math.abs(k - was) > 2 && Math.abs(k) > 1.3) k += k > 0 ? -Math.PI : Math.PI; return k; };
+  const hung = (i, q) => (i.lift ? [q[0], q[1] + rope()[1], q[2]] : q);
+  /** One seat as it lies in the window now: its spot, the angle of the name, how far beside its line the name runs, and the middle of the name. */
+  function look(i, k, held) { const q = i.seats[k], m = hung(i, q.m), p = cam.project(m), a = p && cam.project(hung(i, q.a)), b = a && cam.project(hung(i, q.b)); if (!b) return null; const turn = upright(Math.atan2(a[1] - b[1], b[0] - a[0]), held ? i.turn : 0), o = i.lift ? 9 + rope()[2] * scale(p[2]) * 0.8 : 0; return { p, m, turn, o, x: p[0] - Math.sin(turn) * o, y: p[1] - Math.cos(turn) * o }; }
+  const rise = (i, o) => (i.lift ? 14 + o * 0.7 : 19);   /* how high above its spot a level name floats */
+
+  // ---- finding seats. The window is divided into small cells; a name takes the ones it covers
+  let grid = new Uint8Array(0), gw = 0, gh = 0;
+  function free(x, y, w, h, ang, put, held) { const c = Math.cos(ang), s = -Math.sin(ang), nx = Math.max(2, Math.ceil(w / CELL)), ny = Math.max(2, Math.ceil(h / CELL)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = (i / nx - 0.5) * w, v = (j / ny - 0.5) * h, X = Math.floor((x + u * c - v * s) / CELL), Y = Math.floor((y + u * s + v * c) / CELL); if (X < 0 || Y < 0 || X >= gw || Y >= gh) { if (!put && !held) return false; continue; } const k = Y * gw + X; if (put) grid[k] = 1; else if (grid[k]) return false; } return true; }
+  /** A new name must fit into the free part of the window; one that is there already may slide out of it, or under a panel. */
+  const lies = (x, y, ex, ey, held) => { const [w, h] = cam.size, q = cam.now; return held ? x + ex > q.l && x - ex < w - q.r && y + ey > q.t && y - ey < h - q.b : x - ex > q.l + 8 && x + ex < w - q.r - 8 && y - ey > q.t + 8 && y + ey < h - q.b - 8; };
+
+  /** Which badges there are at this distance. Only the distance and the chosen kinds matter, not where the view points. */
+  const G = { key: '', steps: [], gap: 0, n: -1 }; function gather(kinds) {
+    const key = kinds ? [...kinds].sort().join() : ''; if (key !== G.key) { G.key = key; G.n = -1; for (const i of dots) i.live = !!kinds?.has(i.badge); G.steps = ladder(dots.filter((i) => i.live), (i) => FACE[i.badge]); } if (!G.steps.length) return;
+    const need = ((touch ? 40 : 34) * (1 + 1.3 * smooth(60, 82, cam.pitch))) / scale(cam.c.d);   /* seen from the side the ground is squeezed, so neighbours share sooner */
+    if (need > G.gap * 1.06 || need < G.gap / 1.06) G.gap = need; else if (G.n >= 0) return; const { n: k, by } = groups(G.steps, G.gap); if (k === G.n) return; G.n = k; const size = new Map(); for (const l of by.values()) size.set(l, (size.get(l) ?? 0) + 1);
+    for (const { s: i } of G.steps) { const l = by.get(i); i.main = l === i; if (!i.main) { i.from = l.p; i.lead = l; } if (i.a < 0.03) i.out = i.main ? 1 : 0; const z = size.get(i) ?? 1; if (z !== i.size && i.main && i.a > 0.5) i.bump = 1; i.size = z; }
+  }
+
+  const SEATS = [0, 1, 2, 3, 4]; let again = false;
+  /** Decides which names show, and where. Runs a few times a second while the view moves; what is there already keeps its seat while it can. */
+  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false }) {
+    const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false;
+    for (const i of flat) { i.want = false; if (!quiet && !(i.kind === 'peak' && d < 1200) && !(i.kind === 'lodge' && (way || kinds?.has('lodge')))) L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
+    for (const i of line) {
+      i.want = false; if (i.lift) { const on = way?.lifts.has(i.lift.row); i.kind = on ? 'liftWay' : 'lift'; if (on || !(quiet || way || all || d > (liftsFirst ? 5600 : 3800) * (i.on ? 1.06 : 1))) L.push([on ? -2e8 : liftsFirst ? -10 - i.lift.len / 1e4 : 5, i]); continue; }
+      const r = runs[i.run], up = !open || open[i.run], on = way?.runs.has(i.run); i.kind = on ? `way${LEVEL[r.diff]}` : up ? 'run' : 'shut'; if (on) { L.push([-1e8 - r.len, i]); continue; } if (way || quiet || (area && r.area !== area) || (!all && shown && !shown[i.run])) continue;
+      const m = i.seats[0].m, far = Math.hypot(e[0] - m[0], e[1] - m[1], e[2] - m[2]), reach = (all ? 1e9 : d < 6400 * (i.on ? 1.05 : 1) ? (up ? 4600 : 1900) : 0) * (i.on ? 1.08 : 1); if (far < reach) L.push([((all ? 1 : far / 1000) / Math.sqrt(300 + r.len)) * (up ? 1 : 2.2) * (i.on ? 0.5 : 1), i]);
     }
     L.sort((a, b) => a[0] - b[0]);
     for (const [, i] of L) {
-      if (i.badge) { const p = cam.project(i.p); if (!p || !inside(p) || (!i.pin && hidden(i.p))) continue; for (const short of i.pin ? (i.text ? [false, true] : [true]) : i.kind === 'spotPick' ? [false] : d > 3600 ? [true] : i.on && i.short === false ? [false, true] : [false, true]) { const s = word(short ? '' : i.text, i.kind, i.badge), x = p[0] - s.cx, y = p[1] - i.dy; if (i.kind !== 'spotPick' && !(i.pin && short) && (!inside([x - s.w / 2, y]) || !inside([x + s.w / 2, y]) || !free(x, y, s.w, s.h * 0.92, 0, false))) continue; free(x, y, s.w, s.h * 0.92, 0, true); i.short = short; i.want = true; break; } i.on = i.want; continue; }
-      const s = word(i.text, i.kind); if (i.run !== undefined) {
-        const force = i.run === sel || i.run === hov, order = i.on ? [i.at, ...i.spots.keys()] : [...i.spots.keys()]; let done = false; for (const k of order) { const q = i.spots[k], p = cam.project(q.m); if (!p || !inside(p) || hidden(q.m)) continue; const flat = force, ang = flat ? 0 : upright(slope(q), i.turn), y = flat ? p[1] - 17 : p[1], ex = Math.cos(ang) * s.tw * 0.5, ey = Math.sin(ang) * s.tw * 0.5; if (!force && !(inside([p[0] - ex, y + ey]) && inside([p[0] + ex, y - ey]))) continue; if (!force && !free(p[0], y, s.tw + 5, s.h * 0.86, ang, false)) continue; free(p[0], y, s.tw + 3, s.h * 0.8, ang, true); if (k !== i.at && i.a > 0.05 && !force) { i.want = false; again = done = true; break; } i.at = k; i.want = true; i.flat = flat; i.dy = flat ? 17 : 0; if (!i.on) i.turn = ang; done = true; break; } void done;
-      } else { const p = cam.project(i.p); if (!p || !inside([p[0] - s.tw / 2, p[1]]) || !inside([p[0] + s.tw / 2, p[1]]) || hidden(i.p) || !free(p[0], p[1] - i.dy, s.tw, s.h * 0.85, 0, false)) continue; free(p[0], p[1] - i.dy, s.tw, s.h * 0.85, 0, true); i.want = true; }
-      i.on = i.want;
+      const s = word(i.text, i.kind); if (!i.seats) { const p = cam.project(i.p), held = i.on; if (!p) continue; const y = p[1] - i.dy; if (!lies(p[0], y, s.tw / 2, 8, held) || behind(i.p) > (held ? 26 : 9) || !free(p[0], y, s.tw + (held ? -6 : 8), s.h * (held ? 0.5 : 0.95), 0, false, held)) continue; free(p[0], y, s.tw, s.h * 0.85, 0, true); i.want = true; continue; }
+      for (const k of i.on ? [i.at, ...SEATS] : SEATS) {
+        if (k >= i.seats.length) continue; const held = i.on && k === i.at, q = look(i, k, held); if (!q) continue; const c = Math.abs(Math.cos(q.turn)), v = Math.abs(Math.sin(q.turn)); if (!lies(q.x, q.y, (c * s.tw) / 2 + v * 7, (v * s.tw) / 2 + c * 7, held) || behind(q.m) > (held ? 26 : 9) || !free(q.x, q.y, s.tw + (held ? -6 : 9), s.h * (held ? 0.5 : 0.95), q.turn, false, held)) continue;
+        free(q.x, q.y, s.tw + 3, s.h * 0.8, q.turn, true); if (k !== i.at && (i.a > 0.05 || i.g)) { again = true; break; } /* first let it fade where it was */ if (!i.on) i.turn = q.turn; i.at = k; i.want = true; break;
+      }
     }
-    for (const i of items) i.on = i.want; return again;
+    // what is pointed at or chosen floats level above everything; a name under it steps back until it is gone
+    const over = []; for (const i of line) {
+      const was = i.hot; i.hot = !quiet && (i.lift ? i.lift.row === lift || i.lift.row === hovLift : i.run === sel || i.run === hov); if (!i.hot) continue; const fine = (k) => { if (k >= i.seats.length) return null; const q = look(i, k, k === i.at), n1 = cam.now; return q && q.p[0] > n1.l + 14 && q.p[0] < w - n1.r - 14 && q.p[1] > n1.t + 32 && q.p[1] < h - n1.b - 14 && behind(q.m) < 26 ? q : null; };
+      let q = was || i.want || i.g ? fine(i.at) : null; if (!q) { const k = SEATS.find(fine); i.lost = k === undefined; if (i.lost) continue; if (k !== i.at || !i.g) { i.at = k; i.f = 0; } q = look(i, k, false); i.turn = q.turn; } i.lost = false; const s = word(i.text, i.loud), y = q.p[1] - rise(i, q.o); over.push([q.p[0] - s.tw / 2, y - 9, q.p[0] + s.tw / 2, y + 9]);
+    }
+    for (const i of flat) i.dim = i.want && over.some((r) => under1(i, r, i.dim ? 5 : 0)); for (const i of line) i.dim = i.want && !i.hot && over.some((r) => under1(i, r, i.dim ? 5 : 0)); for (const i of flat) i.on = i.want; for (const i of line) i.on = i.want;
+    // places: the badges stay where they are; a name goes beside one only where it covers nothing
+    gather(quiet || all || way ? null : kinds); const B = [], T = []; for (const i of dots) { const was = i.hot; i.over = i.id === hovSpot; i.kept = i.id === spot; i.hot = !quiet && (i.over || i.kept); if (i.hot && !was) i.roll = 0; }
+    for (const { s: i } of G.steps) if (i.main) { const p = cam.project(i.p); if (p) B.push([p[0], p[1], i]); }
+    for (const i of flat) { const p = i.on && cam.project(i.p); if (!p) { i.clear = 0; continue; } const t = word(i.text, i.kind), x0 = p[0] - t.tw / 2 - 15, x1 = p[0] + t.tw / 2 + 15, near = B.filter((q) => q[0] > x0 && q[0] < x1); let up = 0; for (let k = 0; k < 4; k++) for (const q of near) { const y = p[1] - i.dy - up; if (Math.abs(q[1] - 2 - y) < (up || i.clear ? 23 : 18)) up += y - (q[1] - 2) + 22; } i.clear = up > 0 && up < 46 ? up : 0; }
+    for (const i of line) if (i.on && !i.dim && !i.hot && B.length) i.dim = B.some((q) => under1(i, [q[0] - 10, q[1] - 10, q[0] + 10, q[1] + 10], i.a < 0.5 ? 4 : -3));
+    const near = d < 3600;
+    { const near1 = new Set(B.map((q) => q[2])); for (const i of dots) if (!near1.has(i)) i.say = false; } for (const [x, y, i] of B) {
+      const s = word(i.text, 'spot'), half = ROUND.rest + 1, room = i.size > 1 ? 7 : 2, fits = (side, m, held) => { const a = side > 0 ? x + half + room : x - half - 2 - s.tw, r = [a - m, y - 7 - m * 0.6, a + s.tw + m, y + 7 + m * 0.6]; if (!lies((r[0] + r[2]) / 2, y, (r[2] - r[0]) / 2, 8, held)) return false; for (const q of B) if (q[2] !== i && q[0] + half > r[0] && q[0] - half < r[2] && q[1] + half > r[1] && q[1] - half < r[3]) return false; for (const q of T) if (q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1]) return false; return free((r[0] + r[2]) / 2, y, r[2] - r[0], r[3] - r[1], 0, false, held) ? r : false; };
+      const open1 = (d < 3400 || (i.say && near)) && behind(i.p) < 12; let r = open1 && i.say ? fits(i.side, -3, true) : null; if (!r && open1) { const side = fits(1, 4) ? 1 : fits(-1, 4) ? -1 : 0; if (side && i.ta < 0.06) { i.side = side; r = fits(side, 4); } else if (side) again = true; } i.say = !!r; if (r) T.push(r);
+    }
+    // a name that rolls out goes to the side where there is room, and stays on it
+    for (const i of dots) if (i.hot && !i.roll) { const p = cam.project(i.p), t = words.tag(i.text).w + 34; i.roll = i.ta > 0.4 ? i.side : p && p[0] + t > w - cam.now.r - 8 && p[0] - t > cam.now.l + 8 ? -1 : 1; }
+    // a name half under a rolled-out one steps back too
+    const R = dots.filter((i) => i.hot).map((i) => { const p = cam.project(i.p), t = words.tag(i.text).w + 34; return p && [i, i.roll > 0 ? p[0] - 15 : p[0] + 15 - t, p[1] - 15, i.roll > 0 ? p[0] - 15 + t : p[0] + 15, p[1] + 15]; }).filter(Boolean); for (const i of dots) { i.under = false; if (!i.say || !R.length) continue; const p = cam.project(i.p), t = word(i.text, 'spot').tw + 20, a = i.side > 0 ? p[0] : p[0] - t, b = i.side > 0 ? p[0] + t : p[0]; i.under = R.some(([o, x0, y0, x1, y1]) => o !== i && a < x1 && b > x0 && p[1] + 7 > y0 && p[1] - 7 < y1); }
+    for (const i of pins) if (!i.off) { const p = cam.project(i.p), s = words.pin(i.badge, i.text); i.long = !!i.text && !!p && lies(p[0] + s.cx, p[1] - 13, s.w / 2, 14, i.long); }
+    return again;
   }
-  /** Moves and fades the names. Returns true while any is still fading. */
+  /** Does a name reach into this part of the window? */
+  function under1(i, r, m) { const s = word(i.text, i.kind); let q = null; if (i.seats) q = look(i, i.at, true); else { const p = cam.project(i.p); q = p && { x: p[0], y: p[1] - i.dy, turn: 0 }; } if (!q) return false; const c = Math.cos(q.turn), v = -Math.sin(q.turn); for (let k = -5; k <= 5; k++) { const x = q.x + (k / 10) * s.tw * c, y = q.y + (k / 10) * s.tw * v; if (x > r[0] - m - 3 && x < r[2] + m + 3 && y > r[1] - m - 5 && y < r[3] + m + 5) return true; } return false; }
+
+  // ---- motion
+  /** The letters of a name, each on its own spring, each starting a little after the one before it. */
+  function wave(i, dt, still) {
+    const to = i.hot && !i.lost ? 1 : 0; if (!i.g) { if (!to) return false; const k = [...i.text].length; i.g = { k, h: new Float32Array(k), v: new Float32Array(k), aim: new Float32Array(k), to: 0, t: 0, still: false }; } const g = i.g; if (g.to !== to) { g.to = to; g.t = 0; g.still = false; } if (g.still) return false;
+    g.t += dt; const lag = Math.min(to ? 150 : 110, g.k * (to ? 12 : 9)), K = to ? 215 : 190, C = to ? 15.5 : 23; let busy = false; for (let j = 0; j < g.k; j++) {
+      if (still) { g.h[j] = g.aim[j] = to; g.v[j] = 0; continue; } if (g.t >= (j / g.k) * lag) g.aim[j] = to; else busy = true; for (let left = dt; left > 0; left -= 8) { const s = Math.min(8, left) / 1000; g.v[j] += ((g.aim[j] - g.h[j]) * K - g.v[j] * C) * s; g.h[j] += g.v[j] * s; } if (Math.abs(g.aim[j] - g.h[j]) > 0.004 || Math.abs(g.v[j]) > 0.05) busy = true;
+    }
+    if (!busy) { if (to) { g.h.fill(1); g.v.fill(0); g.still = true; } else i.g = null; } return busy;
+  }
+  function move(dt, still) {
+    let busy = false; const set = (o, k, to, tau) => { if (o[k] === to) return; const v = still ? to : o[k] + (to - o[k]) * (1 - Math.exp(-dt / tau)); o[k] = Math.abs(to - v) < (k === 'up' ? 0.4 : 0.012) ? to : v; if (o[k] !== to) busy = true; };
+    for (const i of flat) { set(i, 'a', i.on && !i.dim ? 1 : 0, 80); set(i, 'up', i.clear, 90); } for (const i of line) { set(i, 'a', i.on && !i.dim ? 1 : 0, 80); if (i.hot || i.g) { set(i, 'f', i.lost ? 0 : 1, 55); if (wave(i, dt, still)) busy = true; } } for (const i of pins) set(i, 'a', i.off ? 0 : 1, 75);
+    for (const i of dots) { set(i, 'a', i.live ? 1 : 0, 90); set(i, 'out', i.main ? 1 : 0, 105); set(i, 'ta', i.say && !i.hot && !i.under ? 1 : 0, 80); set(i, 'bump', 0, 130); const to = i.hot ? 1 : 0; if (i.h !== to || i.v) { if (still) { i.h = to; i.v = 0; } else { for (let left = dt; left > 0; left -= 8) { const s = Math.min(8, left) / 1000; i.v += ((to - i.h) * (to ? 230 : 260) - i.v * (to ? 21 : 32)) * s; i.h += i.v * s; } if (Math.abs(to - i.h) < 0.003 && Math.abs(i.v) < 0.04) { i.h = to; i.v = 0; } else busy = true; } } }
+    return busy;
+  }
+
+  // ---- drawing: each piece is a small picture at a spot on the mountain, moved from there by so many pixels
+  const quad = (p, a, x, y, w, h, u, r = 0) => { if (n >= MAX || a < 0.01) return; live.set([p[0], p[1], p[2], Math.min(1, a), x * dpr, y * dpr, w * dpr, h * dpr, u[0], u[1], u[2], u[3], r], n * 13); n++; }, part = (u, a, b) => [mix(u[0], u[2], a), u[1], mix(u[0], u[2], b), u[3]];
+  function name(i) {
+    const q = look(i, i.at, true); if (!q) return; i.turn = q.turn; const g = i.g; if (!g) { const s = word(i.text, i.kind); quad(q.m, i.a, -Math.sin(q.turn) * q.o, Math.cos(q.turn) * q.o, s.w, s.h, s.uv, q.turn); return; } const B = word(i.text, i.loud), high = rise(i, q.o); if (g.still) { quad(q.m, i.f, 0, high, B.w, B.h, B.uv); return; }
+    // in motion the name is a ribbon: each letter leans its own way and the next one starts where it ends, so they never bunch up
+    const A = word(i.text, i.kind), ca = words.letters(A), cb = words.letters(B), lap = 0.55, L = []; let x = 0, y = 0, ox = 0, oy = 0, all = 0; for (let j = 0; j < g.k; j++) { const t = g.h[j], size = mix(A.px, B.px, t), ka = size / A.px, kb = size / B.px, th = q.turn * (1 - t), wide = mix((ca[j + 1] - ca[j]) * A.w * ka, (cb[j + 1] - cb[j]) * B.w * kb, clamp(t, 0, 1)), c = Math.cos(th), v = Math.sin(th), off = mix(q.o, high, t); L.push({ t, ka, kb, th, x: x + (c * wide) / 2, y: y + (v * wide) / 2, from: all, x0: x, y0: y, c, v, wide }); x += c * wide; y += v * wide; all += wide; ox -= (v * off) / g.k; oy += (c * off) / g.k; }
+    const m = L.find((l) => l.from + l.wide >= all / 2) ?? L[0], r = all / 2 - m.from; ox -= m.x0 + m.c * r; oy -= m.y0 + m.v * r;   /* the middle of the ribbon stays above its spot */
+    for (const loud of [false, true]) L.forEach((l, j) => { const S = loud ? B : A, k = loud ? l.kb : l.ka, cut = loud ? cb : ca, e = lap / S.w, f = Math.max(0, cut[j] - e), z = Math.min(1, cut[j + 1] + e); quad(q.m, loud ? i.f * smooth(0.06, 0.5, l.t) : i.a * (1 - smooth(0.35, 0.85, l.t)), l.x + ox, l.y + oy, (z - f) * S.w * k, S.h * k, part(S.uv, f, z), l.th); });
+  }
+  function number(i, k) { if (i.size < 2) return; const s = words.number(i.size, i.badge), z = k * (1 + 0.28 * i.bump); quad(i.P, i.A, 11 * k, 10.5 * k, s.w * z, s.h * z, s.uv); }
+  /** A badge whose name has rolled out beside it. */
+  function rolled(i) {
+    const k = mix(ROUND.rest / ROUND.tag, 1, i.h), t = words.tag(i.text), st = words.strip(), dc = words.disc(i.badge), r = (ROUND.tag + st.m) * k, u = st.uv, m = (u[0] + u[2]) / 2, x = (i.roll || 1) * Math.max(0, i.h * 1.12 - 0.12) * (t.w + 14) * k, l = Math.min(0, x), e = Math.max(0, x), P = i.P, a = i.A;
+    quad(P, a, l - r / 2, 0, r, 2 * r, [u[0], u[1], m, u[3]]); if (e - l > 0.4) quad(P, a, (l + e) / 2, 0, e - l + 0.5, 2 * r, [m, u[1], m, u[3]]); quad(P, a, e + r / 2, 0, r, 2 * r, [m, u[1], u[2], u[3]]);
+    const from = (ROUND.tag + 3) * k, wide = t.w * k, f = clamp((Math.abs(x) + ROUND.tag * k * 0.5 - from) / wide, 0, 1); if (f > 0.02) quad(P, a, Math.sign(x) * (from + (wide * f) / 2), 0, wide * f, t.h * k, x > 0 ? part(t.uv, 0, f) : part(t.uv, 1 - f, 1)); quad(P, a, 0, 0, dc.w * k, dc.h * k, dc.uv); number(i, k);
+  }
+  function fill() {
+    n = 0; for (const i of flat) if (i.a > 0.01) { const s = word(i.text, i.kind); quad(i.p, i.a, 0, i.dy + i.up, s.w, s.h, s.uv); } for (const i of line) if (!i.g && i.a > 0.01) name(i);
+    // badges, the far ones first; one behind a mountain shows through it faintly
+    const D = []; for (const i of dots) { const h = clamp(i.h, 0, 1), o = Math.max(i.out, smooth(0, 0.3, h)), a = Math.max(i.a * smooth(0, 0.7, i.out), smooth(0, 0.35, h)); i.A = 0; if (a < 0.02) continue; i.P = o >= 1 || !i.from ? i.p : i.p.map((v, k) => mix(i.from[k], v, o)); const q = cam.project(i.P); if (!q) continue; i.q = q; i.A = a * mix(1 - GHOST * smooth(5, 18, behind(i.P) * scale(q[2])), 1, h); D.push(i); } D.sort((a, b) => b.q[2] - a.q[2]);
+    for (const i of D) if (i.h < 0.01) { const s = words.badge(i.badge), k = 0.55 + 0.45 * smooth(0, 1, i.a); quad(i.P, i.A, 0, 0, s.w * k, s.h * k, s.uv); number(i, k); }
+    for (const i of D) if (i.ta > 0.01) { const s = word(i.text, 'spot'); quad(i.P, i.ta * i.A, i.side * (ROUND.rest + 1 + s.tw / 2 + (i.side > 0 && i.size > 1 ? 7 : 2)), 0, s.w, s.h, s.uv); }
+    for (const i of pins) if (i.a > 0.01) { const s = words.pin(i.badge, i.long ? i.text : ''); quad(i.p, i.a, s.cx, 13, s.w, s.h, s.uv); }
+    for (const i of D) if (i.h >= 0.01 && !i.over) rolled(i); for (const i of line) if (i.g) name(i); for (const i of D) if (i.h >= 0.01 && i.over) rolled(i);
+  }
+  /** Moves everything on and draws it. Returns true while anything is still in motion. */
   function draw(dt, U, still) {
-    let n = 0, fading = false; const f = still ? 1 : 1 - Math.exp(-dt / 75); for (const i of items) {
-      const goal = i.on ? 1 : 0; if (i.a !== goal) { i.a += (goal - i.a) * f; if (Math.abs(goal - i.a) < 0.02) i.a = goal; else fading = true; } if (i.a <= 0.01 || n >= MAX) continue; const s = i.badge ? word(i.short ? '' : i.text, i.kind, i.badge) : word(i.text, i.kind), p = i.run === undefined ? i.p : i.spots[i.at].m; if (i.run !== undefined) { if (i.flat) i.turn = 0; else i.turn = upright(slope(i.spots[i.at]), i.turn); }
-      live.set([p[0], p[1], p[2], i.a, -(s.cx ?? 0) * dpr, i.dy * dpr, s.w * dpr, s.h * dpr, ...s.uv, i.flat ? 0 : i.turn], n * 13); n++;
-    }
-    if (n) { gl.bindBuffer(gl.ARRAY_BUFFER, vao.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, live, 0, n * 13); prog.set({ tNames: tex }, U); gl.bindVertexArray(vao.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } return fading;
+    const busy = move(dt, still); for (let k = 0, t = -1; k < 3 && t !== words.turn; k++) { t = words.turn; fill(); } /* once more when the shared picture had to start over */
+    if (n) { gl.bindBuffer(gl.ARRAY_BUFFER, vao.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, live, 0, n * 13); prog.set({ tNames: words.tex }, U); gl.bindVertexArray(vao.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } return busy;
   }
-  /** What the name under the pointer belongs to: a run, a lift, or nothing. */
-  function under(x, y) { for (const i of items) { if (i.a < 0.5 || i.pin) continue; if (i.badge) { const p = cam.project(i.p); if (!p) continue; const s = word(i.short ? '' : i.text, i.kind, i.badge); if (Math.abs(x - (p[0] - s.cx)) < s.w / 2 && Math.abs(y - (p[1] - i.dy)) < s.h / 2) return { spot: i.spot }; continue; } if (i.run === undefined && !i.lift) continue; const p = cam.project(i.lift ? i.p : i.spots[i.at].m); if (!p) continue; const s = word(i.text, i.kind), dx = x - p[0], dy = y - (p[1] - i.dy), c = Math.cos(i.turn), k = -Math.sin(i.turn); if (Math.abs(dx * c + dy * k) < s.tw / 2 + 2 && Math.abs(-dx * k + dy * c) < s.h * 0.42) return i.lift ? { lift: i.lift.row } : { run: i.run }; } return null; }
+
+  // ---- pointing
+  const crew = (i) => [i.id, ...dots.filter((q) => q !== i && q.live && !q.main && q.lead === i).map((q) => q.id)];
+  /** What the pointer is on: a place (`more` lists all that share its badge; its name stands for itself), a run, a lift, or nothing. `px` is how far beside a badge still counts. */
+  function under(x, y, px = 8) {
+    let best = null, reach = 12.5 + Math.max(0, px - 8) * 0.7; const real = (i) => i.A > 0.2 && i.q && ((i.main && i.live) || i.kept); /* a place inside a group that only the list points at does not catch the pointer */ for (const i of dots) { if (!real(i)) continue; const d = Math.hypot(x - i.q[0], y - i.q[1]) - (i.h > 0.5 ? 2.5 : 0); if (d < reach) { reach = d; best = i; } } if (best) return best.main && best.live && best.size > 1 ? { spot: best.id, more: crew(best) } : { spot: best.id };
+    for (const i of dots) if (i.hot && i.h > 0.6 && real(i)) { const u = (x - i.q[0]) * i.roll; if (u > 0 && u < words.tag(i.text).w + 28 && Math.abs(y - i.q[1]) < ROUND.tag) return { spot: i.id }; } for (const i of dots) if (i.say && i.ta > 0.5 && real(i)) { const u = (x - i.q[0]) * i.side; if (u > 0 && u < ROUND.rest + 8 + word(i.text, 'spot').tw && Math.abs(y - i.q[1]) < 9) return { spot: i.id }; }
+    // a name counts where it lies along its line and, once level, there too; so it never swings away from under the pointer and back
+    for (const i of line) { const rest = i.on && i.a > 0.5, loud = i.hot && i.g && !i.lost; if (!rest && !loud) continue; const q = look(i, i.at, true); if (!q) continue; const w = i.lift ? { lift: i.lift.row } : { run: i.run }; if (loud) { const s = word(i.text, i.loud); if (Math.abs(x - q.p[0]) < s.tw / 2 + 3 && Math.abs(y - q.p[1] + rise(i, q.o)) < 11) return w; } if (rest) { const s = word(i.text, i.kind), c = Math.cos(q.turn), k = -Math.sin(q.turn), dx = x - q.x, dy = y - q.y; if (Math.abs(dx * c + dy * k) < s.tw / 2 + 2 && Math.abs(-dx * k + dy * c) < s.h * 0.42) return w; } }
+    return null;
+  }
   /** The two ends of a way, marked A and B. */
-  function ends(a, b, names = ['', '']) { [a, b].forEach((q, k) => { pins[k].off = !q; pins[k].text = names[k]; pins[k].on = false; if (q) pins[k].p = [q[0], q[1] + 6, q[2]]; }); }
-  return { reset, choose, draw, under, ends, count: () => items.filter((i) => i.on && i.run !== undefined).length };
+  function ends(a, b, names = ['', '']) { [a, b].forEach((q, k) => { const i = pins[k]; i.off = !q; i.text = names[k]; if (q) i.p = [q[0], q[1] + 6, q[2]]; else i.a = 0; }); }
+  /** The nearest other place, in metres. */
+  const apart = (id) => { const s = dots.find((i) => i.id === id); return s ? Math.min(...dots.filter((i) => i !== s).map((i) => Math.hypot(i.x - s.x, i.y - s.y))) : 1e9; };
+  /** What is in the window now, for tests. */
+  const seen = () => [...flat, ...line].filter((i) => i.on || i.hot).map((i) => { const q = i.seats ? look(i, i.at, true) : null, p = q ? q.p : i.p && cam.project(i.p); return { k: i.lift ? 'lift' : i.kind === 'peak' || i.kind === 'lodge' ? i.kind : 'run', id: i.run ?? i.text, t: i.text, at: i.at, hot: i.hot, dim: i.dim, turn: q?.turn ?? 0, wave: i.g ? [...i.g.h] : null, x: q?.x ?? p?.[0], y: q?.y ?? p?.[1] }; }).concat(dots.filter((i) => i.live && i.main).map((i) => { const p = cam.project(i.p); return { k: 'spot', id: i.id, t: i.text, short: !i.say, size: i.size, a: i.A, hot: i.hot, x: p?.[0], y: p?.[1] }; }));
+  return { reset(k, dark) { dpr = k; words.reset(k, dark); }, choose, draw, under, ends, apart, seen, place: (id) => dots.find((i) => i.id === id)?.p, count: () => line.filter((i) => i.on && i.run !== undefined).length };
 }
