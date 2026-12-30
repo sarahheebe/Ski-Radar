@@ -43,7 +43,7 @@ def ends(T,far=9.,over=90.):
 HAND={
  ('Prospect',0):[(5672,2790,12),(5695,2784,16),(5720,2778,20),(5770,2763,25),(5820,2745,28),(5870,2729,30),(5920,2714,30),(5970,2702,26),(6015,2697,18)],
  ('Lucky Find',0):[(5692,2815,11),(5712,2827,14),(5735,2838,17),(5765,2846,20),(5820,2850,20),(5880,2848,20),(5940,2843,20),(5990,2834,20),(6032,2824,17)],
- ('Green Monster',0):[(5565,2724,11),(5590,2706,12),(5612,2684,12),(5655,2646,14),(5700,2627,16),(5750,2620,17),(5800,2621,17),(5850,2628,17),(5900,2640,18),(5945,2656,18),(5980,2680,16),(6002,2707,13)],
+ ('Green Monster',0):[(5565,2724,11),(5590,2706,12),(5612,2684,12),(5655,2646,14),(5700,2627,16),(5750,2620,17),(5800,2621,17),(5850,2628,17),(5900,2638,17),(5940,2649,15),(5970,2661,12),(5990,2671,9)],
  ('Evening Star',0):[(5537,2890,15),(5556,2862,14),(5583,2846,13),(5620,2842,12),(5660,2842,13),(5700,2843,15),(5732,2843,15)],
  ('McHenry',1):[(4965,2366,13),(5000,2345,13),(5030,2320,13),(5060,2305,13),(5110,2312,14),(5160,2322,14),(5205,2334,15),(5245,2346,18),(5290,2352,15),(5340,2361,14),(5400,2374,14),(5440,2377,13)],
  ('Pirate King',0):[(5500,1812,20),(5522,1794,18),(5545,1784,16),(5580,1780,15),(5617,1776,14),(5640,1762,13),(5656,1744,13),(5672,1725,13),(5690,1711,13)],
@@ -55,7 +55,7 @@ def splice(T):
     for k,pts in HAND.items():
         v=dict(T[k]); c,w=v['c'],v['w']; P=np.array([(E0+x,N0-y,h) for x,y,h in pts]); near=lambda p:int(np.argmin(np.hypot(*(c-p[:2]).T))); a,b=near(P[0]),near(P[-1]); assert a<b,(k,a,b)
         s=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; t=np.linspace(0,s[-1],max(4,int(round(s[-1]/4))+1)); n=len(t); q=np.stack([np.interp(t,s,P[:,j]) for j in range(3)],1); q[:,:2]=TR.smooth(q[:,:2],1.6 if k[0]=='Homeward Bound' else 3.0); q[:,2]=gaussian_filter1d(q[:,2],3.0,mode='nearest')
-        last=len(c)-1-b<8; first=a<8; head=slice(0,0) if first else slice(0,a); tail_=slice(0,0) if last else slice(b+1,None)
+        last=len(c)-1-b<22; first=a<8; head=slice(0,0) if first else slice(0,a); tail_=slice(0,0) if last else slice(b+1,None)
         C=np.r_[c[head],q[:,:2],c[tail_]]; W=np.r_[w[head],q[:,2],w[tail_]]; lo,hi=(0 if first else a),(0 if first else a)+n
         for j in ([] if first else [lo])+([] if last else [hi]):       # the seams are smoothed over
             u=np.arange(len(C)); f=np.exp(-((u-j)/5.0)**2); C=C*(1-f[:,None])+gaussian_filter1d(C,3.0,axis=0,mode='nearest')*f[:,None]; W=W*(1-f)+gaussian_filter1d(W,3.0,mode='nearest')*f
@@ -87,7 +87,7 @@ def reach(T,most=70.):
             v=T[k]; a=np.array(g.coords[-1 if e else 0]); c=v['c']; p=c[-1 if e else 0]; w0=float(v['w'][-1 if e else 0]); hit=[keys[j] for j in tree.query(Point(a).buffer(4)) if keys[j]!=k and A[keys[j]].distance(Point(a))<4]
             if not hit: continue
             gap=min(A[h].distance(Point(p)) for h in hit); d=float(np.hypot(*(a-p)))
-            if gap<=3 or d>most or d<4: continue
+            if gap<=3 or d>most or d<4 or (k in HAND and e and np.hypot(*(np.array([E0+HAND[k][-1][0],N0-HAND[k][-1][1]])-p))<12): continue
             m=max(2,int(round(d/4))); f=np.linspace(0,1,m+1)[1:]; q=p+(a-p)*f[:,None]; w=np.full(m,max(5.,min(w0,14.))); C=np.r_[c,q] if e else np.r_[q[::-1],c]; W=np.r_[v['w'],w] if e else np.r_[w[::-1],v['w']]; j=len(c) if e else m; u=np.arange(len(C)); s_=np.exp(-((u-j)/4.0)**2); C=C*(1-s_[:,None])+gaussian_filter1d(C,2.0,axis=0,mode='nearest')*s_[:,None]; W=W*(1-s_)+gaussian_filter1d(W,2.0,mode='nearest')*s_
             T[k]=dict(c=C,w=W,conf=np.zeros(len(C))); L.append((round(gap),n,'end' if e else 'start',hit[0][0]))
     L.sort(reverse=True); print('drawn on to the run they join:',len(L),L); return T
