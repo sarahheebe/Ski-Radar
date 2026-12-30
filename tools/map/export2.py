@@ -54,6 +54,7 @@ for n,r in R.items():
     else: g=[[q] for q in splitline(L[0],SPLIT[n])]
     assert len(g)==len(order),(n,len(g),order)
     for p,q in zip(order,g): ents.append(dict(base_,name=p,d=rate[p],lines=q,loose=False))
+PARTS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'parts.json')))
 print('entries',len(ents))
 def compass(gx,gy): return (math.degrees(math.atan2(-gx,-gy))+360)%360     # which way the slope faces
 zones=[]; out=[]; areas=[]
@@ -76,8 +77,7 @@ for e in ents:
         length=0; ztop=-1e9; zbot=1e9; o['g']=[]; first=len(zones); cnt=0
         for v in e['lines']:
             c,w=v['c'],v['w']; s=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; ln=s[-1]; length+=ln; zc=gaussian_filter1d(samp(Z,*c.T),2,mode='nearest'); ztop=max(ztop,zc.max()); zbot=min(zbot,zc.min())
-            nz=max(1,int(round(ln/150))); 
-            if len(e['lines'])>4: nz=1
+            nz=PARTS[e['name']][len(o['g'])] if len(PARTS.get(e['name'],[]))>len(o['g']) else 1 if len(e['lines'])>4 else max(1,int(round(ln/150)))      # stretches keep their numbers when a shape is redrawn: saved snow and pages opened earlier go by them
             for k in range(nz):
                 idx=np.where((s>=ln*k/nz-1e-6)&(s<=ln*(k+1)/nz+1e-6))[0]; idx=idx if len(idx) else np.array([len(c)//2]); stations.append((loc(c[idx]),(c[idx],w[idx],np.gradient(zc)[idx] if len(zc)>2 else np.zeros(len(idx)))))
             pp=np.abs(zc[8:]-zc[:-8])/np.maximum(1,s[8:]-s[:-8]) if len(zc)>10 else np.abs(np.gradient(zc))/4; pitch+=list(pp)

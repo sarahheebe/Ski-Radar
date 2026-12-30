@@ -8,7 +8,7 @@ How icy or slushy every Deer Valley run is, on a 3D mountain. Free, no accounts.
 - `src/camera.js`, `wheel.js`: moving the view by mouse, trackpad, and touch; `src/glide.js`: how buttons move; `src/skier.js`: the skier, on the mountain and on the graphs
 - `api/now.js`: everything the page shows, worked out at most every 20 minutes
 - `lib/model/`: weather at any spot (`weather.js`), the snow surface layer by layer (`snow.js`), what skis and groomers do to it (`ice.js`), sun and moon (`sun.js`)
-- `tools/map/`: how the run shapes were traced from aerial photos and measured, and how places, lift facts, and connecting trails were put together. After a change to the shapes run `trim.py`, then `edges.mjs`, so that no run is drawn over its neighbour
+- `tools/map/`: how the run shapes were traced from aerial photos (`trace.py`, `edges2.py`), steadied and led back to the mapped line where the photo is unclear (`shape.py`), and measured (`blind.py`, `readings/`), and how places, lift facts, and connecting trails were put together. After a change to the shapes run `export1.py`, `export2.py`, `export3.py`, `liftfacts.py`, `trim.py`, `edges.mjs`, and `joins.py`, in that order. `parts.json` keeps the numbering of the stretches, which saved snow and pages opened earlier go by
 - `tools/data/`: the jobs that fetched the terrain, photos, and test data. Write job names into `JOBS` and push to `data/run`; results land on `out/<job>`
 
 `npm test` runs the checks. `npm run build` makes `dist/`. A push to `main` goes live by itself.
@@ -24,8 +24,9 @@ Both ends are kept for days that are rare and truly bad. Last winter solid ice c
 
 ## How well it does
 
-- **Map**: on 35 random spots, the middle of a run was typically 6 ft from where the aerial photo shows it, 9 in 10 were within 19 ft, and the worst was 56 ft. Tree runs have no visible edge, so their outlines are approximate.
+- **Map**: on 22 random spots kept back for this check, the middle of a run was typically 5 ft from where the aerial photo shows it, 9 in 10 were within 23 ft, and the worst was 31 ft. An edge was typically 7 ft off. Tree runs have no visible edge, so their outlines are approximate, and where runs meet on open snow the line between them is a matter of taste.
 - **Snow surface**: on winters it had not seen, at research stations in Switzerland, France, and Japan, the simulated surface temperature was typically 1.3 to 1.8 °C off. It caught 75 to 88% of the hours the surface was thawing. Of the hours it called a thaw, 97% were right in Japan, 87% in Switzerland, and 64% in France. On days it thawed, the hour the surface froze again was right to within two hours 60 to 77% of the time.
+- **Snow temperature on this mountain**: on the four clear mornings last winter when Landsat 8 or 9 photographed the heat of dry, open snow here (about 11 AM, some 100 spots each time), the simulated differences from slope to slope were typically within 1.1 °C of what it saw. Slopes facing south were 6.1 °C warmer than those facing north, and 5.9 °C in the simulation. The satellite itself reads 1 to 2 °C too warm over melting snow, so it says little about the level.
 - **Air temperature**: over a week at the resort's own weather stations it was off by about 1.0 °C at stations left out on purpose and 0.6 °C at the others; a day ahead, by 1.1 to 1.5 °C. Rain turns to snow where the wet-bulb temperature says so (Wang and others 2019), and that height agreed with the Weather Service's on the one storm it was compared for.
 - **Ice and slush on a given run**: never measured. Nobody publishes such readings for ski runs.
 - **Sun**: position within 0.01°, sunrise and sunset within seconds of an astronomy library.
@@ -33,4 +34,4 @@ Both ends are kept for days that are rare and truly bad. Last winter solid ice c
 
 ## Data
 
-Open-Meteo (NOAA's HRRR, NBM, and GOES-19; ECMWF), the National Weather Service (the resort's own nine weather stations and two on the roads), USDA SNOTEL 814, the resort's public status feed, OpenStreetMap, USGS 3DEP, USDA NAIP, Copernicus Sentinel-2, Meta and WRI canopy height, Lift Blog (lift facts), deervalley.com (hours of places, read on 29 December 2026; `tools/map/spots.py`). Not affiliated with Deer Valley Resort.
+Open-Meteo (NOAA's HRRR, NBM, and GOES-19; ECMWF), the National Weather Service (the resort's own nine weather stations and two on the roads), USDA SNOTEL 814, the resort's public status feed, OpenStreetMap, USGS 3DEP, USDA NAIP, Copernicus Sentinel-2, USGS and NASA Landsat (for checking), Meta and WRI canopy height, Lift Blog (lift facts), deervalley.com (hours of places, read on 29 December 2026; `tools/map/spots.py`). Not affiliated with Deer Valley Resort.
