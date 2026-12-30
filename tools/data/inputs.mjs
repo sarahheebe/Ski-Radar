@@ -1,0 +1,20 @@
+// Keeps everything one refresh reads, word for word, so that the same hours can be worked out again later with a changed model;
+// what the live page said at that moment; and what thermometers around the mountain measured in the last days.
+import fs from 'node:fs';
+import { refresh } from '../../lib/refresh.js';
+import { POINTS, NAMES } from '../../lib/model/weather.js';
+import zones from '../../lib/data/zones.js';
+import runs from '../../lib/data/runs.js';
+const out = process.env.OUT ?? '/tmp/out', real = globalThis.fetch, kept = {}, now = Date.now(), save = (n, o) => { fs.writeFileSync(`${out}/${n}`, JSON.stringify(o)); console.log('saved', n, fs.statSync(`${out}/${n}`).size); };
+globalThis.fetch = async (u, o) => { const r = await real(u, o), t = await r.text(); kept[String(u)] = { ok: r.ok, status: r.status, text: t }; return new Response(t, { status: r.status }); };
+const mem = {}, ans = await refresh({ zones, runs, mem, store: null, now }); globalThis.fetch = real; save('inputs.json', { now, kept, mem }); save('answer.json', ans); console.log(ans.ok, ans.here);
+const get = async (u, h = {}) => { const r = await real(u, { headers: { 'User-Agent': 'Ski Radar (free, non-commercial; github.com/sarahheebe/Ski-Radar)', ...h }, signal: AbortSignal.timeout(40000) }); if (!r.ok) throw new Error(`${r.status} ${u.slice(0, 90)}`); return r.json(); }, safe = async (n, f) => { try { save(n, await f()); } catch (e) { console.log(n, 'failed', e.message); } };
+await safe('live.json', () => get('https://ski-radar.vercel.app/api/now'));
+// air temperature, humidity and wind at the same six points from every model that covers the mountain
+const LL = `latitude=${NAMES.map((k) => POINTS[k][0])}&longitude=${NAMES.map((k) => POINTS[k][1])}&elevation=${NAMES.map((k) => POINTS[k][2])}&timezone=UTC&timeformat=unixtime&wind_speed_unit=ms`;
+const models = {}; for (const m of ['gfs_hrrr', 'gfs_seamless', 'ncep_nbm_conus', 'ecmwf_ifs', 'ecmwf_ifs025', 'icon_seamless', 'gem_seamless', 'gfs_global', 'best_match']) try { models[m] = await get(`https://api.open-meteo.com/v1/forecast?${LL}&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,wind_speed_10m,cloud_cover,shortwave_radiation&models=${m}&past_days=7&forecast_days=3`); console.log(m, 'ok'); } catch (e) { console.log(m, 'failed', e.message); } save('models.json', models);
+// thermometers: every station the Weather Service lists around the resort, a week back where it is kept
+await safe('stations.json', async () => { const seen = new Map(); for (const g of ['SLC/114,168', 'SLC/117,167', 'SLC/113,170']) try { const d = await get(`https://api.weather.gov/gridpoints/${g}/stations?limit=120`, { Accept: 'application/geo+json' }); for (const f of d.features) seen.set(f.properties.stationIdentifier, { n: f.properties.name, at: f.geometry.coordinates, z: f.properties.elevation?.value }); } catch (e) { console.log(g, e.message); }
+  const near = [...seen].map(([k, s]) => [k, s, Math.hypot((s.at[0] + 111.48) * 84.5, (s.at[1] - 40.63) * 111)]).filter((x) => x[2] < 75).sort((a, b) => a[2] - b[2]), o = {}; console.log(near.map((x) => `${x[0]} ${x[1].n} ${x[2].toFixed(0)} km ${Math.round(x[1].z)} m`).join('\n'));
+  for (const [k, s, d] of near.slice(0, 45)) try { const q = await get(`https://api.weather.gov/stations/${k}/observations?limit=500`, { Accept: 'application/geo+json' }); o[k] = { ...s, d, obs: q.features.map((f) => f.properties).map((p) => [p.timestamp, p.temperature?.value ?? null, p.relativeHumidity?.value ?? null, p.windSpeed?.value ?? null]) }; console.log(k, s.n, q.features.length, o[k].obs[0]?.slice(0, 2).join(' ')); } catch (e) { console.log(k, 'none', e.message); } return o; });
+await safe('snotel.json', () => get(`https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=814:UT:SNTL,684:UT:SNTL,366:UT:SNTL,820:UT:SNTL,330:UT:SNTL,628:UT:SNTL,766:UT:SNTL&elements=TOBS,SNWD,WTEQ,RHUM,SRADV,WSPDV&duration=HOURLY&beginDate=${new Date(now - 7 * 864e5).toISOString().slice(0, 10)}&endDate=${new Date(now + 864e5).toISOString().slice(0, 10)}`));
