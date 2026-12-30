@@ -1,0 +1,590 @@
+{
+ "firefox": {
+  "name": "firefox",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1), or similar",
+  "ready": 10.24,
+  "start": {
+   "travel": 0,
+   "step": 0,
+   "dpr": 2,
+   "trial": [
+    -42,
+    -16
+   ],
+   "names": 0,
+   "seen": null,
+   "px": [
+    2880,
+    1720
+   ]
+  },
+  "marks": {
+   "list": 902,
+   "ground": 6160,
+   "scene": 10153
+  },
+  "files": [
+   [
+    "main-BED4MIZO.",
+    413,
+    730
+   ],
+   [
+    "now",
+    413,
+    2641
+   ],
+   [
+    "scene-XI7SRP6I",
+    5507,
+    5564
+   ],
+   [
+    "worker-3d55d84",
+    5648,
+    5711
+   ]
+  ],
+  "far drag": {
+   "frames": 136,
+   "median": 16.6,
+   "p90": 17.6,
+   "p99": 18,
+   "worst": 18.2,
+   "over33": 0
+  },
+  "far zoom": {
+   "frames": 116,
+   "median": 16.7,
+   "p90": 17.7,
+   "p99": 19,
+   "worst": 19.5,
+   "over33": 0
+  },
+  "far turn": {
+   "frames": 131,
+   "median": 16.7,
+   "p90": 17.9,
+   "p99": 24.4,
+   "worst": 66.7,
+   "over33": 2
+  },
+  "near drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 19.3,
+   "p99": 92.8,
+   "worst": 133.3,
+   "over33": 8
+  },
+  "near fingers": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 17.6,
+   "p99": 18,
+   "worst": 19.1,
+   "over33": 0
+  },
+  "near zoom": {
+   "frames": 116,
+   "median": 16.6,
+   "p90": 17.7,
+   "p99": 48.6,
+   "worst": 83.3,
+   "over33": 3
+  },
+  "near turn": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 17.4,
+   "p99": 17.9,
+   "worst": 18.1,
+   "over33": 0
+  },
+  "near point": {
+   "frames": 195,
+   "median": 16.7,
+   "p90": 17.7,
+   "p99": 33.3,
+   "worst": 50,
+   "over33": 3
+  },
+  "snowing": [
+   "Thursday, 2:00 PM",
+   1.6,
+   "Snow and rain"
+  ],
+  "snow drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 17.7,
+   "p99": 26,
+   "worst": 33.3,
+   "over33": 1
+  },
+  "all drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 17.6,
+   "p99": 17.8,
+   "worst": 23.5,
+   "over33": 0
+  },
+  "way": "35 min\nLeaving Wed 8 AM when the lifts open, there by 8:35 AM",
+  "steps": 12,
+  "took": 2.2,
+  "ride": {
+   "frames": 419,
+   "median": 16.7,
+   "p90": 17.6,
+   "p99": 20.3,
+   "words": "11 min\nSterling Express\n8,175 ft"
+  },
+  "places drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 17.7,
+   "p99": 23.5,
+   "worst": 24.2,
+   "over33": 0
+  },
+  "steady": {
+   "cameOrWent": 0,
+   "namesOnOff": 0,
+   "places": [
+    52,
+    52
+   ]
+  },
+  "places point": {
+   "frames": 196,
+   "median": 16.7,
+   "p90": 17.7,
+   "p99": 18.7,
+   "worst": 19.4,
+   "over33": 0
+  },
+  "group": [
+   "Silver Lake Lodge",
+   10,
+   9209,
+   520,
+   45
+  ],
+  "end": {
+   "travel": 37994.07806493531,
+   "step": 0,
+   "dpr": 2,
+   "trial": [
+    -42,
+    -16
+   ],
+   "names": 0,
+   "seen": null,
+   "px": [
+    2880,
+    1720
+   ]
+  },
+  "logs": [
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Texture has not been initialized prior to a partial upload, forcing the browser to clear it. This may be slow.\"]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Tex image TEXTURE_2D level 0 is incurring lazy initialization.\"]",
+   "warning: [JavaScript Warning: \"WEBGL_debug_renderer_info is deprecated in Firefox and will be removed. Please use RENDERER.\" {file: \"debugger eval code line 377 > eval\" line: 1}]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Texture has not been initialized prior to a partial upload, forcing the browser to clear it. This may be slow.\"]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Tex image TEXTURE_2D level 0 is incurring lazy initialization.\"]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Texture has not been initialized prior to a partial upload, forcing the browser to clear it. This may be slow.\"]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Tex image TEXTURE_2D level 0 is incurring lazy initialization.\"]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Texture has not been initialized prior to a partial upload, forcing the browser to clear it. This may be slow.\"]",
+   "warning: [JavaScript Warning: \"WebGL warning: texSubImage: Tex image TEXTURE_2D level 0 is incurring lazy initialization.\"]"
+  ]
+ },
+ "webkit": {
+  "name": "webkit",
+  "gpu": "Apple GPU",
+  "ready": 5.2,
+  "start": {
+   "travel": 0,
+   "step": 3,
+   "dpr": 1,
+   "trial": [
+    8
+   ],
+   "names": 0,
+   "seen": null,
+   "px": [
+    1440,
+    860
+   ]
+  },
+  "marks": {
+   "list": 577,
+   "ground": 1200,
+   "scene": 5015
+  },
+  "files": [
+   [
+    "now",
+    146,
+    1925
+   ],
+   [
+    "main-CSG2VDCL.",
+    147,
+    223
+   ],
+   [
+    "now",
+    580,
+    3486
+   ],
+   [
+    "scene-7PKVYHJP",
+    638,
+    673
+   ],
+   [
+    "worker-3d55d84",
+    638,
+    678
+   ]
+  ],
+  "far drag": {
+   "frames": 137,
+   "median": 17,
+   "p90": 20,
+   "p99": 32,
+   "worst": 91,
+   "over33": 2
+  },
+  "far zoom": {
+   "frames": 114,
+   "median": 17,
+   "p90": 28,
+   "p99": 58,
+   "worst": 183,
+   "over33": 8
+  },
+  "far turn": {
+   "frames": 135,
+   "median": 17,
+   "p90": 18,
+   "p99": 23,
+   "worst": 51,
+   "over33": 2
+  },
+  "near drag": {
+   "frames": 135,
+   "median": 17,
+   "p90": 18,
+   "p99": 38,
+   "worst": 41,
+   "over33": 4
+  },
+  "near fingers": {
+   "frames": 135,
+   "median": 17,
+   "p90": 18,
+   "p99": 25,
+   "worst": 43,
+   "over33": 2
+  },
+  "near zoom": {
+   "frames": 116,
+   "median": 17,
+   "p90": 18,
+   "p99": 24,
+   "worst": 60,
+   "over33": 1
+  },
+  "near turn": {
+   "frames": 136,
+   "median": 17,
+   "p90": 18,
+   "p99": 22,
+   "worst": 47,
+   "over33": 1
+  },
+  "near point": {
+   "frames": 196,
+   "median": 17,
+   "p90": 18,
+   "p99": 33,
+   "worst": 46,
+   "over33": 2
+  },
+  "snowing": [
+   "Thursday, 2:00 PM",
+   1.6,
+   "Snow and rain"
+  ],
+  "snow drag": {
+   "frames": 130,
+   "median": 17,
+   "p90": 19,
+   "p99": 49,
+   "worst": 58,
+   "over33": 5
+  },
+  "all drag": {
+   "frames": 133,
+   "median": 17,
+   "p90": 18,
+   "p99": 25,
+   "worst": 56,
+   "over33": 1
+  },
+  "way": "35 min\nLeaving Wed 8 AM when the lifts open, there by 8:35 AM",
+  "steps": 12,
+  "took": 2,
+  "ride": {
+   "frames": 387,
+   "median": 17,
+   "p90": 25,
+   "p99": 54,
+   "words": "11 min\nSterling Express\n8,170 ft"
+  },
+  "places drag": {
+   "frames": 135,
+   "median": 17,
+   "p90": 18,
+   "p99": 25,
+   "worst": 34,
+   "over33": 1
+  },
+  "steady": {
+   "cameOrWent": 0,
+   "namesOnOff": 0,
+   "places": [
+    52,
+    52
+   ]
+  },
+  "places point": {
+   "frames": 194,
+   "median": 17,
+   "p90": 18,
+   "p99": 44,
+   "worst": 49,
+   "over33": 3
+  },
+  "group": [
+   "Snow Park Lodge",
+   9,
+   9209,
+   520,
+   43
+  ],
+  "end": {
+   "travel": 40171.648799695366,
+   "step": 4,
+   "dpr": 0.8,
+   "trial": [
+    8
+   ],
+   "names": 0,
+   "seen": null,
+   "px": [
+    1152,
+    688
+   ]
+  },
+  "logs": [
+   "warning: The resource https://ski-radar.vercel.app/a/runs-5894b4ae59.json was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+   "warning: The resource https://ski-radar.vercel.app/api/now was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+  ]
+ },
+ "chromium": {
+  "name": "chromium",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+  "ready": 9.03,
+  "start": {
+   "travel": 0,
+   "step": 1,
+   "dpr": 1.5,
+   "trial": [
+    5.8
+   ],
+   "names": 0,
+   "seen": null,
+   "px": [
+    2160,
+    1290
+   ]
+  },
+  "marks": {
+   "list": 944,
+   "ground": 5675,
+   "scene": 8962
+  },
+  "files": [
+   [
+    "now",
+    528,
+    557
+   ],
+   [
+    "main-CSG2VDCL.",
+    529,
+    556
+   ],
+   [
+    "scene-7PKVYHJP",
+    1874,
+    1897
+   ],
+   [
+    "worker-3d55d84",
+    4860,
+    1877
+   ]
+  ],
+  "far drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.5,
+   "p99": 18.8,
+   "worst": 19.4,
+   "over33": 0
+  },
+  "far zoom": {
+   "frames": 116,
+   "median": 16.7,
+   "p90": 18.6,
+   "p99": 33.3,
+   "worst": 235.2,
+   "over33": 4
+  },
+  "far turn": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.6,
+   "p99": 19.7,
+   "worst": 24.7,
+   "over33": 0
+  },
+  "near drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.7,
+   "p99": 21.1,
+   "worst": 40.3,
+   "over33": 1
+  },
+  "near fingers": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.6,
+   "p99": 30.2,
+   "worst": 105.1,
+   "over33": 2
+  },
+  "near zoom": {
+   "frames": 115,
+   "median": 16.6,
+   "p90": 18.6,
+   "p99": 23.6,
+   "worst": 43.7,
+   "over33": 1
+  },
+  "near turn": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.6,
+   "p99": 18.7,
+   "worst": 19.6,
+   "over33": 0
+  },
+  "near point": {
+   "frames": 196,
+   "median": 16.7,
+   "p90": 18.6,
+   "p99": 24.7,
+   "worst": 35.9,
+   "over33": 1
+  },
+  "snowing": [
+   "Thursday, 2:00 PM",
+   1.6,
+   "Snow and rain"
+  ],
+  "snow drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.4,
+   "p99": 18.7,
+   "worst": 19.5,
+   "over33": 0
+  },
+  "all drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.5,
+   "p99": 19.3,
+   "worst": 21.7,
+   "over33": 0
+  },
+  "way": "35 min\nLeaving Wed 8 AM when the lifts open, there by 8:35 AM",
+  "steps": 12,
+  "took": 1.4,
+  "ride": {
+   "frames": 377,
+   "median": 16.7,
+   "p90": 18.7,
+   "p99": 32.3,
+   "words": "10 min\nSilver Link\n8,130 ft"
+  },
+  "places drag": {
+   "frames": 136,
+   "median": 16.7,
+   "p90": 18.4,
+   "p99": 18.9,
+   "worst": 20.2,
+   "over33": 0
+  },
+  "steady": {
+   "cameOrWent": 0,
+   "namesOnOff": 0,
+   "places": [
+    52,
+    52
+   ]
+  },
+  "places point": {
+   "frames": 188,
+   "median": 16.8,
+   "p90": 21.8,
+   "p99": 33.9,
+   "worst": 47.8,
+   "over33": 6
+  },
+  "group": [
+   "Silver Lake Lodge",
+   10,
+   9209,
+   520,
+   45
+  ],
+  "end": {
+   "travel": 39198.64446599143,
+   "step": 1,
+   "dpr": 1.5,
+   "trial": [
+    5.8
+   ],
+   "names": 0,
+   "seen": null,
+   "px": [
+    2160,
+    1290
+   ]
+  },
+  "logs": []
+ },
+ "phone": {
+  "name": "phone",
+  "way": "35 min\nLeaving Wed 8 AM when the lifts open, there by 8:35 AM",
+  "steps": 12,
+  "took": 1.8,
+  "logs": []
+ }
+}
