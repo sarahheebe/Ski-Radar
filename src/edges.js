@@ -19,15 +19,18 @@ export function gaps(L, code) {
   F.forEach((_, i) => { if (!see[i]) return; if (last >= 0 && i - last > 1) { let a = last, b = i; for (let k = 0; k < 6 && a > 0 && see[a - 1] && !full(a); k++) a--; for (let k = 0; k < 6 && b < F.length - 1 && see[b + 1] && !full(b); k++) b++; for (let k = 0; k < 2; k++) { if (see[a - 1]) a--; if (see[b + 1]) b++; } /* over the rounded corners of the ends */ o.push(F.slice(a, b + 1).map((p) => [p[0], p[1], p[2], p[3]])); } last = i; }); return o;
 }
 
+/** The way a run goes on past one of its ends. */
+export const onward = (p, far) => (far ? [p[6], -p[5]] : [-p[6], p[5]]);
 /** The corners of an end, rounded: where along the last few metres, and how much narrower. */
 const CORNER = [1, 0.62, 0.32, 0.12, 0].map((t) => [t, 1 - Math.sqrt(Math.max(0, 1 - (1 - t) ** 2))]);
 /** Finishes the end of a piece: `on` metres further, up to what lies there, and with rounded corners where nothing lies against it. */
 function tip(l, far, on, soft) {
-  const at = (k) => l[far ? l.length - 1 - k : k], a = at(0), b = at(1), dx = a[0] - b[0], dy = a[1] - b[1], n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, r = Math.min(a[2] * 0.6, 7, n * 0.9), put = (q) => (far ? l.push(q) : l.unshift(q));
-  if (!soft) { if (on) put([a[0] + ux * on, a[1] + uy * on, a[2], a[3], a[4]]); return; } if (on < r) far ? l.pop() : l.shift(); for (const [t, w] of CORNER) put([a[0] + ux * (on - r * t), a[1] + uy * (on - r * t), a[2] - r * w, a[3], a[4]]);
+  const at = (k) => l[far ? l.length - 1 - k : k], a = at(0), b = at(1), [ux, uy] = onward(a, far), r = Math.min(a[2] * 0.6, 7, Math.hypot(a[0] - b[0], a[1] - b[1]) * 0.9), put = (d, w) => { const q = [a[0] + ux * d, a[1] + uy * d, w, a[3], a[4], a[5], a[6]]; far ? l.push(q) : l.unshift(q); };
+  if (!soft) { if (on) put(on, a[2]); return; } if (on < r) far ? l.pop() : l.shift(); for (const [t, w] of CORNER) put(on - r * t, a[2] - r * w);
 }
-/** The pieces of a line to draw: lists of [x, y, half-width, metres], each with `round` telling which ends get a rounded cap. `code` says how far each side reaches, `tips` how each piece ends. */
+/** The pieces of a line to draw: lists of [x, y, half-width, metres, step, across x, across y], each with `round` telling which ends get a rounded cap. Every slice
+ *  stays square to the run itself, also where a neighbour takes a part of it: so a run that meets another at an angle ends along its edge, without a kink. `code` says how far each side reaches, `tips` how each piece ends. */
 export function pieces(L, code, tips) {
-  const F = fine(L), out = []; let now = null; F.forEach((p, i) => { const e = code ? unpack(code, i) : [1, 1]; if (!e) { now = null; return; } const a = e[0] * p[2], b = e[1] * p[2], m = (b - a) / 2; if (!now) out.push((now = [])); now.push([p[0] + p[4] * m, p[1] + p[5] * m, Math.max(0.4, (a + b) / 2), p[3], i]); });
+  const F = fine(L), out = []; let now = null; F.forEach((p, i) => { const e = code ? unpack(code, i) : [1, 1]; if (!e) { now = null; return; } const a = e[0] * p[2], b = e[1] * p[2], m = (b - a) / 2; if (!now) out.push((now = [])); now.push([p[0] + p[4] * m, p[1] + p[5] * m, Math.max(0.4, (a + b) / 2), p[3], i, p[4], p[5]]); });
   return out.filter((l) => l.length > 1).map((l, q) => { const round = [l[0][4] === 0 && (!code || code[0] === '}' && code[1] === '}'), l[l.length - 1][4] === F.length - 1 && (!code || code.slice(-2) === '}}')]; if (tips) for (const e of [0, 1]) if (!round[e]) tip(l, e, +tips[q * 4 + e * 2], +tips[q * 4 + e * 2 + 1]); return Object.assign(l, { round }); });
 }
