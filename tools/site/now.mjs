@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { refresh } from '../../lib/refresh.js';
+import { busy } from './busy.mjs';
 import zones from '../../lib/data/zones.js';
 import runs from '../../lib/data/runs.js';
 
@@ -14,9 +15,10 @@ const write = (f, o) => { fs.writeFileSync(`${f}.new`, JSON.stringify(o)); fs.re
 export async function update({ record, out, site, tries = 3, pause = 30e3 }) {
   fs.mkdirSync(record, { recursive: true }); const memory = `${record}/memory.json`, snow = `${record}/snow.json`;
   const store = { get: async (k) => { const s = read(snow); return s?.key === k ? s.value : null; }, set: async (key, value) => write(snow, { key, value }) };
+  const traffic = await busy().catch((e) => (console.warn('traffic', e.message), null));
   let best = null; for (let k = 0; k < tries && !best?.ans.ok.resort; k++) {
     if (k) await new Promise((r) => setTimeout(r, pause));
-    try { const mem = read(memory) ?? {}, ans = await refresh({ zones, runs, mem, store }); best = { mem, ans }; } catch (e) { console.warn('update', k + 1, e.message); }
+    try { const mem = read(memory) ?? {}, ans = await refresh({ zones, runs, mem, store, traffic }); best = { mem, ans }; } catch (e) { console.warn('update', k + 1, e.message); }
   }
   if (best) { write(memory, best.mem); write(out, best.ans); return { fresh: true, at: best.ans.at, ok: best.ans.ok }; }
   const last = await fetch(`${site}/now.json`, { cache: 'no-store', signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

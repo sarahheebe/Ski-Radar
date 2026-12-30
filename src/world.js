@@ -11,8 +11,8 @@ function unpack(b, o, nx, ny) {   // heights were stored as the change of the ch
   return a;
 }
 
-export async function loadWorld(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error('terrain ' + r.status);
+export async function loadWorld(from) {
+  const r = typeof from === 'string' ? await fetch(from) : from; if (!r.ok) throw new Error('terrain ' + r.status);
   const b = await gunzip(r), v = new DataView(b.buffer), g = (k) => v.getInt32(4 + 4 * k, true);
   const W = { x0: g(0), y0: g(1), nx: g(2), ny: g(3), st: g(4), wn: g(5), ws: g(6), wx0: v.getFloat32(36, true), wy0: v.getFloat32(40, true) }; let o = 44;
   W.h = unpack(b, o, W.nx, W.ny); for (let i = 0; i < W.h.length; i++) W.h[i] /= 10; o += W.nx * W.ny * 2;
