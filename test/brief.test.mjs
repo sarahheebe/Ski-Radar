@@ -5,7 +5,7 @@ const day = (icy, hi) => ({ i: [line(icy), line(icy)], s: [line(0), line(0)], t:
 const D = (icy, hi, log, wind = 20, snow = 0) => open({ t0, n, at: t0 + 12 * H, now: 12, ice: c(1).repeat(N * n), iceP: c(icy).repeat(N * n), slushP: c(0).repeat(N * n), why: runs.map(() => 'D'.repeat(n)), runs: runs.map(() => '110'), lifts: { a: { n: 'A', s: 1, h: [[480, 960]] } }, wx: { base: Array(n).fill(hi), top: Array(n).fill(hi - 10), wind: Array(n).fill(wind), dir: Array(n).fill(180), cloud: Array(n).fill(5), snow: Array(n).fill(snow), rain: Array(n).fill(0) }, log }, runs);
 const say = (icy, hi, log, h = 12) => { const b = brief(D(icy, hi, log), runs, u, t0 + h * H); return [b.lead, ...b.tiles.map((x) => x.text), ...b.text].join(' ').replace(/<\/?b>/g, ''); };
 test('the brief compares with the day before in words', () => {
-  assert.match(say(5, 12, { '2026-12-29': day(5, 30) }), /^Today is [^.]*\. It is much colder than yesterday\./); assert.match(say(5, 24, { '2026-12-29': day(5, 30) }), /[^h] colder than yesterday/); assert.match(say(5, 30, { '2026-12-29': day(5, 30) }), /a lot like yesterday|about the same as yesterday/);
+  assert.match(say(5, 12, { '2026-12-29': day(5, 30) }), /^Today will be [^.]*\. It will be much colder than yesterday\./); assert.match(say(5, 24, { '2026-12-29': day(5, 30) }), /[^h] colder than yesterday/); assert.match(say(5, 30, { '2026-12-29': day(5, 30) }), /a lot like yesterday|about the same as yesterday/);
   assert.match(say(60, 30, { '2026-12-29': day(5, 30) }), /much icier than yesterday/); assert.match(say(5, 30, { '2026-12-29': day(60, 30) }), /much less icy than yesterday/);
 });
 test('it says nothing about a day it knows nothing about, and speaks of tomorrow once the lifts have closed', () => {
@@ -23,7 +23,10 @@ test('the day’s score runs from 1 to 100 and falls with ice, wind, slush, and 
   const worse = brief(D(60, 30, { '2026-12-29': day(5, 30) }), runs, u, t0 + 12 * H).mark, better = brief(D(5, 30, { '2026-12-29': day(60, 30) }), runs, u, t0 + 12 * H).mark; assert.match(worse.vs, /worse than yesterday/); assert.match(better.vs, /better than yesterday/); assert.ok(better.n > worse.n);
 });
 test('better and worse are told apart, and Bald Mountain and Empire are not named for their usual ice', () => {
-  const lead = (...a) => brief(D(...a), runs, u, t0 + 12 * H).lead;
-  assert.match(lead(5, 30, { '2026-12-29': day(60, 30) }, 50), /It’s much less icy than yesterday, but much windier\./); assert.match(lead(60, 30, { '2026-12-29': day(5, 30) }, 50), /(much icier and much windier|much windier and much icier) than yesterday\./);
+  const lead = (...a) => brief(D(...a), runs, u, t0 + 12 * H).lead.replace(/<\/?b>/g, '');
+  assert.match(lead(5, 30, { '2026-12-29': day(60, 30) }, 50), /It should be much less icy than yesterday, but much windier\./); assert.match(lead(60, 30, { '2026-12-29': day(5, 30) }, 50), /(much icier and much windier|much windier and much icier) than yesterday\./);
   assert.doesNotMatch(say(60, 30, {}), /Bald Mountain|Empire/);
+});
+test('the overview has no numbers, and only some of it is bold', () => {
+  for (const [icy, hi, wind, snow] of [[0, 30, 10, 0], [60, 20, 50, 0], [30, 36, 30, 2], [5, 5, 5, 0.4]]) { const { lead } = brief(D(icy, hi, { '2026-12-29': day(20, 28) }, wind, snow), runs, u, t0 + 12 * H), bold = [...lead.matchAll(/<b>(.*?)<\/b>/g)].map((x) => x[1]).join(''); assert.doesNotMatch(lead, /\d/); assert.ok(bold.length > 8 && bold.length < 0.7 * lead.length, lead); }
 });

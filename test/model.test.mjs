@@ -70,3 +70,8 @@ test('a quick phone gets a sharp mountain, a slow one a smooth one', () => {
   const at = (ms, ratio, start) => { const seen = []; const s = choose(start, ratio, (k) => { seen.push(k); return ms * (Math.min(ratio, STEPS[k][0]) / 1.25) ** 2; }); assert.ok(seen.length < 6); return Math.min(ratio, STEPS[s][0]); };
   assert.equal(at(1.5, 3, 2), 2, 'a new phone'); assert.equal(at(3.4, 3, 2), 2, 'a good phone'); assert.equal(at(4.2, 3, 2), 1.5, 'an ordinary phone'); assert.equal(at(8, 3, 2), 1.25, 'an older phone'); assert.equal(at(16, 2, 2), 1, 'an old phone'); assert.equal(at(90, 2, 2), 0.8, 'no graphics chip'); assert.equal(at(1, 1, 1), 1, 'a plain screen'); assert.equal(at(1, 2, 1), 2, 'a laptop');
 });
+test('snowfall is the mean of the three forecasts, and the last storm does not change the next one', () => {
+  const now = T0 + 100 * H, W = (mm) => sky(T0, 140, { t: () => -8, wet: () => mm }), F = {}, falls = (wx, i) => { const o = wx.spot(2700, 0, 0.1, F, i); return o.snow + o.rain; };
+  const three = buildWeather({ hrrr: W(1), nbm: W(2), ecmwf: W(3), now }); assert.ok(Math.abs(falls(three, 110) - 2) < 0.01);
+  const low = new Map(Array.from({ length: 100 }, (_, k) => [T0 + k * H, k * 1.4])), scaled = buildWeather({ hrrr: W(1), nbm: W(2), ecmwf: W(3), precip: low, now }); assert.ok(falls(scaled, 90) < 1.6); assert.ok(Math.abs(falls(scaled, 110) - 2) < 0.01);
+});
