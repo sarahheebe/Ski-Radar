@@ -24,7 +24,7 @@ export async function update({ record, out, was, site, tries = 3, pause = 30e3 }
   const traffic = await busy().catch((e) => (console.warn('traffic', e.message), null));
   let best = null; for (let k = 0; k < tries && !best?.ans.ok.resort; k++) {
     if (k) await new Promise((r) => setTimeout(r, pause));
-    try { const mem = read(memory) ?? {}, ans = await refresh({ zones, runs, mem, store, traffic }); best = { mem, ans }; } catch (e) { console.warn('update', k + 1, e.message); }
+    try { const mem = read(memory) ?? {}, ans = await refresh({ zones, runs, mem, store, traffic, past: Object.keys(mem.log ?? {}).length < 3 }); best = { mem, ans }; } catch (e) { console.warn('update', k + 1, e.message); }
   }
   if (best) write(memory, best.mem);
   if (was) try { fs.writeFileSync(was, gzipSync(pack(read(memory) ?? {}, read(snow), zones.length), { level: 9 })); } catch (e) { console.warn('was', e.message); }   // for pages that have to work out the ice themselves (src/own.js)
