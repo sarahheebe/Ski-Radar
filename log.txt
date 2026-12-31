@@ -1,0 +1,31 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+LINE light loading over True edge [390, 14, 'rgb(223, 234, 251)', 'text', 'map'] y matrix(1, 0, 0, 1, 0, 491)
+LINE Very hard
+As hard as its sign says
+Easy
+Expert
+
+Steep lower down, up to 28°, and moderate otherwise. Not groomed, so expect bumps and uneven snow. Windy near the top. Snowfall and flat light hide the bumps.
+LINE errors []
+LINE dark loading over True edge [390, 14, 'rgb(11, 19, 34)', 'text', 'map'] y matrix(1, 0, 0, 1, 0, 491)
+LINE Very hard
+As hard as its sign says
+Easy
+Expert
+
+Steep lower down, up to 28°, and moderate otherwise. Not groomed, so expect bumps and uneven snow. Windy near the top. Snowfall and flat light hide the bumps.
+LINE errors []
+exit 0
