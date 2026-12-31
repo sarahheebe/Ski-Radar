@@ -1,15 +1,15 @@
-# The published site: does the line about the least and the most ice keep to one day, on every open run?
-import os, subprocess, sys, json, urllib.request
-subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'playwright'], check=True); subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'chromium'], check=True, stdout=subprocess.DEVNULL)
+# The published site in the engine iPhones use: opens with the brief, then the mountain; the menu; how hard a run is.
+import os, subprocess, sys, urllib.request
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'playwright'], check=True); subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'webkit'], check=True, stdout=subprocess.DEVNULL)
 from playwright.sync_api import sync_playwright
 OUT = os.environ['OUT']; U = 'https://sarahheebe.github.io/Ski-Radar/'
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'])
-    for n, w, h, q in (('computer', 1440, 900, 'r/steins-way/'), ('phone', 390, 844, 'r/steins-way/')):
-        c = b.new_context(viewport=dict(width=w, height=h), device_scale_factor=2 if w < 700 else 1, has_touch=w < 700, is_mobile=w < 700, reduced_motion='reduce'); g = c.new_page(); L = []; g.on('pageerror', lambda e: L.append(str(e)[:200])); g.goto(U + q); g.wait_for_function("window.__sr&&__sr.S.D&&document.querySelector('#card h2')", timeout=90000); g.wait_for_timeout(9000)
-        print('LINE', n, g.evaluate("document.querySelector('#card .turn').textContent"), '| numbers of', g.evaluate('new Date(__sr.S.D.at).toISOString()'), L, flush=True); g.screenshot(path=f'{OUT}/{n}.png')
-        if n == 'computer':
-            r = g.evaluate("""()=>{const o=[];for(const r of __sr.S.runs){__sr.select(r.idx,{fly:false,push:false});const t=document.querySelector('#card .turn')?.textContent||'';if(/ice/i.test(t))o.push(r.name+': '+t)}return o}"""); print('LINE runs with it', len(r), flush=True); [print('LINE  ', x, flush=True) for x in r[:12]]
-        c.close()
-    b.close()
+    for look in ('light', 'dark'):
+        b = p.webkit.launch(); c = b.new_context(**{**p.devices['iPhone 14'], 'color_scheme': look}); g = c.new_page(); L = []; g.on('pageerror', lambda e: L.append(str(e)[:300])); g.goto(U)
+        try:
+            g.wait_for_function("document.getElementById('briefp').open", timeout=60000); g.wait_for_timeout(1500); g.screenshot(path=f'{OUT}/{look}1.png'); g.tap('#briefp .x'); g.wait_for_timeout(7000); g.screenshot(path=f'{OUT}/{look}2.png')
+            print('LINE', look, 'loading over', not g.evaluate("document.body.classList.contains('loading')"), 'edge', g.evaluate("(()=>{const e=document.querySelector('.edge'),s=getComputedStyle(e),r=e.getBoundingClientRect(),h=document.elementsFromPoint(innerWidth/2,4)[0];return [r.width,r.height,s.backgroundColor,s.webkitBackgroundClip,h&&h.id||h&&h.className]})()"), 'y', g.evaluate("getComputedStyle(document.getElementById('side')).transform"), flush=True)
+            g.evaluate("document.querySelector('#grab').dispatchEvent(new Event('x'))"); g.evaluate("__sr.select(__sr.S.runs.findIndex(r=>r.name==='Rattler'))"); g.wait_for_timeout(3500); g.tap('#card header h2'); g.wait_for_timeout(900); g.screenshot(path=f'{OUT}/{look}3.png'); print('LINE', g.evaluate("document.querySelector('.hard').innerText"), flush=True)
+        except Exception as e: print('LINE failed', str(e)[:500]); g.screenshot(path=f'{OUT}/{look}x.png')
+        print('LINE errors', L, flush=True); b.close()
 open(f'{OUT}/now.json', 'wb').write(urllib.request.urlopen(U + 'now.json').read())
