@@ -59,7 +59,7 @@ export function strip(c, { D, run, h, look, unit, which }) {
 export const hourAt = (c, x, n) => { const b = c.getBoundingClientRect(); return clamp((((x - b.left) / size.f - PLOT.l) / (b.width / size.f - PLOT.l - PLOT.r)) * (n - 1), 0, n - 1); };
 
 /** Steepness in degrees `s` metres down the line, measured over 40 metres: everywhere the same way, so the steepest pitch is the steepest number anyone can find. */
-function pitch(W, L, s) { const g = Math.min(20, L.len / 6), a = Math.max(0, s - g), b = Math.min(L.len, s + g), u = along(L, a), d = along(L, b); return Math.max(0, Math.atan((W.at(u.x, u.y) - W.at(d.x, d.y)) / (b - a)) * DEG); }
+export function pitch(W, L, s) { const g = Math.min(20, L.len / 6), a = Math.max(0, s - g), b = Math.min(L.len, s + g), u = along(L, a), d = along(L, b); return Math.max(0, Math.atan((W.at(u.x, u.y) - W.at(d.x, d.y)) / (b - a)) * DEG); }
 /** The run from the side: height against distance, coloured by ice, with its steepest pitch marked. */
 export function shape(W, r) {
   const L = mainLine(r); if (!W || !L || L.len < 120) return null; const n = 120, P = []; for (let i = 0; i <= n; i++) { const a = along(L, (L.len * i) / n); P.push([(L.len * i) / n, W.at(a.x, a.y)]); } if (P[0][1] < P[n][1]) return null;
