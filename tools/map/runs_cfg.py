@@ -55,6 +55,7 @@ CFG={
  'Custer':[chain(way(1410480430),way(1410480431),way(261873492))],
  'Hidden Treasure':[way(261871743),way(261871744)],
  # the resort's map: Boulder Bumps leaves Lost Boulder half way down and runs beside the lift, Lost Boulder keeps to its left
+ 'Gilt Edge':[chain(man((2376,2925),(2352,2931)),cut(BY['giltedge'][0]['L'],(2350,2933)))],
  'Lost Boulder':[chain(way(1464171395),cut(way(261871749),None,(908,3080)),way(261872569))],
  'Boulder Bumps':[cut(way(261871749),(920,3165))],
  # the resort's map: Solid Muldoon goes on to the lifts at the bottom, and Rosebud ends on it
@@ -70,7 +71,7 @@ CFG={
  'Trump':[way(261874743)],
  'Woodside':[chain(way(1077733742),way(1077733743),way(261873490))],
  'Perseverance Bowl':[man((2981,3979),(2989,3955),(2998,3931),(3009,3907),(3025,3883),(3046,3860),(3078,3831),(3101,3812),(3126,3794))],   # the open slope in the photo; the public line follows the forest beside it
- 'Solace':[chain(way(261448817),cut(way(261447174),(-775,3642))),man((-252,3377),(-215,3364),(-180,3351),(-150,3339))],   # one run: the short line over from Orion is only a way onto it, and it also meets Supreme
+ 'Solace':[chain(way(261448817),cut(way(261447174),(-775,3642))),man((-256,3384),(-236,3374),(-217,3362),(-207,3354),(-199,3348))],   # one run: the short line over from Orion is only a way onto it, and it also meets Supreme
  'Deer Hollow':[way(261450433)],
  "Gnat's Eye":[way(261871745),way(1125360073)],
  'Jordanelle':[chain(way(261450434),way(369100745),way(369100741))],

@@ -2,7 +2,7 @@
 Places that were still a building site when the photo was taken (July 2024) are read by hand off the winter satellite pictures. Reads final.pkl, writes shape.pkl."""
 import sys, pickle, numpy as np
 import trace as TR, runs_cfg as RC
-from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+from scipy.ndimage import median_filter,gaussian_filter1d, maximum_filter1d
 from scipy.sparse import coo_matrix, diags, bmat
 from scipy.sparse.linalg import spsolve
 from shapely.geometry import Point, LineString, Polygon
@@ -53,7 +53,7 @@ HAND={
  ('Thunderer',0):[(2897,3957,12),(2925,3940,14),(2959,3918,14),(2989,3890,12),(3013,3864,11),(3034,3840,12),(3055,3820,14),(3083,3799,14),(3118,3779,12)],
  ('Solace',0):[(-1139,3537,15),(-1116,3566,20),(-1085,3600,23),(-1046,3626,25),(-1000,3638,26),(-950,3644,26),(-900,3650,26),(-855,3655,25),(-815,3654,21),(-785,3641,17),(-760,3617,15),(-737,3592,14),(-716,3567,16),(-692,3541,20)],
  ('Lost Boulder',0):[(941,3235,22),(932,3185,22),(922,3130,20),(915,3085,17),(915,3040,15),(914,2990,14),(908,2940,14),(900,2890,14),(893,2845,14),(884,2795,15),(880,2755,15),(872,2722,15),(856,2700,15),(836,2683,15),(818,2670,15)],
- ('Solace',1):[(-252,3377,7),(-215,3364,7),(-180,3351,7),(-150,3339,7)],
+ ('Solace',1):[(-256,3384,8),(-236,3374,7),(-217,3362,7),(-207,3354,7),(-199,3348,7)],
  ('Domingo',0):[(-1108,3530,9),(-1060,3523,12),(-1000,3515,14),(-930,3508,14),(-860,3510,14),(-800,3522,14),(-745,3538,14),(-695,3546,12)],
  ('Empire Bowl',0):[(-1082,3474,14),(-1030,3462,26),(-970,3456,29),(-915,3456,22),(-870,3458,14),(-800,3459,10),(-720,3458,9),(-650,3464,10),(-598,3486,10)],
  ('Solid Muldoon',0):[(2921,1206,11),(2921,1165,13),(2919,1126,14),(2919,1073,15),(2921,1014,15),(2929,973,13),(2940,926,11),(2943,873,11),(2940,832,11),(2945,800,11),(2958,762,11)],
@@ -90,6 +90,16 @@ def unfold(T,most=.8,hair=65):
             if soft.any(): hit[0]=1; f=np.clip(gaussian_filter1d(soft,1.0),0,1)*.6*(1-np.clip(gaussian_filter1d(tight,1.5)*2,0,1)); f[0]=f[-1]=0; p=c.copy(); p[1:-1]=(c[:-2]+2*c[1:-1]+c[2:])/4; c=c+(p-c)*f[:,None]
         if sum(hit): n[0]+=hit[0]; n[1]+=hit[1]; T[k]=dict(v,c=c,w=w)
     print('wiggles smoothed in',n[0],'lines, hairpins opened in',n[1]); return T
+def even(T,narrow=10.5,wide=1.5):
+    """A narrow way through the trees is cut by a machine: about as wide everywhere, in smooth curves. Openings beside it and scraps of shade made it swell and wobble."""
+    L=[]
+    for k,v in T.items():
+        c,w=v['c'],v['w']; m=len(c); md=float(np.median(w))
+        if m<60 or md>narrow or k[0] in RC.LOOSE: continue
+        u=median_filter(w,size=21,mode='nearest'); u=np.minimum(u,wide*gaussian_filter1d(np.minimum(u,wide*md),45,mode='nearest')); u=gaussian_filter1d(u,10.0,mode='nearest'); tail=np.minimum(np.arange(m),np.arange(m)[::-1]); f=np.clip(tail/10.0,0,1)
+        if k in HAND: g=np.array([(E0+x,N0-y) for x,y,_ in HAND[k]]); far=np.min(np.hypot(c[:,None,0]-g[None,:,0],c[:,None,1]-g[None,:,1]),1); f=f*np.clip((far-40)/60,0,1)
+        q=gaussian_filter1d(c,2.6,axis=0,mode='nearest'); T[k]=dict(v,c=c+(q-c)*f[:,None],w=w+(u-w)*f); L.append((k[0],round(md,1),round(float(np.abs(u-w).max()),1)))
+    print('evened',len(L),L); return T
 def area(v):
     c,w=v['c'],v['w']; nv=TR.normals(TR.smooth(c,2.0)); l=c+nv*w[:,None]; r=c-nv*w[:,None]; return unary_union([Polygon([l[i],l[i+1],r[i+1],r[i]]).buffer(0) for i in range(len(c)-1)])
 def reach(T,most=70.):
@@ -113,9 +123,9 @@ if __name__=='__main__':
     a,b=F[('Solace',0)],F.pop(('Solace',1)); j=E0-775,N0-3642; near=lambda c:int(np.argmin(np.hypot(*(c-j).T))); p,q=near(a['c']),near(b['c']); na,nb=len(a['c']),len(b['c']); F[('Solace',0)]={k:np.r_[a[k][:p],b[k][q:]] for k in a if k in b and getattr(a[k],'ndim',0) and len(a[k])==na and len(b[k])==nb}   # traced as two lines, skied as one
     at=lambda k,x,y:int(np.argmin(np.hypot(*(F[k]['c']-(E0+x,N0-y)).T))); part=lambda v,a=None,b=None:(lambda n:{q:z[a:b] for q,z in v.items() if getattr(z,'ndim',0) and len(z)==n})(len(v['c']))
     line=lambda n,i:(lambda g:dict(c=g[:,:2],w=g[:,2],conf=np.zeros(len(g))))(np.array([(E0+x,N0-y,h) for x,y,h in HAND[n,i]],float))
-    F[('Boulder Bumps',0)]=part(F[('Lost Boulder',0)],at(('Lost Boulder',0),918,3165)); F[('Rosebud',0)]=part(F[('Rosebud',0)],None,at(('Rosebud',0),2912,1075)); F.pop(('Magnolia',1)); F[('Solace',1)]=line('Solace',1)   # how the runs meet on the resort's own map
+    F[('Boulder Bumps',0)]=part(F[('Lost Boulder',0)],at(('Lost Boulder',0),918,3165)); F[('Rosebud',0)]=part(F[('Rosebud',0)],None,at(('Rosebud',0),2912,1075)); F.pop(('Magnolia',1)); F[('Gilt Edge',0)]=part(F[('Gilt Edge',0)],at(('Gilt Edge',0),2350,2933)); F[('Solace',1)]=line('Solace',1)   # how the runs meet on the resort's own map
     S,_=steady(F,img,3.0); P=ends(lean(S,.06,stray=True)); Q=refine(P,img,reach=11)
     for k,v in Q.items():      # no bulges into clearings beside the run
         if k[0] not in RC.LOOSE and k[0] not in RC.FIXED: v['w']=gaussian_filter1d(np.minimum(v['w'],1.55*np.median(v['w'])+3),1.2,mode='nearest')
-    G,_=steady(Q,img,10.0); G=reach(unfold(splice(G))); pickle.dump(G,open('/home/claude/data/shape.pkl','wb')); print('waviness',np.percentile(list(wavy(G).values()),[25,50,75,95]).round(2))
+    G,_=steady(Q,img,10.0); G=reach(unfold(even(splice(G)))); pickle.dump(G,open('/home/claude/data/shape.pkl','wb')); print('waviness',np.percentile(list(wavy(G).values()),[25,50,75,95]).round(2))
     for s in 'WABC': score(G,f'/home/claude/data/blind_key{s}.json',f'/home/claude/data/blind_read{s}.json',show=99)

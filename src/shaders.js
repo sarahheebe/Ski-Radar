@@ -99,21 +99,22 @@ export const plainF = head + haze + /* glsl */`in vec3 vP, vC; out vec4 o; void 
 // ---- runs: solid ribbons laid over the ground, never thinner than a few pixels, edges first and colour on top, so that runs flow into one another
 const state = /* glsl */`uniform sampler2D tState; vec4 st(float z) { int i = int(z); return texelFetch(tState, ivec2(i & 255, i >> 8), 0); } vec4 tint(float z) { z *= ${FINE}.; return mix(st(floor(z)), st(floor(z) + 1.), fract(z)); } float open(float z) { return step(.2, st(floor(z) * ${FINE}.).a); }`;
 export const runV = head + state + /* glsl */`
-layout(location=0) in vec3 aC; layout(location=1) in vec4 aS; layout(location=2) in vec4 aI; uniform mat4 uVP; uniform vec2 uRes; uniform float uPass, uMin, uSel, uHov, uFocus, uBias, uDpr; out vec4 vC; out vec4 vE; out vec4 vM; out vec3 vP;
-void main() {
+layout(location=0) in vec4 aC4; layout(location=1) in vec4 aS; layout(location=2) in vec4 aI; uniform mat4 uVP; uniform vec2 uRes; uniform float uPass, uOnly, uMin, uSel, uHov, uFocus, uBias, uDpr; out vec4 vC; out vec4 vE; out vec4 vM; out vec3 vP; out float vF;
+void main() { vec3 aC = aC4.xyz; vF = aC4.w;
   float on = open(aI.x), sel = 1. - step(.5, abs(aI.y - uSel)), hov = 1. - step(.5, abs(aI.y - uHov)), pick = max(sel, hov * .55); vM = st(${MARKS}. + aI.y); vM.a *= 1. - sel;
   vec3 e = vec3(aC.x + aS.x * aS.z * aI.z, aC.y + aS.w, aC.z + aS.y * aS.z * aI.z); vec4 C = uVP * vec4(aC, 1.), E = uVP * vec4(e, 1.); vec2 sc = C.xy / C.w * uRes * .5, v = E.xy / E.w * uRes * .5 - sc; float len = max(length(v), 1e-3);
   float w = max(len * mix(.8, 1., on), mix(.7, uMin + pick * .9, on) * uDpr), rim = (uPass < .5 ? mix(1.8 * vM.a, 1.5 + pick * 1.3 + 2.1 * vM.a, on) : 0.) * uDpr, soft = (uPass < .5 ? mix(1., 2.6, on) : .8) * uDpr; vec4 q = E;
   if (C.w > 30. && E.w > 30.) q.xy = (sc + v / len * (w + rim + soft)) / (uRes * .5) * E.w;
-  float far = distance(uEye, e); vec4 B = uVP * vec4(e + (uEye - e) / far * min(uBias, far * .3), 1.); q.z = B.z / B.w * q.w; gl_Position = q;
+  float far = distance(uEye, e); vec4 B = uVP * vec4(e + (uEye - e) / far * min(uBias, far * .3), 1.); q.z = B.z / B.w * q.w; gl_Position = uOnly >= 0. && abs(on - uOnly) > .5 ? vec4(2., 2., 2., 1.) : q;
   vP = e; vC = vec4(tint(aI.x).rgb, on); vE = vec4(aI.z * (w + rim + soft), w, rim, max(uFocus * (1. - sel) * (1. - hov * .7), 0.) + 2. * step(.4, pick));
 }`;
 export const runF = head + haze + /* glsl */`
-in vec4 vC, vE, vM; in vec3 vP; out vec4 o; uniform float uPass, uDpr;
+in vec4 vC, vE, vM; in vec3 vP; in float vF; out vec4 o; uniform float uPass, uDpr;
 void main() {
   float a = abs(vE.x), pick = step(1.9, vE.w), dim = vE.w - 2. * pick, on = vC.a; vec3 shut = mix(vec3(.60, .67, .78), vec3(.30, .38, .52), uNight), c = mix(shut, vC.rgb, on);
   if (uPass > .5) { float m = 1. - smoothstep(vE.y - .6 * uDpr, vE.y + .6 * uDpr, a), x = a / vE.y; c *= mix(1., 1. - .05 * x * x * x, on); c = mix(c, mix(vec3(.80, .86, .94), vec3(.13, .19, .31), uNight), dim * .62); o = vec4(haze(c, vP, mix(.45, .12, on)), m * mix(.55, 1., on)); }
   else { float x = a - vE.y, rim = 1. - smoothstep(vE.z - .6 * uDpr, vE.z + .6 * uDpr, x), soft = 1. - smoothstep(vE.z, vE.z + 2.6 * uDpr, x); vec3 edge = mix(mix(vec3(1.), vec3(.02, .05, .13), uNight), mix(vec3(.03, .13, .50), vec3(1.), uNight), pick), under = mix(vec3(.05, .15, .36), c, uNight); float own = vM.a * mix(1., smoothstep(1. * uDpr, 1.6 * uDpr, x), on); edge = mix(edge, vM.rgb, own); under = mix(under, vM.rgb, vM.a * .6); o = vec4(mix(under, edge, rim), max(rim * mix(1., .45, dim), soft * mix(.42, .5, uNight) * (1. - dim * .7)) * max(on, vM.a * .8)); }
+  /* where it flows into another run its colour gives way to the other's */ o.a *= uPass > .5 ? mix(smoothstep(.42, .5, vF), smoothstep(0., .46, vF), vC.a) : smoothstep(.38, .5, vF);
 }`;
 export const areaV = head + state + /* glsl */`layout(location=0) in vec3 aP; layout(location=1) in vec2 aI; uniform mat4 uVP; uniform float uSel, uFocus, uBias; out vec4 vC; out vec3 vP; out float vD;
 void main() { float on = open(aI.x), far = distance(uEye, aP); vec4 q = uVP * vec4(aP, 1.), B = uVP * vec4(aP + (uEye - aP) / far * min(uBias * .8, far * .3), 1.); q.z = B.z / B.w * q.w; gl_Position = q; vC = vec4(tint(aI.x).rgb, on); vP = aP; vD = uFocus * step(.5, abs(aI.y - uSel)); }`;
