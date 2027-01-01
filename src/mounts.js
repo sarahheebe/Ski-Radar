@@ -3,7 +3,7 @@ import { mainLine } from './world.js';
 
 export function createMounts({ box, runs, W, onPick, onHover }) {
   const A = new Map(); for (const r of runs) { const a = A.get(r.area) ?? { name: r.area, n: 0, top: 0, p: null }, L = mainLine(r), p = L ? L.p[0] : r.axis[0]; a.n++; if (r.top > a.top) { a.top = r.top; a.p = [p[0], W.at(p[0], p[1]) + 25, p[1]]; } A.set(r.area, a); }
-  const all = [...A.values()].map((a) => { const b = document.createElement('button'); b.className = 'mount'; b.textContent = a.name; b.onclick = () => onPick(a.name); b.onpointerenter = b.onfocus = () => onHover(a.name); b.onpointerleave = b.onblur = () => onHover(null); box.append(b); return { ...a, b, w: 0, h: 0 }; }); let on = false;
+  const all = [...A.values()].map((a, i) => { const b = document.createElement('button'); b.className = 'mount'; b.style.setProperty('--i', i); b.textContent = a.name; b.onclick = () => onPick(a.name); b.onpointerenter = b.onfocus = () => onHover(a.name); b.onpointerleave = b.onblur = () => onHover(null); box.append(b); return { ...a, b, w: 0, h: 0 }; }); let on = false;
   return {
     get on() { return on; }, names: all.map((a) => a.name),
     show(v) { on = v; box.hidden = !v; if (v) for (const a of all) { a.w = a.b.offsetWidth; a.h = a.b.offsetHeight; } },

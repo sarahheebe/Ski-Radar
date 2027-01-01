@@ -8,18 +8,40 @@ function kit(four) {
   const v = [], n = [], w = [], c = []; const F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   const quad = (a, b, d, e, N, col) => { for (const q of [a, b, d, a, d, e]) { v.push(q[0], q[1], q[2]); w.push(q[3] ?? 0, q[4] ?? 0); n.push(...N); c.push(...col); } };
   const box = (cx, cy, cz, hx, hy, hz, col, part = 0, wy = [0, 0], wz = [0, 0]) => { for (const f of F) { const u = [f[1], f[2], f[0]], t = [f[2], f[0], f[1]], at = (a, b) => { const p = [0, 1, 2].map((i) => f[i] + u[i] * a + t[i] * b); return [cx + p[0] * hx, cy + p[1] * hy, cz + p[2] * hz, p[1] > 0 ? wy[1] : wy[0], p[2] > 0 ? wz[1] : wz[0]]; }; quad(at(-1, -1), at(1, -1), at(1, 1), at(-1, 1), f, four ? [...col, part] : col); } };
-  return { box, quad, out: () => ({ v: new Float32Array(v), n: new Float32Array(n), w: new Float32Array(w), c: new Float32Array(c), count: v.length / 3 }) };
+  /** A limb through the points `P`, each [x, y, z, half its width, half its thickness], with soft ends and smooth light on it. */
+  const tube = (P, sides, col, part) => {
+    const n0 = P.length, rings = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n0 - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return { p, u: [-dy / l, dx / l], t: [dx / l, dy / l] }; }), tip = (r, s) => ({ p: [r.p[0] + r.t[0] * s * r.p[4] * 0.75, r.p[1] + r.t[1] * s * r.p[4] * 0.75, r.p[2], r.p[3] * 0.45, r.p[4] * 0.45], u: r.u, t: r.t, e: s }), Q = [tip(rings[0], -1), ...rings, tip(rings[n0 - 1], 1)];
+    const at = (r, k) => { const a = (k / sides) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), m = (r.e ?? 0) * 1.4, N = [r.u[0] * c + r.t[0] * m, r.u[1] * c + r.t[1] * m, s], l = Math.hypot(...N); return [[r.p[0] + r.u[0] * c * r.p[4], r.p[1] + r.u[1] * c * r.p[4], r.p[2] + s * r.p[3]], N.map((x) => x / l)]; };
+    for (let i = 0; i + 1 < Q.length; i++) for (let k = 0; k < sides; k++) { const a = at(Q[i], k), b = at(Q[i + 1], k), d = at(Q[i + 1], k + 1), e = at(Q[i], k + 1); for (const [q, m] of [a, b, d, a, d, e]) { v.push(...q); w.push(0, 0); n.push(...m); c.push(...col, part); } }
+  };
+  return { box, quad, tube, out: () => ({ v: new Float32Array(v), n: new Float32Array(n), w: new Float32Array(w), c: new Float32Array(c), count: v.length / 3 }) };
 }
 
+/** What the shader colours for each rider by chance: jacket, helmet, pants, and skis. */
+const JACKET = [1, 0, 0], HELMET = [1, 1, 0], PANTS = [1, 0, 1], SKIS = [1, 1, 1], BOOT = [0.13, 0.15, 0.2], GLOVE = [0.09, 0.1, 0.14], SKIN = [0.86, 0.66, 0.53], LENS = [0.85, 0.5, 0.16];
+/** Someone sitting on a chair, a grown-up's size, `z` from its middle, looking the way the chair goes: back against the rest, hands on the bar, skis on the footrest. The seat is at -3.13. */
+function rider(k, z, who) {
+  k.tube([[-0.17, -3.02, z, 0.17, 0.13], [-0.19, -2.84, z, 0.165, 0.12], [-0.17, -2.66, z, 0.195, 0.135], [-0.13, -2.53, z, 0.2, 0.115], [-0.1, -2.47, z, 0.09, 0.08]], 7, JACKET, who);
+  k.tube([[-0.075, -2.43, z, 0.07, 0.075], [-0.045, -2.375, z, 0.085, 0.1]], 5, SKIN, who); k.tube([[-0.085, -2.37, z, 0.122, 0.14], [-0.07, -2.3, z, 0.136, 0.155], [-0.06, -2.235, z, 0.126, 0.142], [-0.057, -2.19, z, 0.092, 0.1]], 8, HELMET, who); k.box(-0.057, -2.121, z, 0.032, 0.006, 0.032, HELMET, who); k.box(0.075, -2.315, z, 0.028, 0.042, 0.088, LENS, who);
+  for (const s of [-1, 1]) {
+    k.tube([[-0.14, -2.56, z + s * 0.2, 0.07, 0.075], [0.06, -2.79, z + s * 0.235, 0.06, 0.062], [0.34, -2.8, z + s * 0.17, 0.05, 0.05]], 4, JACKET, who); k.box(0.43, -2.8, z + s * 0.165, 0.065, 0.05, 0.05, GLOVE, who);
+    k.tube([[-0.12, -3.03, z + s * 0.095, 0.095, 0.1], [0.16, -3.01, z + s * 0.11, 0.09, 0.09], [0.37, -3.04, z + s * 0.115, 0.08, 0.085], [0.43, -3.17, z + s * 0.115, 0.075, 0.08], [0.45, -3.42, z + s * 0.115, 0.07, 0.075]], 5, PANTS, who);
+    k.tube([[0.44, -3.45, z + s * 0.115, 0.06, 0.075], [0.47, -3.6, z + s * 0.115, 0.055, 0.07]], 4, BOOT, who); k.box(0.54, -3.63, z + s * 0.115, 0.15, 0.045, 0.055, BOOT, who);
+    k.tube([[-0.28, -3.715, z + s * 0.115, 0.048, 0.016], [0.5, -3.7, z + s * 0.115, 0.04, 0.018], [1.15, -3.685, z + s * 0.115, 0.053, 0.014], [1.33, -3.63, z + s * 0.115, 0.045, 0.012], [1.43, -3.55, z + s * 0.115, 0.022, 0.01]], 4, SKIS, who);
+  }
+}
+/** The same from afar, in a few blocks. */
+function riderFar(k, z, who) { k.box(-0.15, -2.76, z, 0.15, 0.28, 0.2, JACKET, who); k.box(-0.06, -2.32, z, 0.14, 0.15, 0.125, HELMET, who); k.box(0.13, -3.03, z, 0.28, 0.1, 0.19, PANTS, who); k.box(0.43, -3.37, z, 0.09, 0.28, 0.17, PANTS, who); k.box(0.55, -3.7, z, 0.82, 0.03, 0.16, SKIS, who); }
+
 export function chairShapes() {
-  const steel = [0.17, 0.24, 0.23], pad = [0.06, 0.35, 0.26], dark = [0.1, 0.16, 0.16], jacket = [1, 0, 0];
-  /** A chair for `n`, close up and from afar: 60 cm for each skier, in a frame that is as wide as they are. */
+  const steel = [0.17, 0.24, 0.23], pad = [0.06, 0.35, 0.26], dark = [0.1, 0.16, 0.16];
+  /** A chair for `n`, close up and from afar: 60 cm for each skier, in a frame that is as wide as they are and clears their helmets. */
   const chair = (n) => {
     const at = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 0.6), w = n * 0.3 + 0.08, full = kit(true), lite = kit(true);
-    full.box(0, 0.05, 0, 0.36, 0.17, 0.13, dark); full.box(-0.05, -1.1, 0, 0.075, 1.1, 0.075, steel); full.box(-0.1, -2.2, 0, 0.07, 0.07, w, steel); for (const z of [-w + 0.06, w - 0.06]) full.box(-0.15, -2.72, z, 0.055, 0.55, 0.055, steel);
-    full.box(-0.32, -2.76, 0, 0.08, 0.42, w - 0.08, pad); full.box(0.1, -3.2, 0, 0.43, 0.075, w - 0.08, pad); full.box(0.56, -2.8, 0, 0.045, 0.045, w - 0.12, steel); full.box(0.61, -3.26, 0, 0.04, 0.46, 0.04, steel); full.box(0.63, -3.74, 0, 0.05, 0.045, w * 0.63, steel);
-    at.forEach((z, i) => { full.box(0.0, -2.72, z, 0.18, 0.36, 0.22, jacket, i + 1); full.box(0.02, -2.2, z, 0.14, 0.15, 0.13, [0.12, 0.14, 0.2], i + 1); full.box(0.3, -3.03, z, 0.32, 0.11, 0.17, [0.17, 0.2, 0.28], i + 1); full.box(0.62, -3.4, z, 0.1, 0.33, 0.14, [0.17, 0.2, 0.28], i + 1); full.box(0.86, -3.78, z, 0.85, 0.035, 0.075, jacket, i + 1); });
-    lite.box(-0.05, -1.1, 0, 0.13, 1.15, 0.13, steel); lite.box(-0.3, -2.72, 0, 0.14, 0.5, w - 0.03, pad); lite.box(0.14, -3.2, 0, 0.5, 0.13, w - 0.03, pad); at.forEach((z, i) => lite.box(0.05, -2.68, z, 0.24, 0.62, 0.235, jacket, i + 1)); return [full.out(), lite.out()];
+    full.box(0, 0.05, 0, 0.36, 0.17, 0.13, dark); full.box(-0.1, -0.86, 0, 0.07, 0.9, 0.07, steel); full.box(-0.16, -1.76, 0, 0.065, 0.065, w, steel); for (const z of [-w + 0.05, w - 0.05]) { full.box(-0.26, -2.5, z, 0.05, 0.75, 0.05, steel); full.box(0.1, -3.22, z, 0.36, 0.045, 0.045, steel); }
+    full.box(-0.37, -2.82, 0, 0.05, 0.36, w - 0.1, pad); full.box(0.08, -3.19, 0, 0.4, 0.06, w - 0.1, pad); full.box(0.48, -2.86, 0, 0.032, 0.032, w - 0.1, steel); for (const z of [-w + 0.1, w - 0.1]) full.box(0.1, -2.62, z, 0.4, 0.03, 0.03, steel); full.box(0.52, -3.3, 0, 0.03, 0.44, 0.03, steel); full.box(0.53, -3.77, 0, 0.04, 0.035, w * 0.8, steel);
+    at.forEach((z, i) => rider(full, z, i + 1));
+    lite.box(-0.1, -0.9, 0, 0.12, 0.95, 0.12, steel); lite.box(-0.16, -1.78, 0, 0.1, 0.1, w, steel); for (const z of [-w + 0.05, w - 0.05]) lite.box(-0.26, -2.5, z, 0.08, 0.75, 0.08, steel); lite.box(-0.37, -2.8, 0, 0.08, 0.4, w - 0.05, pad); lite.box(0.08, -3.2, 0, 0.42, 0.09, w - 0.05, pad); at.forEach((z, i) => riderFar(lite, z, i + 1)); return [full.out(), lite.out()];
   };
   const cabin = kit(true), shell = [0.07, 0.3, 0.23], glass = [0.12, 0.17, 0.2], blue = [0.06, 0.35, 0.26]; cabin.box(0, 0.05, 0, 0.5, 0.18, 0.15, dark); cabin.box(0, -1, 0, 0.09, 1, 0.09, steel); cabin.box(0, -2.08, 0, 0.95, 0.12, 0.9, shell); cabin.box(0, -2.72, 0, 1.12, 0.56, 1.06, glass); for (const x of [-1.1, 1.1]) for (const z of [-1.04, 1.04]) cabin.box(x, -2.72, z, 0.07, 0.58, 0.07, shell); cabin.box(0, -3.62, 0, 1.16, 0.38, 1.1, blue); cabin.box(0, -4.06, 0, 1.0, 0.1, 0.95, shell); for (const z of [-1.24, 1.24]) cabin.box(0, -3.3, z, 0.5, 0.75, 0.07, dark);
   return { chairs: [2, 3, 4, 6].map((n) => [n, ...chair(n)]), cabin: cabin.out() };

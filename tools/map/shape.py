@@ -48,6 +48,20 @@ HAND={
  ('McHenry',1):[(4965,2366,13),(5000,2345,13),(5030,2320,13),(5060,2305,13),(5110,2312,14),(5160,2322,14),(5205,2334,15),(5245,2346,18),(5290,2352,15),(5340,2361,14),(5400,2374,14),(5440,2377,13)],
  ('Pirate King',0):[(5500,1812,20),(5522,1794,18),(5545,1784,16),(5580,1780,15),(5617,1776,14),(5640,1762,13),(5656,1744,13),(5672,1725,13),(5690,1711,13)],
  ('Homeward Bound',0):[(1965,3817,9),(1930,3834,9),(1900,3846,9),(1872,3856,9),(1848,3863,9),(1831,3868,8),(1836,3858,7),(1856,3845,7),(1872,3833,7),(1890,3812,7),(1908,3790,7)],
+ # the bowl is the open slope under the ridge, not the edge of the forest beside it; Thunderer keeps to its left
+ ('Perseverance Bowl',0):[(2977,3981,37),(2986,3956,36),(2997,3931,28),(3009,3907,18),(3025,3883,14),(3046,3860,14),(3078,3831,17),(3101,3812,17),(3126,3794,13)],
+ ('Thunderer',0):[(2897,3957,12),(2925,3940,14),(2959,3918,14),(2989,3890,12),(3013,3864,11),(3034,3840,12),(3055,3820,14),(3083,3799,14),(3118,3779,12)],
+ ('Solace',0):[(-1139,3537,15),(-1116,3566,20),(-1085,3600,23),(-1046,3626,25),(-1000,3638,26),(-950,3644,26),(-900,3650,26),(-855,3655,25),(-815,3654,21),(-785,3641,17),(-760,3617,15),(-737,3592,14),(-716,3567,16),(-692,3541,20)],
+ ('Lost Boulder',0):[(941,3235,22),(932,3185,22),(922,3130,20),(915,3085,17),(915,3040,15),(914,2990,14),(908,2940,14),(900,2890,14),(893,2845,14),(884,2795,15),(880,2755,15),(872,2722,15),(856,2700,15),(836,2683,15),(818,2670,15)],
+ ('Solace',1):[(-252,3377,7),(-215,3364,7),(-180,3351,7),(-150,3339,7)],
+ ('Domingo',0):[(-1108,3530,9),(-1060,3523,12),(-1000,3515,14),(-930,3508,14),(-860,3510,14),(-800,3522,14),(-745,3538,14),(-695,3546,12)],
+ ('Empire Bowl',0):[(-1082,3474,14),(-1030,3462,26),(-970,3456,29),(-915,3456,22),(-870,3458,14),(-800,3459,10),(-720,3458,9),(-650,3464,10),(-598,3486,10)],
+ ('Solid Muldoon',0):[(2921,1206,11),(2921,1165,13),(2919,1126,14),(2919,1073,15),(2921,1014,15),(2929,973,13),(2940,926,11),(2943,873,11),(2940,832,11),(2945,800,11),(2958,762,11)],
+ ('Bluebell',1):[(1026,2917,15),(1021,2880,15),(1017,2840,15),(1005,2785,15),(985,2748,13),(955,2718,11),(915,2692,10),(870,2670,10),(838,2661,10)],
+ ('Pinafore',0):[(4822,3662,17),(4846,3636,16),(4875,3624,15),(4912,3603,15),(4948,3582,13)],
+ ('Tug of War',0):[(5973,2985,15),(5982,2960,14),(5988,2936,13),(5994,2905,13),(6002,2875,14),(6010,2846,14)],
+ ('Daly Bowl',0):[(-337,3674,14),(-302,3640,12),(-270,3632,8),(-243,3628,7),(-203,3605,7),(-176,3586,7),(-112,3569,7),(-75,3541,7),(-36,3487,7)],
+ ('Black Forest',0):[(3372,3549,13),(3395,3505,13),(3400,3480,12),(3394,3461,10),(3382,3448,8)],
  ('Minnow',0):[(5550,1728,15),(5580,1720,14),(5610,1712,14),(5640,1705,14),(5668,1701,14),(5693,1703,14)],
 }
 E0,N0=456500.0,4499400.0
@@ -55,7 +69,7 @@ def splice(T):
     for k,pts in HAND.items():
         v=dict(T[k]); c,w=v['c'],v['w']; P=np.array([(E0+x,N0-y,h) for x,y,h in pts]); near=lambda p:int(np.argmin(np.hypot(*(c-p[:2]).T))); a,b=near(P[0]),near(P[-1]); assert a<b,(k,a,b)
         s=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]; t=np.linspace(0,s[-1],max(4,int(round(s[-1]/4))+1)); n=len(t); q=np.stack([np.interp(t,s,P[:,j]) for j in range(3)],1); q[:,:2]=TR.smooth(q[:,:2],1.6 if k[0]=='Homeward Bound' else 3.0); q[:,2]=gaussian_filter1d(q[:,2],3.0,mode='nearest')
-        last=len(c)-1-b<22; first=a<8; head=slice(0,0) if first else slice(0,a); tail_=slice(0,0) if last else slice(b+1,None)
+        whole=k[0] in('Perseverance Bowl','Domingo','Empire Bowl') or k==('Solace',1); last=whole or len(c)-1-b<22; first=whole or a<8; head=slice(0,0) if first else slice(0,a); tail_=slice(0,0) if last else slice(b+1,None)
         C=np.r_[c[head],q[:,:2],c[tail_]]; W=np.r_[w[head],q[:,2],w[tail_]]; lo,hi=(0 if first else a),(0 if first else a)+n
         for j in ([] if first else [lo])+([] if last else [hi]):       # the seams are smoothed over
             u=np.arange(len(C)); f=np.exp(-((u-j)/5.0)**2); C=C*(1-f[:,None])+gaussian_filter1d(C,3.0,axis=0,mode='nearest')*f[:,None]; W=W*(1-f)+gaussian_filter1d(W,3.0,mode='nearest')*f
@@ -96,6 +110,10 @@ if __name__=='__main__':
     from edges import refine
     from score_blind import score
     img=load(); F=pickle.load(open('/home/claude/data/final.pkl','rb'))
+    a,b=F[('Solace',0)],F.pop(('Solace',1)); j=E0-775,N0-3642; near=lambda c:int(np.argmin(np.hypot(*(c-j).T))); p,q=near(a['c']),near(b['c']); na,nb=len(a['c']),len(b['c']); F[('Solace',0)]={k:np.r_[a[k][:p],b[k][q:]] for k in a if k in b and getattr(a[k],'ndim',0) and len(a[k])==na and len(b[k])==nb}   # traced as two lines, skied as one
+    at=lambda k,x,y:int(np.argmin(np.hypot(*(F[k]['c']-(E0+x,N0-y)).T))); part=lambda v,a=None,b=None:(lambda n:{q:z[a:b] for q,z in v.items() if getattr(z,'ndim',0) and len(z)==n})(len(v['c']))
+    line=lambda n,i:(lambda g:dict(c=g[:,:2],w=g[:,2],conf=np.zeros(len(g))))(np.array([(E0+x,N0-y,h) for x,y,h in HAND[n,i]],float))
+    F[('Boulder Bumps',0)]=part(F[('Lost Boulder',0)],at(('Lost Boulder',0),918,3165)); F[('Rosebud',0)]=part(F[('Rosebud',0)],None,at(('Rosebud',0),2912,1075)); F.pop(('Magnolia',1)); F[('Solace',1)]=line('Solace',1)   # how the runs meet on the resort's own map
     S,_=steady(F,img,3.0); P=ends(lean(S,.06,stray=True)); Q=refine(P,img,reach=11)
     for k,v in Q.items():      # no bulges into clearings beside the run
         if k[0] not in RC.LOOSE and k[0] not in RC.FIXED: v['w']=gaussian_filter1d(np.minimum(v['w'],1.55*np.median(v['w'])+3),1.2,mode='nearest')

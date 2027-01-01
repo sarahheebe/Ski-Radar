@@ -22,9 +22,9 @@ export function curve(P) {
 
 /** Puts the section into `host`. `X` is what the page lends it: the numbers, how to write them, and the pictures. */
 export function weatherPage(host, X) {
-  host.innerHTML = `<div class="zsky"><div class="zwords"><p class="zwhen"></p><h2 id="brieft"></h2><p class="zsay"></p></div><dl class="zalt"></dl></div><div class="zwk" role="group" aria-label="Days"></div>
+  host.innerHTML = `<button class="znow zoff" aria-label="Back to the current time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.500M11 6.200 5.200 12l5.800 5.800" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Now</button><div class="zsky"><div class="zwords"><p class="zwhen"></p><h2 id="brieft"></h2><p class="zsay"></p></div><dl class="zalt"></dl></div><div class="zwk" role="group" aria-label="Days"></div>
 <div class="ztl"><div class="zcp zct"><b>Temperature</b></div><div class="zcp zcw"><b>Wind<span class="zxl"> at the summit</span></b></div><div class="zcp zcs"><b>Snowfall<span class="zxl"> up high</span></b></div><div class="zcp zcl"><b>Light</b></div><div class="zyax" aria-hidden="true"></div><div class="zroll"><div class="zlong"></div></div><div class="zneedle" aria-hidden="true"><i class="b"></i><i class="t"></i><i class="f"></i><i class="w"></i><i class="l"></i><span></span></div><div class="zknob" role="slider" tabindex="0" aria-label="Time"></div></div><dl class="zfx"></dl><p class="zupd"></p>`;
-  const $ = (q) => host.querySelector(q), E = { sky: $('.zsky'), when: $('.zwhen'), word: $('h2'), say: $('.zsay'), alt: $('.zalt'), wk: $('.zwk'), tl: $('.ztl'), cpt: $('.zct'), cpw: $('.zcw'), cps: $('.zcs'), cpl: $('.zcl'), yax: $('.zyax'), roll: $('.zroll'), long: $('.zlong'), needle: $('.zneedle'), knob: $('.zknob'), pill: $('.zneedle span'), dots: host.querySelectorAll('.zneedle i'), fx: $('.zfx'), upd: $('.zupd') };
+  const $ = (q) => host.querySelector(q), E = { back: $('.znow'), sky: $('.zsky'), when: $('.zwhen'), word: $('h2'), say: $('.zsay'), alt: $('.zalt'), wk: $('.zwk'), tl: $('.ztl'), cpt: $('.zct'), cpw: $('.zcw'), cps: $('.zcs'), cpl: $('.zcl'), yax: $('.zyax'), roll: $('.zroll'), long: $('.zlong'), needle: $('.zneedle'), knob: $('.zknob'), pill: $('.zneedle span'), dots: host.querySelectorAll('.zneedle i'), fx: $('.zfx'), upd: $('.zupd') };
   let W = null, D = null, L = [], t = 0, live = true, day = -1, g = null, art = null, now0 = null, trip = 0, due = 0, gone = false, rising = false, drawn = '', told = '';
   const put = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; return true; } return false; }, C = () => X.unit() === 'C', deg = (f) => (C() ? (f - 32) / 1.8 : f), blow = (w) => (C() ? w * 1.609 : w), fall = (i) => (C() ? i * 2.54 : i);
   const write = { temp: X.temp, wind: X.wind, deep: X.deep, range: (a, b) => (C() ? `${Math.round(a * 2.54)}–${Math.round(b * 2.54)} cm` : `${a}–${b}″`), high: (m) => (C() ? `${(Math.round(m / 50) * 50).toLocaleString('en-US')} m` : `${(Math.round((m * 3.28084) / 100) * 100).toLocaleString('en-US')} ft`) };
@@ -32,13 +32,26 @@ export function weatherPage(host, X) {
   /** "Now", "Today, 3 PM", "Sunday, 10:30 AM". */
   const called = (x) => { if (Math.abs(x - W.now) < 7.5 * 60e3) return 'Now'; const q = Math.round(x / 9e5) * 9e5, d = dayOf(q); return `${q < W.from ? 'Yesterday' : d.k ? DAY.format(q) : 'Today'}, ${ice.clock(q, true).replace(':00', '')}`; };
 
+  // ---- pulled past the top: the picture stretches from its foot, so there is never a gap above it
+  const box = host.closest('.briefp'), lets = new AbortController(); let raw = 0, hand = null, loose = 0, last = 0;
+  function pull(v) { raw = Math.max(0, v); const p = 130 * (1 - Math.exp(-raw / 210)), on = p > 0.4; box.classList.toggle('pull', on); if (on) { box.style.setProperty('--pull', `${p.toFixed(1)}px`); box.style.setProperty('--grow', (1 + p / E.sky.clientHeight).toFixed(4)); } }
+  /** Springs back, the faster the further it is out. */
+  const ease0 = (n) => { const dt = Math.min(40, n - last); last = n; if (hand) { loose = 0; return; } pull(raw * Math.exp(-dt / 115) - dt * 0.02); loose = raw > 0 ? requestAnimationFrame(ease0) : 0; }, free = () => { hand = null; if (raw > 0 && !loose) { last = performance.now(); loose = requestAnimationFrame(ease0); } };
+  if (box && !X.still) {
+    const o = { passive: true, signal: lets.signal };
+    box.addEventListener('wheel', (e) => { if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; if (e.deltaY < 0 && box.scrollTop <= 0) { pull(raw + Math.min(70, -e.deltaY * (e.deltaMode ? 16 : 1)) * 0.55); free(); } }, o);
+    box.addEventListener('touchstart', (e) => { hand = e.touches.length === 1 ? { y: e.touches[0].clientY, x: e.touches[0].clientX, top: null, way: 0, was: raw } : null; if (!hand) free(); }, o);
+    box.addEventListener('touchmove', (e) => { if (!hand) return; const q = e.touches[0], dx = q.clientX - hand.x, dy = q.clientY - hand.y; if (!hand.way && Math.hypot(dx, dy) > 6) hand.way = Math.abs(dy) > Math.abs(dx) ? 1 : -1; if (hand.way !== 1) return; if (box.scrollTop > 0) { hand.top = null; return; } hand.top ??= q.clientY - hand.was; const d = q.clientY - hand.top; if (d <= 0) { hand.top = q.clientY; hand.was = 0; pull(0); return; } pull(d); if (e.cancelable) e.preventDefault(); }, { passive: false, signal: lets.signal });
+    box.addEventListener('touchend', free, o); box.addEventListener('touchcancel', free, o);
+  }
+
   // ---- the picture
   const sight = (v) => ({ uWords: (spot ??= zone()), ...scene(v.t, { cloud: v.cloud / 100, snow: v.flakes, rain: v.drops, wind: v.wind, dir: v.dir, rh: v.rh, top: v.top }, { fresh: clamp(wk.freshAt(W, v.t) / 6, 0, 1), cover: X.snow() }) });
   function paint(s) { now0 = s; if (art) art.api.set(s); }
   const looks = (w, h) => { const tall = w < 560, per = tall ? clamp(h / 47, 8.4, 11) : Math.max(w / 87, 11.5), half = w / 2 / per; return { az: clamp(tall ? 248.6 : 250.5, 206.4 + half, 303.6 - half), per, down: h * (tall ? 0.705 : 0.79), words: zone(w) }; };
   /** Where the words stand: the sky is kept deep enough behind them. */
   const zone = (w = E.sky.clientWidth) => { const a = E.when.parentNode.offsetTop, b = a + E.say.offsetTop + Math.max(E.say.offsetHeight, 20); return [w / 2, (a + b) / 2, Math.min(w * 0.46, 330), (b - a) / 2]; }; let spot = null;
-  function backdrop(v) { const [a, b, c] = tint(v.t, v.cloud / 100, v.flakes + v.drops).map((q) => `rgb(${q})`); E.sky.style.background = `linear-gradient(${a},${b} 52%,${c} 78%)`; }
+  function backdrop(v) { const [a, b, c] = tint(v.t, v.cloud / 100, v.flakes + v.drops).map((q) => `rgb(${q})`); E.sky.style.background = `linear-gradient(${a},${b} 52%,${c} 78%)`; box?.style.setProperty('--zt', a); }
 
   // ---- the graphs
   const SIZE = { rib: 24, t: [78, 156], w: [286, 64], s: [402, 52], l: [506, 58], end: 594 }, SMALL = { rib: 24, t: [78, 148], w: [276, 60], s: [386, 48], l: [486, 54], end: 570 };
@@ -71,6 +84,8 @@ export function weatherPage(host, X) {
   const facts = (d) => wk.facts(W, d, write).map((f) => `<div${f.hot ? ' class="zhot"' : ''}><dt>${f.k}</dt><dd>${f.v}</dd><dd class="zsub">${f.t}${f.g ? `. ${f.g}` : ''}</dd></div>`).join('');
   function strip() { E.wk.style.setProperty('--n', X.phone() ? L.length : DAYS); put(E.wk, L.map((d) => `<button data-d="${d.k}" aria-pressed="false" aria-label="${d.name}"><b><span class="zxl">${d.name}</span><span class="zxs">${d.short}</span></b>${X.svg(d.pic)}<span class="hi">${X.temp(d.hi)}</span><span class="lo">${X.temp(d.lo)}</span><small>${note(d)}</small></button>`).join('')); }
   const note = (d) => (d.rain > 1.5 && d.snow < 1 ? 'Rain' : d.snow >= 0.75 ? `${C() ? `${Math.round(d.snow * 2.54)} cm` : `${Math.round(d.snow)}″`}<span class="zxl"> snow</span>` : d.wind >= 40 ? `<span class="zxl">${X.wind(d.wind)} wind</span><span class="zxs">Windy</span>` : '');
+  /** The way back to now: there while another moment is being looked at, its arrow pointing to where now lies. */
+  const home = () => { E.back.classList.toggle('zoff', live); if (!live) E.back.classList.toggle('ahead', t < W.now); };
   function show(x, moving = false) {
     const v = wk.at(W, x), d = dayOf(x), c = wk.condition(v, wk.freshAt(W, x)), name = called(x);
     E.when.textContent = name; if (E.word.textContent !== c.word) { E.word.textContent = c.word; E.word.classList.toggle('zlw', c.word.length > 15); }
@@ -83,10 +98,10 @@ export function weatherPage(host, X) {
     if (d.k !== day || told !== D.at) { day = d.k; told = D.at; for (const b of E.wk.children) b.setAttribute('aria-pressed', String(+b.dataset.d === d.k)); if (put(E.say, wk.outlook(W, d))) spot = null; put(E.fx, facts(d)); }
     if (!moving) { backdrop(v); paint(sight(v)); }
   }
-  function seek(x) { t = clamp(x, g?.p ? W.first : W.from, end()); live = Math.abs(t - W.now) < 7.5 * 60e3; if (!due) due = requestAnimationFrame(() => { due = 0; if (!gone) show(t); }); if (g?.p) roll(t); }
+  function seek(x) { t = clamp(x, g?.p ? W.first : W.from, end()); live = Math.abs(t - W.now) < 7.5 * 60e3; home(); if (!due) due = requestAnimationFrame(() => { due = 0; if (!gone) show(t); }); if (g?.p) roll(t); }
   /** Travels to another moment: one change of light, however many nights lie in between. */
   function go(x) {
-    cancelAnimationFrame(trip); x = clamp(x, g?.p ? W.first : W.from, end()); const a = t, sa = now0, far = Math.abs(x - a) / H; if (X.still || far < 0.2 || !sa) return seek(x); const long = clamp(650 + far * 26, 800, 1700), t0 = performance.now(); show(x, true); const sb = sight(wk.at(W, x)); live = Math.abs(x - W.now) < 7.5 * 60e3; t = x; backdrop(wk.at(W, x));
+    cancelAnimationFrame(trip); x = clamp(x, g?.p ? W.first : W.from, end()); const a = t, sa = now0, far = Math.abs(x - a) / H; if (X.still || far < 0.2 || !sa) return seek(x); const long = clamp(650 + far * 26, 800, 1700), t0 = performance.now(); show(x, true); const sb = sight(wk.at(W, x)); live = Math.abs(x - W.now) < 7.5 * 60e3; t = x; home(); backdrop(wk.at(W, x));
     const step = (n) => { const k = clamp((n - t0) / long, 0, 1), e = ease(k), u = a + (x - a) * e; if (gone) return; paint(between(sa, sb, e)); glide(u); if (k < 1) trip = requestAnimationFrame(step); else { trip = 0; } }; trip = requestAnimationFrame(step);
   }
   /** Moves the strip under the needle where it does not fit the window. */
@@ -96,6 +111,7 @@ export function weatherPage(host, X) {
   const glide = (u) => { if (!g) return; if (g.p) { roll(u); } point(u, wk.at(W, u)); };
 
   // ---- hands
+  E.back.onclick = () => { halt(); go(W.now); E.knob.focus({ preventScroll: true }); };
   E.wk.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const d = L.find((q) => q.k === +b.dataset.d); go(d.k ? d.a + 10 * H : W.now); };
   const hit = (e) => W.from + ((e.clientX - E.roll.getBoundingClientRect().left) / g.ph) * H; let held = null;
   // one rule everywhere: to the right is later. A wide window moves the needle itself; where the strip slides under it, a hand to the right brings on the hours to come, and the strip runs on a little when let go
@@ -121,7 +137,7 @@ export function weatherPage(host, X) {
   const api = {
     /** New numbers, another unit, or just a minute later. */
     update() { D = X.data(); const now = X.now(); W = wk.week(D, now); if (!W.hours.length) return; L = wk.days(W); if (live || !t) t = W.now; t = clamp(t, W.hours[0].t, end()); day = -1; strip(); put(E.upd, `Updated ${ice.clock(D.told ?? D.at, true)}`); if (build()) { if (g.p && !trip) { roll(t); } } rising = false; if (!trip) show(t); },
-    go, seek(x) { halt(); seek(x); }, time: () => t, mark: (k) => W.marks[k], close() { gone = true; clearInterval(tick); ro.disconnect(); cancelAnimationFrame(trip); cancelAnimationFrame(due); art?.api.rest(true); },
+    go, seek(x) { halt(); seek(x); }, time: () => t, mark: (k) => W.marks[k], close() { gone = true; lets.abort(); cancelAnimationFrame(loose); box?.classList.remove('pull'); clearInterval(tick); ro.disconnect(); cancelAnimationFrame(trip); cancelAnimationFrame(due); art?.api.rest(true); },
   };
   api.update();
   painter(X).then((a) => { if (gone) return; art = a; a.look.f = looks; E.sky.prepend(a.c); a.c.classList.remove('zup'); a.api.rest(false); const s1 = now0; if (X.still || !s1) { a.api.set(s1 ?? sight(wk.at(W, t))); a.c.classList.add('zup'); return; }

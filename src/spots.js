@@ -2,11 +2,19 @@
 import * as ice from './ice.js';
 import { at, dayAt, weekday } from './day.js';
 
-/** The badge of each kind: its colour, and a picture on a 24 x 24 grid with its middle on the middle. */
+/** The badge of each kind: its two colours from top to bottom, and a white picture on a 24 x 24 grid with its middle on the middle: `f` is filled, `s` drawn as a line `w` wide. */
 export const BADGE = {
-  lodge: ['#8a5a14', 'M4 12.5 12 5.5l8 7M6.5 10.8v7.7h11v-7.7M10.3 18.5v-4.2h3.4v4.2'], eat: ['#b0431c', 'M10 5v5a2.25 2.25 0 0 1-4.5 0V5M7.75 5v14M18.5 19V5c-2.6 1-3.5 4-3.5 7.5h3.5'], stay: ['#6b4a9e', 'M4.5 17V7M4.5 14h15v3M19.5 14v-1.8a2.7 2.7 0 0 0-2.7-2.7h-5.3V14M8 11.6a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4'],
-  shop: ['#0f7285', 'M6.3 9.2h11.4l1 9.6H5.3ZM9 11.2V8.200a3 3 0 0 1 6 0v3'], peak: ['#3a5688', 'M3.8 17.600 9.200 8.200l3 4.700 2.100-3.200 5.900 7.900Z'], park: ['#2456a8', 'M8.2 18.8V5.200h4.100a4.1 4.1 0 0 1 0 8.200H8.2'], a: ['#d9480f', 'M7.6 18.2 12 5.800l4.4 12.400M9.2 14h5.6'], b: ['#d9480f', 'M8.5 18.200V5.800h3.700a3.05 3.05 0 0 1 0 6.100H8.500h4.300a3.15 3.15 0 0 1 0 6.300Z'],
+  lodge: { c: ['#d69a3c', '#8d5b12'], f: 'M12 4.300 3.800 11.100a.95.95 0 0 0 1.220 1.460L12 6.770l6.980 5.790a.95.95 0 0 0 1.220-1.460L17.300 8.700V5.700a.6.6 0 0 0-.6-.6h-1.100a.6.6 0 0 0-.6.6v1.090ZM12 8.700l-5.600 4.650V17.700a1.100 1.100 0 0 0 1.100 1.100h2.650v-3.150a1.850 1.850 0 0 1 3.700 0v3.150h2.650a1.100 1.100 0 0 0 1.100-1.100v-4.350Z' },
+  eat: { c: ['#ec7f4d', '#ad3e17'], f: 'M6.100 5.400a.65.65 0 0 1 1.300 0v3.500h.85V5.400a.65.65 0 0 1 1.300 0v3.500h.85V5.400a.65.65 0 0 1 1.300 0v4.300a2.900 2.900 0 0 1-1.900 2.720v6.030a.95.95 0 0 1-1.900 0v-6.030a2.900 2.900 0 0 1-1.900-2.720ZM17.900 5.500v12.950a.95.95 0 0 1-1.900 0V14h-1.350a.75.75 0 0 1-.75-.75c0-4.200.95-7.150 2.850-8.400a.75.75 0 0 1 1.150.650Z' },
+  stay: { c: ['#9a79d6', '#573889'], f: 'M4.300 6.900a.9.900 0 0 1 1.800 0v5.700h5.200V9.700a1 1 0 0 1 1-1h4.500a2.900 2.900 0 0 1 2.900 2.900v5.700a.9.900 0 0 1-1.800 0v-1.500H6.100v1.500a.9.900 0 0 1-1.800 0ZM8.700 8.100a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600Z' },
+  shop: { c: ['#2fb0c2', '#0b6073'], f: 'M7.200 9h9.600a1.100 1.100 0 0 1 1.100 1.010l.600 7.250A1.600 1.600 0 0 1 16.900 19H7.100a1.600 1.600 0 0 1-1.600-1.740l.600-7.250A1.100 1.100 0 0 1 7.200 9ZM9.150 11.400a.85.850 0 0 0-.850.850 3.700 3.700 0 0 0 7.400 0 .85.850 0 0 0-1.700 0 2 2 0 0 1-4 0 .85.850 0 0 0-.850-.850Z', s: 'M9.200 8.800V7.900a2.800 2.800 0 0 1 5.600 0v.9', w: 1.600 },
+  peak: { c: ['#6c90ca', '#2d4877'], f: 'M3.950 16.700 9.300 7.300a1.050 1.050 0 0 1 1.820 0l2.080 3.620.930-1.500a1 1 0 0 1 1.720.05l4.200 7.300a1 1 0 0 1-.870 1.500H4.820a1 1 0 0 1-.870-1.570ZM10.200 9.100 8.300 12.450l1.250-.650 1.050 1 1.150-1 .850.450Z' },
+  park: { c: ['#4f8eea', '#1b489a'], f: 'M8.300 6.600a1.100 1.100 0 0 1 1.100-1.100h3.700a4.250 4.250 0 0 1 0 8.500h-2v3.650a1.400 1.400 0 0 1-2.800 0ZM11.100 7.950v3.600h1.850a1.800 1.800 0 0 0 0-3.600Z' },
+  a: { c: ['#ff8044', '#c83e05'], s: 'M7.600 18.2 12 5.800l4.4 12.400M9.2 14h5.6', w: 2.3 }, b: { c: ['#ff8044', '#c83e05'], s: 'M8.5 18.200V5.800h3.700a3.05 3.05 0 0 1 0 6.100H8.500h4.300a3.15 3.15 0 0 1 0 6.300Z', w: 2.3 },
 };
+/** The badge as the inside of a 24 x 24 drawing. The colours run from `bg-<kind>`, see `shades`. */
+export const face2 = (k) => { const b = BADGE[k]; return `<circle cx="12" cy="12" r="12" fill="url(#bg-${k})"/><circle cx="12" cy="12" r="11.5" fill="none" stroke="#fff" stroke-opacity=".3"/>${b.f ? `<path d="${b.f}" fill="#fff" fill-rule="evenodd"/>` : ''}${b.s ? `<path d="${b.s}" fill="none" stroke="#fff" stroke-width="${b.w}" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`; };
+export const shades = () => Object.entries(BADGE).map(([k, { c }]) => `<linearGradient id="bg-${k}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('');
 /** In the order they are listed: key, one of them, the button that shows them, colour. */
 export const KINDS = [['lodge', 'Lodge', 'Lodges'], ['eat', 'Food', 'Food'], ['stay', 'Hotel', 'Hotels'], ['shop', 'Ski shop', 'Ski shops'], ['park', 'Parking', 'Parking']];
 /** The mountain tops, as places: they have their own names on the map, so they are not among the badges. */

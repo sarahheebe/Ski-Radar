@@ -29,8 +29,8 @@ CFG={
  # redrawn from the photo and the winter satellite pictures: the public lines missed the real clearings
  'Hellcat':[man((3047,5445),(3068,5363),(3089,5268),(3107,5184),(3118,5110),(3137,5030))],
  'Nemesis':[man((3184,5490),(3205,5482),(3316,5447),(3389,5405),(3453,5368),(3516,5337),(3589,5322),(3663,5320),(3737,5322),(3805,5325))],
- 'Papa Joe':[man((3500,5742),(3548,5698),(3600,5642),(3648,5588),(3700,5535),(3760,5490),(3821,5445),(3874,5405),(3900,5378))],
- 'Ophelia':[man((3740,5795),(3775,5735),(3830,5665),(3890,5610),(3960,5560),(4040,5530),(4100,5495))],
+ 'Papa Joe':[man((3491,5768),(3500,5742),(3548,5698),(3600,5642),(3648,5588),(3700,5535),(3760,5490),(3821,5445),(3874,5405),(3900,5378))],
+ 'Ophelia':[man((3738,5824),(3742,5795),(3775,5735),(3830,5665),(3890,5610),(3960,5560),(4040,5530),(4100,5495))],
  'Deep Enuf':[man((2590,5262),(2680,5240),(2800,5235),(2900,5215),(2980,5180),(3060,5140),(3105,5095))],
  'Catch All':[man((3045,5104),(3105,5090),(3140,5040),(3200,5012),(3360,5022),(3430,5045),(3510,5060),(3600,5064),(3685,5070),(3715,5105),(3742,5185),(3780,5280),(3830,5325),(3900,5368),(3985,5400),(4030,5440),(4060,5485),(4130,5487),(4180,5480),(4300,5480),(4390,5465),(4490,5435),(4600,5411),(4690,5425),(4795,5438))],
  'Pirate King':[way(1383473526)],
@@ -54,16 +54,27 @@ CFG={
  'Bluebell':[way(261872562),way(261872554)],
  'Custer':[chain(way(1410480430),way(1410480431),way(261873492))],
  'Hidden Treasure':[way(261871743),way(261871744)],
- 'Lost Boulder':[chain(way(1464171395),way(261871749))],
+ # the resort's map: Boulder Bumps leaves Lost Boulder half way down and runs beside the lift, Lost Boulder keeps to its left
+ 'Lost Boulder':[chain(way(1464171395),cut(way(261871749),None,(908,3080)),way(261872569))],
+ 'Boulder Bumps':[cut(way(261871749),(920,3165))],
+ # the resort's map: Solid Muldoon goes on to the lifts at the bottom, and Rosebud ends on it
+ 'Rosebud':[cut(way(261451469),None,(2916,1073))],
+ 'Solid Muldoon':[chain(BY['solidmuldoon'][0]['L'],man((2916,1126),(2916,1073),(2916,1014),(2926,973),(2939,926),(2941,873),(2937,832),(2941,808),(2956,761)))],
+ 'Lady Morgan Bowl':[chain(man((-889,3316),(-862,3299)),BY['ladymorganbowl'][0]['L'])],
+ # Domingo starts at the top of Empire beside the lift; Empire Bowl is the open slope between the lift and Supreme
+ 'Domingo':[man((-1108,3530),(-1060,3523),(-1000,3515),(-930,3508),(-860,3510),(-800,3522),(-745,3538),(-695,3546))],
+ 'Empire Bowl':[man((-1082,3474),(-1030,3462),(-970,3456),(-915,3456),(-870,3458),(-800,3459),(-720,3458),(-650,3464),(-598,3486))],
+ 'Pinafore':[chain(BY['pinafore'][0]['L'],man((4880,3625),(4915,3603),(4950,3580)))],
  'Ontario':[chain(way(1079358014),way(261611767))],
  'Silver Buck':[chain(way(261872565),way(261872558),way(1079561218),way(1079561217))],
  'Trump':[way(261874743)],
  'Woodside':[chain(way(1077733742),way(1077733743),way(261873490))],
- 'Solace':[way(261448817),way(261447174)],
+ 'Perseverance Bowl':[man((2981,3979),(2989,3955),(2998,3931),(3009,3907),(3025,3883),(3046,3860),(3078,3831),(3101,3812),(3126,3794))],   # the open slope in the photo; the public line follows the forest beside it
+ 'Solace':[chain(way(261448817),cut(way(261447174),(-775,3642))),man((-252,3377),(-215,3364),(-180,3351),(-150,3339))],   # one run: the short line over from Orion is only a way onto it, and it also meets Supreme
  'Deer Hollow':[way(261450433)],
  "Gnat's Eye":[way(261871745),way(1125360073)],
  'Jordanelle':[chain(way(261450434),way(369100745),way(369100741))],
- 'Magnolia':[way(1383473532),way(1383473533)],
+ 'Magnolia':[way(1383473532)],
  'Little Stick':[way(261451511),way(261451503)],
  'Silver Dollar':[chain(way(1079561237),way(1079561238),way(261451496))],
  'Olympia':[chain(way(1570216657),way(1570216658))],

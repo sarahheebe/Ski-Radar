@@ -5,6 +5,7 @@ def readings(): return json.load(open('/home/claude/data/blind_read.json'))
 def score(tr,keyfile,readfile,show=7):
     key={k['n']:k for k in json.load(open(keyfile))}; R=json.load(open(readfile)); E=[];C=[];Eh=[]
     for n,(l,r,h) in R.items():
+        if tuple(key[int(n)]['k']) not in tr: continue   # a line that has become part of another
         k=key[int(n)]; v=tr[tuple(k['k'])]; p=np.array(k['p']); nv=np.array(k['nv']); jit=k['jit']
         c=v['c']; N=TR.normals(TR.smooth(c,2.0)); L=LineString(c+N*(-v['w'][:,None])); Rr=LineString(c+N*(v['w'][:,None])); ray=lambda a,b: LineString([p+nv*a,p+nv*b])
         def hit(edge):
