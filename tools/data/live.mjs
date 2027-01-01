@@ -1,9 +1,10 @@
-// Runs one real refresh from a machine with open internet access, and saves the answer and the resort feed's shape.
+// Runs one real refresh with what the site remembers, and saves the answer with the forecasts it was made from.
 import fs from 'node:fs';
 import { refresh } from '../../lib/refresh.js';
+import * as src from '../../lib/sources.js';
 import zones from '../../lib/data/zones.js';
 import runs from '../../lib/data/runs.js';
-const out = process.env.OUT ?? '/tmp/out', mem = {}, kv = new Map(), store = { get: async (k) => kv.get(k), set: async (k, v) => void kv.set(k, v) };
-for (const k of [1, 2]) { const t = Date.now(), r = await refresh({ zones, runs, mem, store }); console.log('refresh', k, Date.now() - t, 'ms', JSON.stringify(r).length, 'chars', r.ok, r.snow, r.here); fs.writeFileSync(`${out}/now${k}.json`, JSON.stringify(r)); }
-fs.writeFileSync(`${out}/mem.json`, JSON.stringify(mem));
-const f = await (await fetch('https://mtnpowder.com/feed?resortId=49')).json(); const slim = (o, d = 0) => Array.isArray(o) ? o.slice(0, 2).map((x) => slim(x, d + 1)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, slim(v, d + 1)])) : o; fs.writeFileSync(`${out}/feed-shape.json`, JSON.stringify(slim(f), null, 1));
+const out = process.env.OUT ?? '/tmp/out', R = 'https://raw.githubusercontent.com/sarahheebe/Ski-Radar/record/', get = async (f) => { const r = await fetch(R + f); console.log(f, r.status); return r.ok ? r.json() : null; };
+const mem = (await get('memory.json')) ?? {}, snow = await get('snow.json'), store = { get: async (k) => (snow?.key === k ? snow.value : null), set: async () => {} };
+const t = Date.now(), r = await refresh({ zones, runs, mem, store }); console.log('refresh', Date.now() - t, 'ms', JSON.stringify(r).length, 'chars', r.ok, r.snow, r.here, 'later', r.later?.base.length); fs.writeFileSync(`${out}/now.json`, JSON.stringify(r));
+for (const [k, f] of [['hrrr', src.forecast], ['ecmwf', src.european], ['nbm', src.blend]]) { const a = await f(1), n = a[0].hourly.time.length; console.log(k, n, 'hours', Object.fromEntries(Object.entries(a[2].hourly).filter(([q]) => q !== 'time').map(([q, v]) => [q, v.findLastIndex((x) => x != null)]))); fs.writeFileSync(`${out}/${k}.json`, JSON.stringify(a[2].hourly)); }
