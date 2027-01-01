@@ -38,10 +38,6 @@ export function rate({ icy, firm = 0, wet, powder = 0, open = 1, wind, feel, sno
 const GRADES = [[85, 'Excellent'], [70, 'Very good'], [55, 'Good'], [40, 'Fair'], [22, 'Poor'], [0, 'Very poor']];
 /** Everything about the weather of one hour. */
 export function hourAt(D, h, wind = null) { const far = h >= D.n, W = far ? D.later : D.wx, i = far ? h - D.n : h, w = wind ?? W.wind[i]; return { t: D.t0 + h * H, base: W.base[i], top: W.top[i], wind: w, dir: W.dir[i], feel: chill(W.top[i], w), cloud: W.cloud[i], snow: W.snow[i] >= 0.05 ? inches(W.snow[i], 0.25 * W.base[i] + 0.75 * W.top[i]) : 0, rain: W.rain[i] }; }
-/** The weather from 6 AM to 8 PM for each day that the forecast reaches, today from now on. */
-export function days(D, now = Date.now()) {
-  const out = []; for (let k = 0; k < 5; k++) { const mid = day.dayAt(now, k), l = []; for (let h = 6; h <= 20; h++) { const i = Math.round((mid + h * H - D.t0) / H); if (i >= 0 && i < D.n + (D.later?.base.length ?? 0) && D.t0 + i * H > now - 0.5 * H) l.push(hourAt(D, i)); } if (l.length >= 4 && l[l.length - 1].t >= mid + 16 * H) out.push({ name: k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : WEEK.format(mid + 12 * H), title: LONG.format(mid + 12 * H), noon: mid + 12 * H, hours: l }); } return out;
-}
 /** `u`: how to write a temperature, a wind speed, and a depth of snow. */
 export function brief(D, runs, u, now = Date.now()) {
   let next = false, s = day.span(D.lifts, now); if (s ? now >= s.last.t : ice.hourOf(now) >= 16) { next = true; s = day.span(D.lifts, day.dayAt(now, 1) + 12 * H); }
