@@ -19,6 +19,13 @@ export function week(D, now = Date.now()) {
   return { now, D, from, first: all[0]?.t ?? from, marks, hours: all, live };
 }
 function near(l, t) { let b = l[0]; for (const r of l) if (Math.abs(r.t - t) < Math.abs(b.t - t)) b = r; return b; }
+const bend = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+/** How well the snow can be read at a moment: 0 in the dark, 1 in full sun, and FLAT under a closed sky, when bumps and ice cast no shadows. */
+export const FLAT = 0.38;
+export function clear(v) {
+  const up = bend(-6, 9, v.sun), shut = Math.max(bend(20, 95, v.cloud), bend(0.1, 0.6, v.flakes + v.drops)), word = v.sun < -6 ? 'Dark' : v.sun < 0 ? 'Twilight' : shut < 0.45 ? 'Bright' : shut < 0.8 ? 'Sun and clouds' : 'Flat';
+  return { n: up * (1 - (1 - FLAT) * shut), word };
+}
 /** The weather at any moment, between the hours. */
 export function at(W, t) {
   const l = W.hours, i = clamp(Math.floor((t - l[0].t) / H), 0, l.length - 1), a = l[i], b = l[Math.min(l.length - 1, i + 1)], f = clamp((t - a.t) / H, 0, 1), o = { t }, turn = ((b.dir - a.dir + 540) % 360) - 180;

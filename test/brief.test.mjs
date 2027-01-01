@@ -12,9 +12,9 @@ test('it says nothing about a day it knows nothing about, and speaks of tomorrow
   assert.doesNotMatch(say(5, 30, {}), /than |undefined|NaN|null/); const b = brief(D(5, 30, {}), runs, u, t0 + 23 * H); assert.equal(b.when, 'Tomorrow'); assert.match(b.title, /Thursday, December 31/); assert.equal(b.best.length, 3);
 });
 test('what matters most that day comes first', () => {
-  const log = { '2026-12-29': day(5, 30) }, first = (...a) => brief(D(...a), runs, u, t0 + 12 * H).tiles[2].k;
+  const log = { '2026-12-29': day(5, 30) }, first = (...a) => brief(D(...a), runs, u, t0 + 12 * H).tiles[1].k;
   assert.equal(first(5, 30, log, 50), 'Wind'); assert.equal(first(5, 24, log, 10, 3), 'New snow'); assert.equal(first(60, 30, log, 10), 'Ice'); assert.equal(first(5, 30, log, 8), 'Sun');
-  const b = brief(D(5, 30, log), runs, u, t0 + 12 * H); assert.deepEqual(b.tiles.slice(0, 2).map((x) => x.k), ['Temperature', 'What to wear']); assert.equal(b.tiles.length, 8); assert.ok(b.hours.length >= 9);
+  const b = brief(D(5, 30, log), runs, u, t0 + 12 * H); assert.equal(b.tiles[0].k, 'Temperature'); assert.equal(b.tiles.length, 7);
 });
 test('the day’s score runs from 1 to 100 and falls with ice, wind, slush, and rain', () => {
   const ideal = { icy: 0, wet: 0, wind: 8, feel: 20, snow: 6, powder: 0.8, cloud: 5 }, n = (x) => rate({ ...ideal, ...x }).n;
@@ -30,7 +30,7 @@ test('better and worse are told apart, and Bald Mountain and Empire are not name
 test('the overview has no numbers, and only some of it is bold', () => {
   for (const [icy, hi, wind, snow] of [[0, 30, 10, 0], [60, 20, 50, 0], [30, 36, 30, 2], [5, 5, 5, 0.4]]) { const { lead } = brief(D(icy, hi, { '2026-12-29': day(20, 28) }, wind, snow), runs, u, t0 + 12 * H), bold = [...lead.matchAll(/<b>(.*?)<\/b>/g)].map((x) => x[1]).join(''); assert.doesNotMatch(lead, /\d/); assert.ok(bold.length > 8 && bold.length < 0.7 * lead.length, lead); }
 });
-test('it says what to wear for the cold and the wet', () => {
-  const wear = (...a) => brief(D(...a), runs, u, t0 + 12 * H).tiles.find((x) => x.k === 'What to wear');
-  assert.match(wear(5, 0, {}, 30).big, /Extra warm/); assert.match(wear(5, 33, {}, 30, 2).big, /waterproof/); assert.doesNotMatch(wear(5, 10, {}, 5).big, /waterproof/); assert.match(brief(D(5, 0, {}, 30), runs, u, t0 + 12 * H).lead, /dress extra warmly|full cold-weather|bundle up/);
+test('it says how cold it feels, and leaves what to wear to the reader', () => {
+  for (const [d, t, w, r] of [[5, 0, 30, 0], [5, 33, 30, 2], [5, -12, 40, 0], [5, 48, 5, 0]]) { const b = brief(D(d, t, {}, w, r), runs, u, t0 + 12 * H), all = [b.lead, ...b.tiles.flatMap((x) => [x.k, x.big, x.text])].join(' '); assert.doesNotMatch(all, /\b(wear|dress|jacket|gloves?|mittens|fleece|waterproof|windproof|goggle|sunscreen)\b/i, all); assert.match(b.lead, /It (feels|will feel)/); }
+  assert.match(brief(D(5, -12, {}, 40), runs, u, t0 + 12 * H).tiles[0].text, /Bare skin can freeze/);
 });

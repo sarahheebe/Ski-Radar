@@ -60,3 +60,7 @@ test('from one sky to another: the sun and the moon take the short way round', (
   const a = scene(M0 + 12 * H, { cloud: 0, snow: 0, rain: 0, wind: 5, dir: 270, top: 20 }), b = scene(M0 + 36 * H, { cloud: 1, snow: 2, rain: 0, wind: 30, dir: 90, top: 10 }), m = between(a, b, 0.5); assert.ok(Math.abs(m.uSun[0] - a.uSun[0]) < 3); assert.deepEqual(between(a, b, 0).uAir, a.uAir); assert.deepEqual(between(a, b, 1).uSunC, b.uSunC);
   assert.ok(scene(M0 + 12 * H, { cloud: 0.5, snow: 2, rain: 0, wind: 5, dir: 270, top: 20 }).uAir[0] > 0.98, 'snow falls from a closed sky');
 });
+test('light: dark at night, bright in the sun, flat under clouds and in snow', () => {
+  const L = (o) => wk.clear({ sun: 25, cloud: 5, flakes: 0, drops: 0, ...o }); assert.deepEqual(L({ sun: -20 }), { n: 0, word: 'Dark' }); assert.equal(L({}).word, 'Bright'); assert.equal(L({}).n, 1); assert.equal(L({ cloud: 100 }).word, 'Flat'); assert.ok(Math.abs(L({ cloud: 100 }).n - wk.FLAT) < 1e-9); assert.equal(L({ cloud: 30, flakes: 2 }).word, 'Flat'); assert.equal(L({ cloud: 70 }).word, 'Sun and clouds'); assert.equal(L({ sun: -3 }).word, 'Twilight'); assert.equal(L({ cloud: 50 }).word, 'Bright');
+  let was = 2; for (let c = 0; c <= 100; c += 5) { const n = L({ cloud: c }).n; assert.ok(n <= was); was = n; }
+});
