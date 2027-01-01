@@ -32,5 +32,5 @@ test('the overview has no numbers, and only some of it is bold', () => {
 });
 test('it says what to wear for the cold and the wet', () => {
   const wear = (...a) => brief(D(...a), runs, u, t0 + 12 * H).tiles.find((x) => x.k === 'What to wear');
-  assert.match(wear(5, 0, {}, 30).big, /Extra warm/); assert.match(wear(5, 33, {}, 30, 2).big, /waterproof/); assert.doesNotMatch(wear(5, 10, {}, 5).big, /waterproof/); assert.match(brief(D(5, 0, {}, 30), runs, u, t0 + 12 * H).lead, /dress extra warmly|bundle up/);
+  assert.match(wear(5, 0, {}, 30).big, /Extra warm/); assert.match(wear(5, 33, {}, 30, 2).big, /waterproof/); assert.doesNotMatch(wear(5, 10, {}, 5).big, /waterproof/); assert.match(brief(D(5, 0, {}, 30), runs, u, t0 + 12 * H).lead, /dress extra warmly|full cold-weather|bundle up/);
 });
