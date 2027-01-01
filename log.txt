@@ -1,0 +1,39 @@
+memory.json 200
+snow.json 200
+refresh 1814 ms 311200 chars {
+  resort: true,
+  satellite: true,
+  europe: true,
+  blend: true,
+  station: true,
+  stations: 11,
+  resumed: true,
+  days: 0
+} { h24: 6, h48: 6, d7: 6, base: 30, season: 70, words: null } {
+  base: { t: 32, w: 9, g: 11, d: 'SSW' },
+  mid: { t: 29, w: 9, g: 23, d: 'S' },
+  summit: { t: null, w: 27, g: 31, d: 'SSE' }
+} later 120
+hrrr 216 hours {
+  temperature_2m: 215,
+  relative_humidity_2m: 215,
+  precipitation: 215,
+  surface_pressure: 215,
+  cloud_cover: 215,
+  shortwave_radiation: 215,
+  wind_speed_10m: 215,
+  wind_direction_10m: 215
+}
+ecmwf 216 hours {
+  precipitation: 215,
+  shortwave_radiation: 215,
+  cloud_cover: 215,
+  temperature_2m: 215
+}
+nbm 216 hours {
+  precipitation: 215,
+  temperature_2m: 215,
+  dew_point_2m: 215,
+  wind_speed_10m: 215
+}
+exit 0
