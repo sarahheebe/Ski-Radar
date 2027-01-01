@@ -22,9 +22,9 @@ export function curve(P) {
 
 /** Puts the section into `host`. `X` is what the page lends it: the numbers, how to write them, and the pictures. */
 export function weatherPage(host, X) {
-  host.innerHTML = `<div class="zsky"><div class="zwords"><p class="zwhen"></p><h2 id="brieft"></h2><p class="zsay"></p></div><dl class="zalt"></dl></div><div class="zwarn"></div><div class="zwk" role="group" aria-label="Days"></div>
+  host.innerHTML = `<div class="zsky"><div class="zwords"><p class="zwhen"></p><h2 id="brieft"></h2><p class="zsay"></p></div><dl class="zalt"></dl></div><div class="zwk" role="group" aria-label="Days"></div>
 <div class="ztl"><div class="zcp zct"><b>Temperature</b></div><div class="zcp zcw"><b>Wind<span class="zxl"> at the summit</span></b></div><div class="zcp zcs"><b>Snowfall<span class="zxl"> up high</span></b></div><div class="zcp zcl"><b>Light</b></div><div class="zyax" aria-hidden="true"></div><div class="zroll"><div class="zlong"></div></div><div class="zneedle" aria-hidden="true"><i class="b"></i><i class="t"></i><i class="f"></i><i class="w"></i><i class="l"></i><span></span></div><div class="zknob" role="slider" tabindex="0" aria-label="Time"></div></div><dl class="zfx"></dl><p class="zupd"></p>`;
-  const $ = (q) => host.querySelector(q), E = { sky: $('.zsky'), when: $('.zwhen'), word: $('h2'), say: $('.zsay'), alt: $('.zalt'), warn: $('.zwarn'), wk: $('.zwk'), tl: $('.ztl'), cpt: $('.zct'), cpw: $('.zcw'), cps: $('.zcs'), cpl: $('.zcl'), yax: $('.zyax'), roll: $('.zroll'), long: $('.zlong'), needle: $('.zneedle'), knob: $('.zknob'), pill: $('.zneedle span'), dots: host.querySelectorAll('.zneedle i'), fx: $('.zfx'), upd: $('.zupd') };
+  const $ = (q) => host.querySelector(q), E = { sky: $('.zsky'), when: $('.zwhen'), word: $('h2'), say: $('.zsay'), alt: $('.zalt'), wk: $('.zwk'), tl: $('.ztl'), cpt: $('.zct'), cpw: $('.zcw'), cps: $('.zcs'), cpl: $('.zcl'), yax: $('.zyax'), roll: $('.zroll'), long: $('.zlong'), needle: $('.zneedle'), knob: $('.zknob'), pill: $('.zneedle span'), dots: host.querySelectorAll('.zneedle i'), fx: $('.zfx'), upd: $('.zupd') };
   let W = null, D = null, L = [], t = 0, live = true, day = -1, g = null, art = null, now0 = null, trip = 0, due = 0, gone = false, rising = false, drawn = '', told = '';
   const put = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; return true; } return false; }, C = () => X.unit() === 'C', deg = (f) => (C() ? (f - 32) / 1.8 : f), blow = (w) => (C() ? w * 1.609 : w), fall = (i) => (C() ? i * 2.54 : i);
   const write = { temp: X.temp, wind: X.wind, deep: X.deep, range: (a, b) => (C() ? `${Math.round(a * 2.54)}–${Math.round(b * 2.54)} cm` : `${a}–${b}″`), high: (m) => (C() ? `${(Math.round(m / 50) * 50).toLocaleString('en-US')} m` : `${(Math.round((m * 3.28084) / 100) * 100).toLocaleString('en-US')} ft`) };
@@ -72,8 +72,8 @@ export function weatherPage(host, X) {
   function strip() { E.wk.style.setProperty('--n', X.phone() ? L.length : DAYS); put(E.wk, L.map((d) => `<button data-d="${d.k}" aria-pressed="false" aria-label="${d.name}"><b><span class="zxl">${d.name}</span><span class="zxs">${d.short}</span></b>${X.svg(d.pic)}<span class="hi">${X.temp(d.hi)}</span><span class="lo">${X.temp(d.lo)}</span><small>${note(d)}</small></button>`).join('')); }
   const note = (d) => (d.rain > 1.5 && d.snow < 1 ? 'Rain' : d.snow >= 0.75 ? `${C() ? `${Math.round(d.snow * 2.54)} cm` : `${Math.round(d.snow)}″`}<span class="zxl"> snow</span>` : d.wind >= 40 ? `<span class="zxl">${X.wind(d.wind)} wind</span><span class="zxs">Windy</span>` : '');
   function show(x, moving = false) {
-    const v = wk.at(W, x), d = dayOf(x), big = X.storm(), inside = big?.level === 2 && x >= big.from - 1 * H && x <= big.to + H, c = inside ? { word: big.name } : wk.condition(v, wk.freshAt(W, x)), name = called(x);
-    E.when.textContent = name; if (E.word.textContent !== c.word) { E.word.textContent = c.word; E.word.classList.toggle('zlw', c.word.length > 15); } E.sky.classList.toggle('zgrave', inside);
+    const v = wk.at(W, x), d = dayOf(x), c = wk.condition(v, wk.freshAt(W, x)), name = called(x);
+    E.when.textContent = name; if (E.word.textContent !== c.word) { E.word.textContent = c.word; E.word.classList.toggle('zlw', c.word.length > 15); }
     const row = (n, f, like) => `<div><dt>${n}</dt><dd>${X.temp(f)}</dd><dd class="zsub">feels like ${X.temp(like)}</dd></div>`; put(E.alt, row('Summit', v.top, v.feel) + row('Middle', v.mid, v.feelMid) + row('Base', v.base, v.feelBase));
     put(E.cpt, `<b>${g?.view < 262 * g.k / 0.87 ? 'Temp' : 'Temperature'}</b><span><i class="b"></i>Base <em>${X.temp(v.base)}</em></span><span><i class="t"></i>${g?.view < 226 * g.k / 0.87 ? 'Top' : 'Summit'} <em>${X.temp(v.top)}</em></span><span><i class="f"></i>Feels<span class="zxl"> like</span> <em>${X.temp(v.feel)}</em></span>`); put(E.cpw, `<b>Wind<span class="zxl"> at the summit</span></b><span><em>${X.wind(v.wind)}</em> from the ${FROM[Math.round(v.dir / 45) % 8]}</span>`);
     put(E.cps, `<b>Snowfall<span class="zxl"> up high</span></b><span>${v.snow >= 0.03 ? `<em>${C() ? `${(v.snow * 2.54).toFixed(1)} cm` : `${v.snow < 0.1 ? 'under 0.1' : v.snow.toFixed(1)}″`}</em> an hour` : `<em>${v.rain >= 0.15 ? 'Rain' : 'None'}</em>`}</span>`);
@@ -120,7 +120,7 @@ export function weatherPage(host, X) {
 
   const api = {
     /** New numbers, another unit, or just a minute later. */
-    update() { D = X.data(); const now = X.now(); W = wk.week(D, now); if (!W.hours.length) return; L = wk.days(W); if (live || !t) t = W.now; t = clamp(t, W.hours[0].t, end()); day = -1; strip(); put(E.warn, X.warn()); put(E.upd, `Updated ${ice.clock(D.told ?? D.at, true)}`); if (build()) { if (g.p && !trip) { roll(t); } } rising = false; if (!trip) show(t); },
+    update() { D = X.data(); const now = X.now(); W = wk.week(D, now); if (!W.hours.length) return; L = wk.days(W); if (live || !t) t = W.now; t = clamp(t, W.hours[0].t, end()); day = -1; strip(); put(E.upd, `Updated ${ice.clock(D.told ?? D.at, true)}`); if (build()) { if (g.p && !trip) { roll(t); } } rising = false; if (!trip) show(t); },
     go, seek(x) { halt(); seek(x); }, time: () => t, mark: (k) => W.marks[k], close() { gone = true; clearInterval(tick); ro.disconnect(); cancelAnimationFrame(trip); cancelAnimationFrame(due); art?.api.rest(true); },
   };
   api.update();
