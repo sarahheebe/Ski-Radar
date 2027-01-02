@@ -50,8 +50,8 @@ export function closures({ D, runs, lifts, u, now = Date.now() }) {
   }
   /** What is closed today though it is nearly always open: lifts that were to run but are on hold, and whatever was open day after day so far. Those with one reason stand together. */
   function rare() {
-    const U = D.up?.usual, by = new Map(), add = (name, x, ref) => { if (!x || x.tag === 'done for the day') return; const k = `${ref.l ? 'lift' : 'run'}|${x.held}|${x.lift ? 'by its lift' : x.why}`; if (!by.has(k)) by.set(k, { ...x, names: [] }); by.get(k).names.push({ name, ...ref }); };
-    for (const l of lifts) if (D.lifts?.[l.k]?.s === 4 || U?.l.includes(l.k)) add(l.n, lift(l), { l: l.k }); for (const r of runs) if (U?.r[r.idx] === '1') add(r.name, run(r), { r: r.idx }); return [...by.values()];
+    const U = D.up?.usual, by = new Map(), them = (t) => t.replace(/\b(check|groom|snow on) it\b/g, '$1 them').replace('resting the run ', 'resting the runs ').replace('so it likely isn’t', 'so they likely aren’t'), add = (name, x, ref) => { if (!x || x.tag === 'done for the day') return; const k = `${ref.l ? 'lift' : 'run'}|${x.held}|${x.lift ? 'by its lift' : x.why}`; if (!by.has(k)) by.set(k, { ...x, names: [] }); by.get(k).names.push({ name, ...ref }); };
+    for (const l of lifts) if (D.lifts?.[l.k]?.s === 4 || U?.l.includes(l.k)) add(l.n, lift(l), { l: l.k }); for (const r of runs) if (U?.r[r.idx] === '1') add(r.name, run(r), { r: r.idx }); return [...by.values()].map((x) => (x.names.length > 1 && x.names[0].r != null ? { ...x, why: them(x.why) } : x));
   }
   return { run, lift, rare };
 }

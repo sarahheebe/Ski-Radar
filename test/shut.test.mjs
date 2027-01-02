@@ -17,9 +17,9 @@ test('last open in plain words', () => { const f = '2026-12-29'; assert.equal(la
 
 const R = readRuns(JSON.parse(fs.readFileSync('public/data/runs.json'))), P = JSON.parse(fs.readFileSync('public/data/places.json')), u = { wind: (w) => `${Math.round(w)} mph`, deep: (n) => `${n}″` };
 /** A day at the resort: `wind` by the hour, lifts by name, everything else open. */
-function at({ wind = () => 10, lifts = {}, shut = [], snow = {}, making = [], gust = 12 }) {
+function at({ wind = () => 10, lifts = {}, shut = [], snow = {}, making = [], gust = 12, usual = ['nabob'], before = 0 }) {
   const n = 61, row = (f) => Array.from({ length: n }, (_, i) => f(i)), t0 = now - 2 * H, D = { t0, n, wx: { base: row(() => 25), top: row(() => 15), wind: row(wind), dir: row(() => 200), cloud: row(() => 50), snow: row(() => 0), rain: row(() => 0) }, here: { summit: { t: 15, w: wind(2), g: gust } }, snow: { h24: 0, h48: 0, base: 60, ...snow }, lifts: Object.fromEntries(P.lifts.map((l) => [l.k, { n: l.n, s: lifts[l.k] ?? 1, h: [[480, 960]] }])) };
-  D.status = R.map((r) => (shut.includes(r.id) ? 0 : 1)); D.runs = R.map((r, i) => `${D.status[i]}0${making.includes(r.id) ? 1 : 0}`); D.up = { r: R.map((r) => (shut.includes(r.id) ? 0 : now)), l: { sultanexpress: now - H }, from: ['2026-12-29', '2026-12-29'], usual: { r: R.map((r) => (r.id === 'nabob' ? 1 : 0)).join(''), l: [] } }; return closures({ D, runs: R, lifts: P.lifts, u, now });
+  D.status = R.map((r) => (shut.includes(r.id) ? 0 : 1)); D.runs = R.map((r, i) => `${D.status[i]}0${making.includes(r.id) ? 1 : 0}`); D.up = { r: R.map((r) => (shut.includes(r.id) ? before : now)), l: { sultanexpress: now - H }, from: ['2026-12-29', '2026-12-29'], usual: { r: R.map((r) => (usual.includes(r.id) ? 1 : 0)).join(''), l: [] } }; return closures({ D, runs: R, lifts: P.lifts, u, now });
 }
 const L = (k) => P.lifts.find((l) => l.k === k), run = (id) => R.find((r) => r.id === id);
 test('a lift on hold: wind when it blows, and it waits for the hour it should ease', () => {
@@ -31,3 +31,7 @@ test('a closed run: its lift, the snow guns, or too little snow', () => {
   const hail = R.filter((r) => r.area === 'Hail Peak').map((r) => r.id); assert.match(at({ shut: hail, lifts: { hailpeakexpress: 0 } }).run(run('hill-yeah-upper')).why, /^Hail Peak Express, the lift that leads to it, is closed/); assert.match(at({ shut: ['dart'], making: ['dart'] }).run(run('dart')).why, /making snow/); assert.match(at({ shut: ['kebob'] }).run(run('kebob')).why, /stumps/); assert.match(at({ shut: ['kebob'] }).run(run('kebob')).next, /^Probably not this week/); assert.equal(at({}).run(run('kebob')), null);
 });
 test('the brief names only what is rarely closed', () => { const l = at({ shut: ['nabob', 'kebob'], lifts: { sultanexpress: 4, mayflower: 0 } }).rare(); assert.deepEqual(l.flatMap((x) => x.names.map((n) => n.name)).sort(), ['Nabob', 'Sultan Express']); assert.deepEqual(at({}).rare(), []); });
+test('several runs closed for one reason are spoken of together', () => {
+  const ask = (ids) => at({ snow: { h24: 18, h48: 20 }, shut: ids, usual: ids, before: now - 20 * H }).rare(), one = ask(['nabob']), two = ask(['nabob', 'birdseye']);
+  assert.equal(one.length, 1); assert.match(one[0].why, /crews have to check (and groom )?it first/); assert.equal(two.length, 1); assert.equal(two[0].names.length, 2); assert.match(two[0].why, /crews have to check (and groom )?them first/); assert.doesNotMatch(two[0].why, /\bit\b/);
+});

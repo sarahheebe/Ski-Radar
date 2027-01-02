@@ -24,7 +24,7 @@ export const kindOf = (s) => (s.t === 'peak' ? 'Peak' : KINDS.find((k) => k[0] =
 /** Food: what a meal for one costs there, and how people dress. */
 export const PRICE = ['', 'Under $20', '$20 to $30', '$31 to $50', 'Over $50'], /* where the price is judged by what is served */ ABOUT = ['', 'Likely under $20', 'About $20 to $30', 'About $30 to $50', 'Likely over $50'], DRESS = ['Ski clothes', 'Casual', 'Smart casual', 'Business casual'];
 /** Four dollar signs, with as many of them lit as the place costs. */
-export const signs = (m) => `<b class="usd" role="img" aria-label="${PRICE[m]}">${[1, 2, 3, 4].map((k) => `<i${k <= m ? ' class="on"' : ''} style="--i:${k}">$</i>`).join('')}</b>`;
+export const signs = (m, judged) => `<b class="usd" role="img" aria-label="${(judged ? ABOUT : PRICE)[m]}">${[1, 2, 3, 4].map((k) => `<i${k <= m ? ' class="on"' : ''} style="--i:${k}">$</i>`).join('')}</b>`;
 /** Whether a place passes the filters for food: open now, some prices, some ways to dress. */
 export const suits = (s, f, t) => s.t !== 'eat' || ((!f.now || !!openAt(s, t)?.open) && (!f.m.size || f.m.has(s.m)) && (!f.u.size || f.u.has(Math.min(s.d, 2))));
 
