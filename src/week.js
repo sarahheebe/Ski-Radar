@@ -1,21 +1,21 @@
 // The week ahead for the Weather section: the hours put in one row, what each day is like in a few words, and the handful of facts that decide a ski day.
-import * as ice from './ice.js'; import * as day from './day.js'; import { chill, hourAt } from './brief.js'; import { sunAt, moonAt, riseSet } from '../lib/model/sun.js';
+import * as ice from './ice.js'; import * as day from './day.js'; import { chill, hourAt, likely } from './brief.js'; import { sunAt, moonAt, riseSet } from '../lib/model/sun.js';
 const H = 3600e3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0), sum = (a) => a.reduce((s, v) => s + v, 0), cap = (t) => t[0].toUpperCase() + t.slice(1), low = (t) => t[0].toLowerCase() + t.slice(1);
 const NAME = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'long' }), BRIEF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'short' });
 /** Heights of the three thermometers, in metres: Snow Park, Silver Lake, and the top of Bald Mountain. */
 export const BASE = 2235, MID = 2469, TOP = 2849;
-/** How much of the summit's wind usually reaches the middle and the base (from two dozen of the resort's own readings). */
-const SHELTER = { base: 0.12, mid: 0.4 };
+/** How much of the summit's wind usually reaches the middle and the base (from two winters of the resort's own readings). */
+const SHELTER = { base: 0.14, mid: 0.28 };
 
 /** Seven days from last midnight on, hour by hour, tied to what the thermometers and the wind gauge say right now. */
 export function week(D, now = Date.now()) {
   const from = day.midnight(now), first = Math.ceil((now - 7 * H) / H) * H, marks = Array.from({ length: 8 }, (_, k) => day.dayAt(now, k)), E = D.early, back = E?.base.length ?? 0, all = [];
-  const row = (h) => { const i = Math.round((h - D.t0) / H); if (i < 0) { const k = back + i, W = E; if (!W || k < 0) return null; return { t: h, base: W.base[k], top: W.top[k], mid: W.mid?.[k], wind: W.wind[k], dir: W.dir[k], cloud: W.cloud[k], mm: W.snow[k], rain: W.rain[k], rh: W.rh?.[k] ?? null, snow: hourAt({ ...D, t0: D.t0 - back * H, n: back, wx: W, later: null }, k).snow }; }
-    const far = i >= D.n, W = far ? D.later : D.wx, k = far ? i - D.n : i; if (!W || k >= W.base.length) return null; const x = hourAt(D, i); return { t: h, base: x.base, top: x.top, mid: W.mid?.[k], wind: x.wind, dir: x.dir, cloud: x.cloud, mm: W.snow[k], rain: x.rain, rh: W.rh?.[k] ?? null, snow: x.snow }; };
+  const row = (h) => { const i = Math.round((h - D.t0) / H); if (i < 0) { const k = back + i, W = E; if (!W || k < 0) return null; return { t: h, base: W.base[k], top: W.top[k], mid: W.mid?.[k], wind: W.wind[k], gust: W.gust?.[k] ?? null, dir: W.dir[k], cloud: W.cloud[k], mm: W.snow[k], rain: W.rain[k], rh: W.rh?.[k] ?? null, snow: hourAt({ ...D, t0: D.t0 - back * H, n: back, wx: W, later: null }, k).snow }; }
+    const far = i >= D.n, W = far ? D.later : D.wx, k = far ? i - D.n : i; if (!W || k >= W.base.length) return null; const x = hourAt(D, i); return { t: h, base: x.base, top: x.top, mid: W.mid?.[k], wind: x.wind, gust: W.gust?.[k] ?? null, dir: x.dir, cloud: x.cloud, mm: W.snow[k], rain: x.rain, rh: W.rh?.[k] ?? null, snow: x.snow }; };
   for (let t = Math.min(from, first); t <= marks[7]; t += H) { const r = row(t); if (r) { r.mid ??= r.base + (r.top - r.base) * ((MID - BASE) / (TOP - BASE)); all.push(r); } }
   // the gauges win for now, and what they say more or less than the forecast wears off over a few hours
-  const live = D.here && now - (D.told ?? D.at) < 3 * H, at0 = all.length ? near(all, now) : null, off = { base: 0, mid: 0, top: 0, wind: 0 }; if (live && at0) for (const [k, v, most] of [['base', D.here.base?.t, 12], ['mid', D.here.mid?.t, 12], ['top', D.here.summit?.t, 12], ['wind', D.here.summit?.w, 25]]) if (v != null && Math.abs(v - at0[k]) <= most) off[k] = v - at0[k];
-  for (const r of all) { const f = Math.exp(-Math.abs(r.t - now) / (2.2 * H)); for (const k in off) r[k] += off[k] * f; r.wind = Math.max(0, r.wind); r.feel = chill(r.top, r.wind); }
+  const live = D.here && now - (D.told ?? D.at) < 3 * H, at0 = all.length ? near(all, now) : null, off = { base: 0, mid: 0, top: 0, wind: 0, gust: 0 }; if (live && at0) for (const [k, v, most] of [['base', D.here.base?.t, 12], ['mid', D.here.mid?.t, 12], ['top', D.here.summit?.t, 12], ['wind', D.here.summit?.w, 25], ['gust', D.here.summit?.g, 35]]) if (v != null && at0[k] != null && Math.abs(v - at0[k]) <= most) off[k] = v - at0[k];
+  for (const r of all) { const f = Math.exp(-Math.abs(r.t - now) / (2.2 * H)); for (const k in off) if (r[k] != null) r[k] += off[k] * f; r.wind = Math.max(0, r.wind); if (r.gust != null) r.gust = Math.max(r.wind, r.gust); r.feel = chill(r.top, r.wind); }
   return { now, D, from, first: all[0]?.t ?? from, marks, hours: all, live };
 }
 function near(l, t) { let b = l[0]; for (const r of l) if (Math.abs(r.t - t) < Math.abs(b.t - t)) b = r; return b; }
@@ -32,7 +32,7 @@ export function at(W, t) {
   for (const k of ['base', 'mid', 'top', 'feel', 'wind', 'cloud']) o[k] = a[k] + (b[k] - a[k]) * f;
   // what falls is counted by the hour: each number is the sum of the hour before it. `flakes` and `drops` are the same, gliding from one hour to the next
   for (const k of ['mm', 'rain', 'snow']) o[k] = b[k]; { const p = clamp((t + H / 2 - l[0].t) / H, 0, l.length - 1), j = Math.min(l.length - 2, Math.floor(p)), g = p - j; o.flakes = l[j].mm + (l[j + 1].mm - l[j].mm) * g; o.drops = l[j].rain + (l[j + 1].rain - l[j].rain) * g; }
-  o.rh = a.rh == null ? null : a.rh + ((b.rh ?? a.rh) - a.rh) * f; o.dir = (a.dir + turn * f + 360) % 360;
+  for (const k of ['rh', 'gust']) o[k] = a[k] == null ? null : a[k] + ((b[k] ?? a[k]) - a[k]) * f; o.dir = (a.dir + turn * f + 360) % 360;
   // what the middle and the base feel like: their own gauges right now, the usual share of the summit's wind otherwise
   const h = W.D.here, c = W.live ? Math.exp(-Math.abs(t - W.now) / (2.2 * H)) : 0, blow = (k, s) => { const usual = o.wind * s, m = h?.[k]?.w; return m == null ? usual : usual + (m - usual) * c; }; o.windMid = blow('mid', SHELTER.mid); o.windBase = blow('base', SHELTER.base); o.feelMid = chill(o.mid, o.windMid); o.feelBase = chill(o.base, o.windBase);
   const s = sunAt(t); o.sun = s.el; o.night = s.el < -0.833; return o;
@@ -84,7 +84,7 @@ function lifts(W, d) { const s = day.span(W.D.lifts, d.noon); return s && s.last
 /** How good an hour is to be out in, 0 to 100, by the weather alone. */
 export function ease(r) { return 100 - clamp((14 - r.feel) * 1.3, 0, 45) - clamp((r.base - 41) * 1.4, 0, 20) - clamp((r.wind - 16) * 1.05, 0, 45) - (r.wind >= 42 ? 12 : 0) - clamp((r.cloud - 35) * 0.28, 0, 18) - clamp(r.mm * 7, 0, 16) - clamp(r.rain * 30, 0, 45); }
 /** Roughly how much snow, in words. */
-const guess = (n, u) => (n < 0.25 ? '' : n < 0.75 ? 'a dusting' : n < 1.5 ? `about ${u.deep(1)}` : u.range(Math.max(1, Math.round(n * 0.6)), Math.max(2, Math.round(n * 1.35))));
+const guess = (n, u, ahead = 0) => { const [p, q] = likely(n, ahead); return n < 0.25 ? '' : n < 0.75 ? 'a dusting' : n < 1.3 ? `about ${u.deep(1)}` : u.range(Math.max(1, Math.round(p)), Math.max(2, Math.round(q))); };
 /** What matters once the lifts have closed: the night, and what it leaves for the morning. */
 function tonight(W, d, u) {
   const tom = { noon: day.dayAt(d.noon, 1) + 12 * H, a: day.dayAt(d.noon, 1) }, [o] = lifts(W, tom), N = W.hours.filter((r) => r.t > W.now - 0.6 * H && r.t <= o + 0.5 * H), t = (x) => ice.clock(x); if (N.length < 3) return []; const out = [], h24 = W.D.snow?.h24 ?? 0;
@@ -114,7 +114,7 @@ export function facts(W, d, u) {
   // ---- how high the thaw reaches
   const warm = Q.reduce((a, r) => (r.base + r.top > a.base + a.top ? r : a)), z = line(warm); out.push({ k: 'Freezing level', v: z <= BASE - 60 ? 'Below the base' : z >= TOP ? 'Above the summit' : u.high(z), t: z <= BASE - 60 ? 'The snow stays cold on every run' : z >= TOP ? `Every run thaws around ${t(warm.t)}` : `Around ${t(warm.t)}. Softer snow below it` });
   // ---- new snow: since the lifts closed the day before, and during the day
-  const shut = d.k ? lifts(W, { noon: day.dayAt(d.noon, -1) + 12 * H, a: day.dayAt(d.noon, -1) })[1] : 0, H24 = W.D.snow?.h24 ?? 0, fell = (a, b) => sum(W.hours.filter((r) => r.t > a && r.t <= b).map((r) => r.snow)), night = d.k ? fell(shut, o) : 0, more = fell(d.k ? o : W.now, d.b), deep = W.D.snow?.base, ground = deep ? `${u.deep(deep)} on the ground at the base` : '', some = (n) => guess(n, u);
+  const shut = d.k ? lifts(W, { noon: day.dayAt(d.noon, -1) + 12 * H, a: day.dayAt(d.noon, -1) })[1] : 0, H24 = W.D.snow?.h24 ?? 0, fell = (a, b) => sum(W.hours.filter((r) => r.t > a && r.t <= b).map((r) => r.snow)), night = d.k ? fell(shut, o) : 0, more = fell(d.k ? o : W.now, d.b), deep = W.D.snow?.base, ground = deep ? `${u.deep(deep)} on the ground at the base` : '', some = (n) => guess(n, u, d.k);
   if (!d.k) out.push({ k: 'New snow', v: H24 > 0 ? u.deep(H24) : some(more) ? cap(some(more)) : 'None', t: H24 > 0 ? `In the last day${some(more) ? `, and ${some(more)} more today` : ''}` : some(more) ? 'Before midnight' : ground || 'None on the way today', g: ground }); else if (more >= 0.75 && more > night) out.push({ k: 'New snow', v: cap(some(more)), t: some(night) ? `During the day, after ${some(night)} overnight` : 'During the day' }); else out.push({ k: 'New snow', v: some(night) ? cap(some(night)) : some(more) ? cap(some(more)) : 'None', t: some(night) ? `Overnight${some(more) ? `, then ${some(more)} more` : ''}` : some(more) ? 'During the day' : 'None on the way' });
   // ---- the sun
   const s = riseSet(d.noon), gold = golden(d.noon), m = moonAt(d.a + 21 * H); out.push({ k: 'Sunset', v: ice.clock(s.set, true), t: `Golden light from ${ice.clock(gold, true)}${m.lit > 0.965 ? ', then a full moon' : ''}. Sunrise at ${ice.clock(s.rise, true)}` });

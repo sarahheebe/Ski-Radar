@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert'; import { brief, rate } from '../src/brief.js'; import { open } from '../src/ice.js';
+import test from 'node:test'; import assert from 'node:assert'; import { brief, rate, hourAt, likely } from '../src/brief.js'; import { open } from '../src/ice.js';
 const H = 3600e3, t0 = Date.UTC(2026, 11, 30, 2), n = 61, N = 40, c = (v) => String.fromCharCode(35 + v), runs = Array.from({ length: N }, (_, i) => ({ idx: i, first: i, count: 1, name: `Run ${i}`, area: 'Bald Mountain', diff: i % 4, len: 900 }));
 const u = { temp: (f) => `${f}°`, deep: (d) => `${d}″`, wind: (w) => `${w} mph`, wet: (d) => `${d}` }, line = (v) => c(v).repeat(N);
 const day = (icy, hi) => ({ i: [line(icy), line(icy)], s: [line(0), line(0)], t: [hi - 8, hi, hi - 18, hi - 10], w: 20, sn: 0, o: N, g: 9 });
@@ -33,4 +33,8 @@ test('the overview has no numbers, and only some of it is bold', () => {
 test('it says how cold it feels, and leaves what to wear to the reader', () => {
   for (const [d, t, w, r] of [[5, 0, 30, 0], [5, 33, 30, 2], [5, -12, 40, 0], [5, 48, 5, 0]]) { const b = brief(D(d, t, {}, w, r), runs, u, t0 + 12 * H), all = [b.lead, ...b.tiles.flatMap((x) => [x.k, x.big, x.text])].join(' '); assert.doesNotMatch(all, /\b(wear|dress|jacket|gloves?|mittens|fleece|waterproof|windproof|goggle|sunscreen)\b/i, all); assert.match(b.lead, /It (feels|will feel)/); }
   assert.match(brief(D(5, -12, {}, 40), runs, u, t0 + 12 * H).tiles[0].text, /Bare skin can freeze/);
+});
+test('new snow: light in the cold, heavy near freezing, and the range widens with the days', () => {
+  const at = (base, top) => hourAt({ t0, n: 1, wx: { base: [base], top: [top], wind: [0], dir: [0], cloud: [90], snow: [25.4], rain: [0] } }, 0).snow; assert.ok(at(36, 30) > 9 && at(36, 30) < 13.5, `${at(36, 30)} near freezing`); assert.ok(at(14, 4) > 19 && at(14, 4) <= 21, `${at(14, 4)} in the cold`); assert.ok(at(40, 38) < 7, `${at(40, 38)} when it falls wet`);
+  const [a, b] = likely(10), [p, q] = likely(10, 5); assert.ok(a < 10 && b > 10 && p < a && q > b && p > 3);
 });

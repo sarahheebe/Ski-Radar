@@ -76,3 +76,16 @@ test('snowfall is the mean of the three forecasts, and the last storm does not c
   const three = buildWeather({ hrrr: W(1), nbm: W(2), ecmwf: W(3), now }); assert.ok(Math.abs(falls(three, 110) - 2) < 0.01);
   const low = new Map(Array.from({ length: 100 }, (_, k) => [T0 + k * H, k * 1.4])), scaled = buildWeather({ hrrr: W(1), nbm: W(2), ecmwf: W(3), precip: low, now }); assert.ok(falls(scaled, 90) < 1.6); assert.ok(Math.abs(falls(scaled, 110) - 2) < 0.01);
 });
+
+test('frozen snow is harder in deep cold, and soft snow is not', () => {
+  const care = () => ({ groom: 0, make: 0, ski: 0, pack: true }), run = (cold, warm = 5) => { const wx = buildWeather({ hrrr: sky(T0, 72, { t: (x, i) => (i >= 9 && i < 17 ? warm : i < 9 ? -8 : cold) }), now: T0 + 60 * H }); return simulate(south, wx, care).ice[30]; };
+  assert.ok(run(-16) > run(-5) + 0.01, `${run(-16)} at -16 C, ${run(-5)} at -5 C`); assert.ok(run(-16, -8) < 0.15);
+});
+test('wind on the summit: both forecasts count, gusts are stronger, and the shelter of the base stays', () => {
+  const part = (u, more = {}) => sky(T0, 48).map((p) => ({ hourly: { ...p.hourly, wind_speed_10m: p.hourly.time.map(() => u), dew_point_2m: p.hourly.time.map(() => -9), ...more } })), at = (h, n) => buildWeather({ hrrr: part(h), nbm: part(n), ecmwf: part(0), now: T0 + 40 * H }), calm = at(3, 3), blowy = at(3, 9), both = at(9, 9), o = {};
+  assert.ok(Math.abs(both.wind(20) - (1.4 * 9 + 0.6 * 9 - 1.4)) < 0.01); assert.ok(calm.wind(20) < blowy.wind(20) && blowy.wind(20) < both.wind(20)); assert.ok(both.gusts(20) > both.wind(20) * 1.15 && both.gusts(20) < both.wind(20) * 1.4); assert.ok(both.spot(2235, 0, 0.1, o, 20).u < 0.35 * both.wind(20));
+});
+test('what the forecasts usually miss is put right only where all three are there', () => {
+  const o = {}, t = (wx, z, i) => wx.spot(z, 0, 0.3, o, i).ta, add = (p) => p.map((q) => ({ hourly: { ...q.hourly, dew_point_2m: q.hourly.time.map(() => -9) } })), A = sky(T0, 72), all = buildWeather({ hrrr: A, nbm: add(A), ecmwf: A, now: T0 + 2 * H }), two = buildWeather({ hrrr: A, nbm: add(A), now: T0 + 2 * H }), i = 29; /* 5 AM of a clear night */
+  assert.ok(t(all, 2849, i) - t(all, 2235, i) > t(two, 2849, i) - t(two, 2235, i) + 0.8, 'clear nights: the slopes stay milder than the valley'); for (const z of [2000, 2235, 2500, 2849]) assert.ok(Math.abs(t(all, z, i) - t(two, z, i)) < 3.2);
+});
