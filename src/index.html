@@ -20,13 +20,13 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/publicsans.woff2" as="font" type="font/woff2" crossorigin>
 <!--HEAD-->
-<script>try{var t=localStorage.getItem('sr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>(function(d){var t;try{t=localStorage.getItem('sr-theme')}catch(e){}if(t==='light'||t==='dark')d.theme=t;d.look=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})(document.documentElement.dataset)</script>
 </head>
 <body data-tab="runs" class="loading">
 <div class="edge" aria-hidden="true"></div>
 <main id="stage" class="stage"><canvas id="map" tabindex="0" aria-label="3D map of Deer Valley. Every run on it is also in the list."></canvas><div id="flat" hidden></div></main>
-<div id="wait" class="wait" role="status" aria-label="Building the mountain"><canvas id="fog" class="fog" aria-hidden="true"></canvas><canvas id="dust" class="dust" aria-hidden="true"></canvas></div>
-<script>(function(){var c=document.getElementById('dust'),f=document.getElementById('fog');try{if(/Version\/16\.4|X11.*Safari\/605/.test(navigator.userAgent))throw 0;var d=document.documentElement,t=d.dataset.theme,m=function(q){return matchMedia(q).matches},w=new Worker('__DUST__'),o=c.transferControlToOffscreen(),b=innerWidth<700?320:460,g=f.transferControlToOffscreen(),z=Math.max(4,innerWidth/300),y=t?t==='dark':m('(prefers-color-scheme: dark)');w.postMessage({canvas:o,fog:g,fw:Math.ceil(innerWidth/z),fh:Math.ceil(innerHeight/z),page:y?[11,19,34]:[188,207,237],w:innerWidth,h:innerHeight,b:b,x:innerWidth/2,y:innerHeight*.47,k:Math.min(2,devicePixelRatio||1),dark:y,still:m('(prefers-reduced-motion: reduce)')},[o,g]);window.__dust=w;document.getElementById('wait').classList.add('mist')}catch(e){c.remove();f.remove()}})()</script>
+<div id="wait" class="wait" role="status" aria-label="Building the mountain"><canvas id="dust" aria-hidden="true"></canvas></div>
+<script>(function(){var c=document.getElementById('dust'),p=document.getElementById('wait');try{if(/Version\/16\.4|X11.*Safari\/605/.test(navigator.userAgent))throw 0;var w=new Worker('__DUST__'),o=c.transferControlToOffscreen();w.postMessage({canvas:o,w:p.clientWidth,h:p.clientHeight,k:Math.min(2.25,devicePixelRatio||1),dark:document.documentElement.dataset.look==='dark',still:matchMedia('(prefers-reduced-motion: reduce)').matches},[o]);addEventListener('resize',function(){w.postMessage({w:p.clientWidth,h:p.clientHeight})});window.__dust=w;p.classList.add('mist')}catch(e){c.remove()}})()</script>
 
 <aside id="side" class="glass side" aria-label="Runs, lifts, places, and directions">
   <div class="grab" id="grab" aria-hidden="true"><i></i></div>
@@ -42,6 +42,7 @@
     <div id="tabbar" class="tabbar"><div class="tabs" role="tablist" aria-label="Look for"><button role="tab" data-tab="runs" aria-selected="true" aria-controls="list">Runs</button><button role="tab" data-tab="lifts" aria-selected="false" aria-controls="list">Lifts</button><button role="tab" data-tab="spots" aria-selected="false" aria-controls="list">Places</button><button role="tab" data-tab="go" aria-selected="false" aria-controls="trip">Directions</button></div><button class="ic" id="seek" aria-label="Search" aria-expanded="false" aria-controls="q"><svg><use href="#i-search"/></svg></button></div>
     <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a run" aria-label="Find a run" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
     <div id="kinds" class="kinds" role="group" aria-label="Kinds of places"></div>
+    <div id="foods" class="foods" role="group" aria-label="Filter food"><div></div></div>
     <div class="way" id="way">
       <div class="legs" id="legs">
         <div class="leg"><i class="pin">A</i><input id="from" type="text" placeholder="From" aria-label="From" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="clr" data-clear="from" aria-label="Clear the start"><svg><use href="#i-close"/></svg></button></div>

@@ -43,8 +43,8 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
   const inward = (i, p, k = 1) => { const e = (words.size(i.text, i.kind).tw / 2) * k + 9, a = cam.now.l + e, b = cam.size[0] - cam.now.r - e; return a < b ? clamp(p[0], a, b) - p[0] : 0; };
 
   /** Which badges there are at this distance. Only the distance and the chosen kinds matter, not where the view points. */
-  const G = { key: '', steps: [], gap: 0, n: -1 }; function gather(kinds) {
-    const key = kinds ? [...kinds].sort().join() : ''; if (key !== G.key) { G.key = key; G.n = -1; for (const i of dots) i.live = !!kinds?.has(i.badge); G.steps = ladder(dots.filter((i) => i.live), (i) => face(i.badge)); } if (!G.steps.length) return;
+  const G = { key: '', steps: [], gap: 0, n: -1 }; function gather(kinds, few) {
+    const key = kinds ? [...kinds].sort().join() + (few ? `|${[...few].join()}` : '') : ''; if (key !== G.key) { G.key = key; G.n = -1; for (const i of dots) i.live = !!kinds?.has(i.badge) && (!few || few.has(i.id)); G.steps = ladder(dots.filter((i) => i.live), (i) => face(i.badge)); } if (!G.steps.length) return;
     const need = ((touch ? 40 : 34) * (1 + 1.3 * smooth(60, 82, cam.pitch))) / scale(cam.c.d);   /* seen from the side the ground is squeezed, so neighbours share sooner */
     if (need > G.gap * 1.06 || need < G.gap / 1.06) G.gap = need; else if (G.n >= 0) return; const { n: k, by } = groups(G.steps, G.gap); if (k === G.n) return; G.n = k; const size = new Map(); for (const l of by.values()) size.set(l, (size.get(l) ?? 0) + 1);
     for (const { s: i } of G.steps) { const l = by.get(i); i.main = l === i; if (!i.main) { i.from = l.p; i.lead = l; } if (i.a < 0.03) i.out = i.main ? 1 : 0; const z = size.get(i) ?? 1; if (z !== i.size && i.main && i.a > 0.5) i.bump = 1; i.size = z; }
@@ -52,7 +52,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
 
   const SEATS = [0, 1, 2, 3, 4]; let again = false;
   /** Decides which names show, and where. Runs a few times a second while the view moves; what is there already keeps its seat while it can. */
-  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null, holes = [], resting = true }) {
+  function choose({ sel, hov, shown, open, all, lift = -1, hovLift = -1, area = null, quiet = false, kinds = null, few = null, spot = null, hovSpot = null, way = null, liftsFirst = false, him = null, holes = [], resting = true }) {
     const [w, h] = cam.size, d = cam.c.d, e = cam.eye, L = []; gw = Math.ceil(w / CELL); gh = Math.ceil(h / CELL); if (grid.length !== gw * gh) grid = new Uint8Array(gw * gh); else grid.fill(0); again = false; rests = resting; for (const [a, b, c, z] of holes) free((a + c) / 2, (b + z) / 2, c - a - 2, z - b - 2, 0, 2);   /* buttons and panels on the map keep their space */
     for (const i of pins) if (!i.off) { const p = cam.project(i.p), t = p && words.pin(i.badge, i.long ? i.text : ''); if (t) free(p[0] + t.cx, p[1] - 13, t.w - 4, t.h - 4, 0, true); }   /* so do the two ends of a way */
     for (const i of flat) { i.want = false; i.hot = !quiet && !!i.id && (i.id === hovSpot || i.id === spot); if (!quiet && !(i.id && way?.ends?.has(i.id)) && !(i.kind === 'peak' && d < 1200 && !i.hot) && !(i.kind === 'lodge' && (way || kinds?.has('lodge')))) L.push([i.kind === 'lodge' ? -1e6 : all ? 1e6 : -1e5, i]); }
@@ -76,7 +76,7 @@ export function createNames({ gl, prog, runs, places, lifts, W, cam, spots = [],
     }
     for (const i of flat) i.dim = i.want && over.some((r) => under1(i, r, i.dim ? 5 : 0)); for (const i of line) i.dim = i.want && !i.hot && over.some((r) => under1(i, r, i.dim ? 5 : 0)); for (const i of flat) i.on = i.want; for (const i of line) i.on = i.want;
     // places: the badges stay where they are; a name goes beside one only where it covers nothing
-    gather(quiet || all || way ? null : kinds); const B = [], T = []; for (const i of dots) { const was = i.hot; i.over = i.id === hovSpot; i.kept = i.id === spot; i.hot = !quiet && (i.over || i.kept); if (i.hot && !was) i.roll = 0; }
+    gather(quiet || all || way ? null : kinds, few); const B = [], T = []; for (const i of dots) { const was = i.hot; i.over = i.id === hovSpot; i.kept = i.id === spot; i.hot = !quiet && (i.over || i.kept); if (i.hot && !was) i.roll = 0; }
     for (const { s: i } of G.steps) if (i.main) { const p = cam.project(i.p); if (p) B.push([p[0], p[1], i]); }
     for (const i of flat) { const p = i.on && cam.project(i.p); if (!p) { i.clear = 0; continue; } const t = words.size(i.text, i.kind), x = p[0] + inward(i, p), x0 = x - t.tw / 2 - 15, x1 = x + t.tw / 2 + 15, near = B.filter((q) => q[0] > x0 && q[0] < x1); let up = 0; for (let k = 0; k < 4; k++) for (const q of near) { const y = p[1] - i.dy - up; if (Math.abs(q[1] - 2 - y) < (up || i.clear ? 23 : 18)) up += y - (q[1] - 2) + 22; } i.clear = up > 0 && up < 46 ? up : 0; }
     for (const i of line) if (i.on && !i.dim && !i.hot && B.length) i.dim = B.some((q) => under1(i, [q[0] - 10, q[1] - 10, q[0] + 10, q[1] + 10], i.a < 0.5 ? 4 : -3));

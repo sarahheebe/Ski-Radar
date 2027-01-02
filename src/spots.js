@@ -21,16 +21,23 @@ export const KINDS = [['lodge', 'Lodge', 'Lodges'], ['eat', 'Food', 'Food'], ['s
 export const peakId = (n) => `peak-${n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, peaksOf = (l) => l.map(([n, x, y]) => ({ i: peakId(n), n, t: 'peak', a: '', x, y }));
 export const kindOf = (s) => (s.t === 'peak' ? 'Peak' : KINDS.find((k) => k[0] === s.t)[1]), rank = (s) => KINDS.findIndex((k) => k[0] === s.t);
 
-/** Is it open at `t`, and until when, or when next? Null where the resort lists no hours. */
+/** Food: what a meal for one costs there, and how people dress. */
+export const PRICE = ['', 'Under $20', '$20 to $30', '$31 to $50', 'Over $50'], /* where the price is judged by what is served */ ABOUT = ['', 'Likely under $20', 'About $20 to $30', 'About $30 to $50', 'Likely over $50'], DRESS = ['Ski clothes', 'Casual', 'Smart casual', 'Business casual'];
+/** Four dollar signs, with as many of them lit as the place costs. */
+export const signs = (m) => `<b class="usd" role="img" aria-label="${PRICE[m]}">${[1, 2, 3, 4].map((k) => `<i${k <= m ? ' class="on"' : ''} style="--i:${k}">$</i>`).join('')}</b>`;
+/** Whether a place passes the filters for food: open now, some prices, some ways to dress. */
+export const suits = (s, f, t) => s.t !== 'eat' || ((!f.now || !!openAt(s, t)?.open) && (!f.m.size || f.m.has(s.m)) && (!f.u.size || f.u.has(Math.min(s.d, 2))));
+
+/** Is it open at `t`, and until when, or when next? Null where no hours are known. A place can close in between. */
 export function openAt(s, t) {
-  if (!s.h) return null; const on = (k) => { const d = dayAt(t, k), w = String(weekday(d + 12 * 36e5)), p = s.h.find((q) => q[0].includes(w)); return p ? [d, p[1], p[2]] : null; }, clock = (d, m) => d + m * 6e4;
-  const a = on(0); if (a && t >= clock(a[0], a[1]) && t < clock(a[0], a[2])) return { open: true, until: clock(a[0], a[2]) }; if (a && t < clock(a[0], a[1])) return { open: false, next: clock(a[0], a[1]), today: true };
-  for (let k = 1; k < 8; k++) { const b = on(k); if (b) return { open: false, next: clock(b[0], b[1]), day: k }; } return { open: false };
+  if (!s.h) return null;
+  for (let k = 0; k < 8; k++) for (const [a, b] of hoursToday(s, t, k) ?? []) if (t < a) return { open: false, next: a, ...(k ? { day: k } : { today: true }) }; else if (t < b) return { open: true, until: b };
+  return { open: false };
 }
 /** The same in a few words, for a row or a card. */
 export function say(s, t) { const o = openAt(s, t); return !o ? '' : o.open ? `Open until ${at(o.until)}` : !o.next ? 'Closed' : o.today ? `Opens ${at(o.next)}` : `Opens ${ice.dayShort(o.next)} ${at(o.next)}`; }
-/** Its hours on the day of `t`, or null when it stays closed. */
-export function hoursToday(s, t) { const d = dayAt(t, 0), p = s.h?.find((q) => q[0].includes(String(weekday(d + 12 * 36e5)))); return p ? [d + p[1] * 6e4, d + p[2] * 6e4] : null; }
+/** Its hours on the day of `t`, or `k` days later: from and to, once or more; null when it stays closed. */
+export function hoursToday(s, t, k = 0) { const d = dayAt(t, k), w = String(weekday(d + 12 * 36e5)), l = (s.h ?? []).filter((q) => q[0].includes(w)).map((q) => [d + q[1] * 6e4, d + q[2] * 6e4]); return l.length ? l : null; }
 
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Lifts to walk to, nearest first, and the other places at the same spot. */
